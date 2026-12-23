@@ -1,0 +1,1 @@
+# COSMO DROP app-ads.txt - AdMob publisher ID will be added here after AdMob app registration.

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COSMO DROP — The Fate of the Cosmos Is in Your Hands.</title>
+<meta name="description" content="COSMO DROP is a one-thumb cosmic merge puzzle. Merge two Suns to unleash a black hole. — 우주의 패권이 당신에게 걸려있다! 행성을 합쳐 태양과 블랙홀을 깨우는 머지 퍼즐.">
+<meta name="theme-color" content="#06031a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="COSMO DROP — The Fate of the Cosmos Is in Your Hands.">
+<meta property="og:description" content="우주의 패권이 당신에게 걸려있다! Merge two Suns, unleash a black hole.">
+<meta property="og:url" content="https://spacebar3677-creator.github.io/">
+<meta property="og:image" content="https://spacebar3677-creator.github.io/assets/feature_graphic_1024x500.png">
+<link rel="icon" type="image/png" href="assets/icon_512x512.png">
+<link rel="apple-touch-icon" href="assets/icon_512x512.png">
+<style>
+  :root{
+    --bg0:#06031a; --bg1:#0d0a33; --bg2:#1a1150;
+    --ink:#eef0ff; --muted:#aab0d8; --line:rgba(170,176,216,.22);
+    --accent:#7c5cff; --accent2:#35d0ff; --gold:#ffcf5c; --pink:#ff6fb5;
+    --card:rgba(20,16,64,.62);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(124,92,255,.35), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(53,208,255,.22), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,111,181,.16), transparent 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 45%, var(--bg2) 100%);
+    background-attachment:fixed;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 82% 14%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 45% 8%, #cfe7ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 28% 62%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 72% 48%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 72%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 84%, #cfe7ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 56% 36%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 38% 92%, #fff 50%, transparent 51%);
+    background-size:100% 100%;
+  }
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:0 20px}
+  header.top{display:flex;align-items:center;gap:14px;padding:22px 0}
+  header.top img{width:52px;height:52px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 26px rgba(124,92,255,.45)}
+  .brand{font-weight:800;letter-spacing:.14em;font-size:1.05rem}
+  .brand small{display:block;font-weight:500;letter-spacing:.02em;font-size:.72rem;color:var(--muted);margin-top:2px}
+  header.top nav{margin-left:auto;display:flex;gap:16px;font-size:.9rem}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header.top nav a{color:var(--ink);opacity:.85}
+  header.top nav a:hover{opacity:1;text-decoration:none;color:var(--accent2)}
+
+  .hero{text-align:center;padding:26px 0 10px}
+  .hero .shot{
+    width:100%;max-width:860px;height:auto;border-radius:18px;display:block;margin:0 auto 28px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.1),0 24px 70px rgba(0,0,0,.55);
+  }
+  .kicker{display:inline-block;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+    border:1px solid rgba(255,207,92,.4);border-radius:999px;padding:4px 14px;margin-bottom:18px}
+  h1.slogan{
+    margin:0 0 10px;
+    font-size:clamp(1.75rem,5.2vw,3rem);
+    line-height:1.18;font-weight:800;letter-spacing:-.01em;
+    background:linear-gradient(92deg,#ffffff 0%,#b8c4ff 45%,#6fe0ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .slogan-ko{margin:0 0 22px;font-size:clamp(1.05rem,3.2vw,1.35rem);font-weight:700;color:var(--gold)}
+  .lead{max-width:640px;margin:0 auto;color:var(--muted);font-size:1rem}
+  .lead strong{color:var(--ink);font-weight:600}
+
+  h2{font-size:clamp(1.25rem,3.4vw,1.7rem);margin:54px 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:.92rem;margin:0 0 20px}
+
+  .features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 10px 34px rgba(0,0,0,.28);
+  }
+  .card .ico{font-size:1.5rem;line-height:1;margin-bottom:8px;display:block}
+  .card h3{margin:0 0 4px;font-size:1.02rem}
+  .card .ko{font-weight:700;font-size:.98rem;margin:0 0 4px}
+  .card .en{font-weight:700;font-size:.98rem;margin:0 0 4px;color:#cdd6ff}
+  .card p{margin:0;color:var(--muted);font-size:.86rem}
+  .card p.en{margin-top:3px}
+
+  .strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0 0;padding:0;list-style:none}
+  .strip li{font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(8,6,32,.4)}
+
+  .contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+    margin:44px 0 0;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+  .contact .t{font-weight:700}
+  .contact .t small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+  .contact .mail{font-size:1.02rem;font-weight:700}
+
+  footer{margin:44px 0 0;padding:22px 0 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.84rem}
+  footer nav{display:flex;gap:18px;flex-wrap:wrap}
+
+  @media (max-width:640px){
+    header.top nav{display:none}
+    .features{grid-template-columns:1fr}
+    .hero{padding-top:10px}
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="wrap">
+
+  <header class="top">
+    <img src="assets/icon_512x512.png" alt="COSMO DROP app icon" width="52" height="52">
+    <div class="brand">COSMO DROP<small>Cosmic Merge Puzzle · 우주 머지 퍼즐</small></div>
+    <nav aria-label="Page links">
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="shot" src="assets/feature_graphic_1024x500.png" alt="COSMO DROP key art — planets merging into a supernova and black hole" width="1024" height="500">
+      <span class="kicker">Android · Google Play</span>
+      <h1 class="slogan">The Fate of the Cosmos<br>Is in Your Hands.</h1>
+      <p class="slogan-ko">우주의 패권이 당신에게 걸려있다!</p>
+      <p class="lead">
+        <strong>COSMO DROP</strong> is a one-thumb cosmic merge puzzle. Drop planets, merge matching pairs,
+        and climb from a tiny asteroid all the way to the Sun — then collide two Suns to unleash a black hole.
+        <br>
+        <strong>코스모 드롭(COSMO DROP)</strong>은 한 손으로 즐기는 우주 머지 퍼즐입니다. 작은 소행성부터 시작해 행성을 합치며
+        태양까지 키우고, 태양 두 개를 충돌시켜 블랙홀을 깨우세요. (Merge Two Suns. Unleash a Black Hole. ☀️➡️🕳️)
+      </p>
+    </section>
+
+    <section id="features">
+      <h2>Core Features · 핵심 특징</h2>
+      <p class="sub">Simple to learn, impossible to put down. 규칙은 10초면 배우고, 손은 멈추지 않습니다.</p>
+
+      <div class="features">
+        <article class="card">
+          <span class="ico" aria-hidden="true">☀️🕳️</span>
+          <p class="en">Two Suns → Supernova → Black Hole</p>
+          <p class="ko">태양 두 개 → 초신성 → 블랙홀</p>
+          <p>Collide two Suns to trigger a SUPERNOVA and open a 2.2-second black hole that swallows up to 8 planets for huge combos.</p>
+          <p class="en">태양 두 개가 충돌하면 초신성 폭발과 함께 2.2초 동안 블랙홀이 열려 최대 8개 행성을 빨아들입니다.</p>
+        </article>
+
+        <article class="card">
+          <span class="ico" aria-hidden="true">🌍</span>
+          <p class="en">Country Battle</p>
+          <p class="ko">국가 대항전</p>
+          <p>Fix your flag and rack up points for your country. Real scores only — nations ranked by total score, players and top score.</p>
+          <p class="en">내 국기를 정하고 국가별 점수를 쌓으세요. 실측 기록만 합산해 참여 인원·합산 점수·최고 점수로 나라 순위를 매깁니다.</p>
+        </article>
+
+        <article class="card">
+          <span class="ico" aria-hidden="true">😱</span>
+          <p class="en">Panic Faces</p>
+          <p class="ko">패닉 표정</p>
+          <p>Planets near the deadline go wide-eyed with cold sweat — a cute warning that the stack is about to collapse.</p>
+          <p class="en">데드라인 근처로 행성이 차오르면 눈이 동그래진 패닉 표정에 파란 땀방울까지 흘립니다.</p>
+        </article>
+
+        <article class="card">
+          <span class="ico" aria-hidden="true">🔥</span>
+          <p class="en">5-Combo Fever Time</p>
+          <p class="ko">5콤보 피버 타임</p>
+          <p>Chain 5 merges in a row and go FEVER x2 for 10 seconds — every score and star coin is doubled.</p>
+          <p class="en">합체를 5번 연속 이어가면 10초간 FEVER x2! 점수와 스타 코인이 2배가 됩니다.</p>
+        </article>
+      </div>
+
+      <ul class="strip" aria-label="More">
+        <li>10 planet stages · 10단계 진화</li>
+        <li>3s Rush mode · 3초 챌린지</li>
+        <li>Gravity Shake · 중력 흔들기</li>
+        <li>Global Top 50 · 글로벌 랭킹</li>
+        <li>4 theme skins (Astro Cat 🐱)</li>
+        <li>Space lo-fi BGM · 우주 로파이</li>
+        <li>Play offline · 오프라인 플레이</li>
+        <li>KO / EN</li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <div class="contact">
+        <div class="t">Contact · 문의<small>Developer: COSMO DROP · 개인 개발</small></div>
+        <a class="mail" href="mailto:spacebar3677@gmail.com">spacebar3677@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 COSMO DROP · The Fate of the Cosmos Is in Your Hands.</span>
+    <nav aria-label="Footer links">
+      <a href="privacy.html">개인정보처리방침 · Privacy Policy</a>
+      <a href="mailto:spacebar3677@gmail.com">Contact</a>
+    </nav>
+  </footer>
+
+</div>
+</body>
+</html>
