@@ -1,1 +1,2 @@
-# COSMO DROP app-ads.txt - AdMob publisher ID will be added here after AdMob app registration.
+# COSMO DROP app-ads.txt — Google AdMob (account swlee3677@gmail.com)
+google.com, pub-4368137923558569, DIRECT, f08c47fec0942fa0
