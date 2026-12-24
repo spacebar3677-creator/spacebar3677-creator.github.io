@@ -1936,23 +1936,25 @@
   }
 
   /* ---------- 상단바: 크레파스 버튼 4종 + 노란 크레파스 SCORE + BEST 알약 ---------- */
+  /* v4.9.1: 상단 4개 버튼(#[VS]·트로피·상점·설정) 검은 크레파스 테두리 보정 —
+     #crayon-edge 필터 영역을 -20%/140%로 넓혀 턱·그림자 잘림 제거 + 테두리 4px·3D 잉크 턱 5px로 또렷하게 */
   #topbar { gap: clamp(4px, 1.4vw, 7px); }
   .top-btn {
-    border: 3.5px solid var(--ink);
+    border: 4px solid var(--ink);
     border-radius: 15px 19px 14px 20px / 19px 15px 20px 14px;
     background-color: transparent;
     background-size: 110px 110px, 100% 100%;
     background-repeat: repeat, no-repeat;
     background-blend-mode: overlay, normal;
-    box-shadow: 0 4px 0 var(--ink), 0 7px 10px rgba(6, 3, 40, .45), inset 0 -4px 0 rgba(10, 6, 40, .22), inset 0 2px 0 rgba(255, 255, 255, .3);
+    box-shadow: 0 5px 0 var(--ink), 0 8px 10px rgba(6, 3, 40, .42), inset 0 -4px 0 rgba(10, 6, 40, .22), inset 0 2px 0 rgba(255, 255, 255, .3);
     filter: url(#crayon-edge);
   }
   .top-btn::before { display: none; }
   .top-btn.vs-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #72c2ff 0%, #4394f5 55%, #2a6fdf 100%); }
-  .top-btn.rank-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #bb96ff 0%, #8f5ff6 55%, #6a3bdf 100%); box-shadow: 0 4px 0 var(--ink), 0 7px 12px rgba(6, 3, 40, .45), 0 0 14px rgba(180, 130, 255, .38), inset 0 -4px 0 rgba(24, 8, 60, .24), inset 0 2px 0 rgba(255, 255, 255, .32); }
+  .top-btn.rank-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #bb96ff 0%, #8f5ff6 55%, #6a3bdf 100%); border-color: var(--ink); box-shadow: 0 5px 0 var(--ink), 0 8px 12px rgba(6, 3, 40, .45), 0 0 14px rgba(180, 130, 255, .38), inset 0 -4px 0 rgba(24, 8, 60, .24), inset 0 2px 0 rgba(255, 255, 255, .32); }
   .top-btn.shop-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #ffac99 0%, #ff7f71 55%, #ec5650 100%); }
   .top-btn.menu-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #98f0dd 0%, #60d3be 55%, #2aa997 100%); }
-  .top-btn:active { transform: translateY(3px) scale(.97); filter: brightness(1.1) url(#crayon-edge); box-shadow: 0 1px 0 var(--ink), 0 3px 6px rgba(6, 3, 40, .4), inset 0 2px 0 rgba(255, 255, 255, .28); }
+  .top-btn:active { transform: translateY(3px) scale(.97); filter: brightness(1.1) url(#crayon-edge); box-shadow: 0 2px 0 var(--ink), 0 4px 6px rgba(6, 3, 40, .4), inset 0 2px 0 rgba(255, 255, 255, .28); }
   .top-btn .svg-ico { filter: drop-shadow(0 2px 0 rgba(23, 16, 43, .55)); }
   .top-btn .dot-badge { border: 2.5px solid var(--ink); }
 
@@ -2615,7 +2617,7 @@
     <linearGradient id="trGradBronze" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffe0c2"/><stop offset=".38" stop-color="#f0a366"/><stop offset=".72" stop-color="#c66a2b"/><stop offset="1" stop-color="#87401a"/>
     </linearGradient>
-    <filter id="crayon-edge" x="-14%" y="-14%" width="128%" height="136%" color-interpolation-filters="sRGB">
+    <filter id="crayon-edge" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="2" seed="3" result="crayonNoise"/>
       <feDisplacementMap in="SourceGraphic" in2="crayonNoise" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
@@ -2897,7 +2899,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.9.0';
+  const GAME_VERSION = '4.9.1';
 
   /* =====================================================================
      Helpers
@@ -2965,9 +2967,9 @@
   const NOVA_PULL_R = 240;
   const NOVA_MAX_ABSORB = 8;
   const NOVA_ABSORB_SCORE = 250;  // × planet tier × combo
-  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 1.2% 확률, 블랙홀 아이템의 정확히 2배 파워 */
+  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 0.3% 확률(v4.9.1: 0.3% → 0.3%), 블랙홀 아이템의 정확히 2배 파워 */
   const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
-  const NEUTRON_CHANCE = 0.012;     // 1.2% 등장 확률
+  const NEUTRON_CHANCE = 0.003;     // 0.3% 등장 확률 (v4.9.1)
   const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
   const NEUTRON_PULL_R = ITEM_PULL_R * 2;            // 330 = 블랙홀 아이템(165)의 2배
   const NEUTRON_MAX_ABSORB = ITEM_MAX_ABSORB * 2;    // 8개 = 2×4, 두 파도(4+4) 연쇄 흡입
@@ -3225,7 +3227,7 @@
       tripleJump: '트리플 점프!',
       triplePlus: '+2',
       bigbang: '빅뱅! 올클리어!',
-      neutronTag: '1.2%! 중성자별',
+      neutronTag: '0.3%! 중성자별',
       neutronPop: '중성자별! x2 파워!',
       timerUnit: '초',
       secDaily: '📅 오늘의 미션',
@@ -3432,7 +3434,7 @@
       tripleJump: 'TRIPLE JUMP!',
       triplePlus: '+2',
       bigbang: 'BIG BANG! ALL CLEAR!',
-      neutronTag: '1.2%! Neutron Star',
+      neutronTag: '0.3%! Neutron Star',
       neutronPop: 'NEUTRON STAR! 2x!',
       timerUnit: 's',
       secDaily: "📅 Today's Missions",
@@ -3816,7 +3818,8 @@
   const GRAV = 1700;
   const FRIC = 0.28;
   const SLOP = 0.06;
-  /* v4.8.1: 시야 트인 동종 미세 중력(LOS Same-Tier Micro-Gravity) + 0.18초 트리플 합체 유예 */
+  /* v4.8.1: 시야 트인 동종 미세 중력 + 0.18초 트리플 합체 유예
+     v4.9.1: 중력은 '가까운 동종 쌍 + 시야 트인 3번째' 트리플 후보일 때만 작동 — 같은 tier 2개만 있으면 0 */
   const LOS_PULL_ACC = 1200;         // 최대 미세 인력 가속도 (px/s²) — 중력(1700)보다 약하게
   const LOS_PULL_MIN_GAP = 45;       // 사거리 여유분 최소값: max(45, (rA+rB) * 0.95)
   const LOS_PULL_GAP_K = 0.95;       // 사거리 여유분 비율 (rA+rB)
@@ -3824,6 +3827,10 @@
   const LOS_MAX_APPROACH = 90;       // 인력으로 만드는 최대 접근 속도 (px/s) — 튀지 않게 클램프
   const GRACE_TIME = 0.18;           // 같은 tier 2개 접촉 시 트리플 합체 유예 (초)
   const GRACE_SKIN = 0.8;            // 유예 중 접촉으로 보는 여유(px)
+  /* v4.9.1: 트리플 합류 미세 중력 — '가까운 쌍' 판정 여유분 max(18, (rA+rB)*0.30), A·B 미세 추종 비율 */
+  const TRIO_PAIR_GAP_MIN = 18;
+  const TRIO_PAIR_GAP_K = 0.30;
+  const TRIO_PAIR_FOLLOW = 0.15;
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let SX = 2, SY = 2, SU = 2; // device px per world unit (x, y, uniform for sprites)
@@ -3886,28 +3893,69 @@
      ===================================================================== */
   let actx = null, master = null, noiseBuf = null, lastBounceAt = 0;
 
+  /* v4.9.1: AudioContext 생성(멱등) — 구형 iPhone은 AudioContext 자체가 없다 */
+  function ensureAudioCtx() {
+    if (actx) return actx;
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      actx = new Ctor();
+      master = actx.createGain();
+      master.gain.value = 0.62;
+      if (typeof actx.createDynamicsCompressor === 'function') {
+        const comp = actx.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+        comp.attack.value = 0.003; comp.release.value = 0.18;
+        master.connect(comp); comp.connect(actx.destination);
+      } else {
+        master.connect(actx.destination);
+      }
+    } catch (e) { actx = null; return null; }
+    return actx;
+  }
+
+  /* v4.9.1: BGM은 AudioContext가 실제로 'running'일 때만 시작한다.
+     (suspended 상태에서 미리 스케줄하면 resume되는 순간 소리가 몰려 터진다)
+     bgmOn === false(사용자가 설정에서 직접 끈 상태)면 절대 시작하지 않는다. */
+  function startBgmNow() {
+    if (!bgmOn || bgm || bgmStarting || !actx) return !!bgm;
+    if (actx.state && actx.state !== 'running') return false;
+    bgmStarting = true;
+    try { bgmStart(); } catch (e) {} finally { bgmStarting = false; }
+    return !!bgm;
+  }
+
+  /* v4.9.1: 진입 즉시 BGM 자동 재생 — autoplay가 허용된 WebView/브라우저면 터치 0번으로 바로 재생한다.
+     막혀 있으면(suspended) resume()을 걸어 두고, 첫 제스처(capture)나 탭 복귀 때 이어서 재생한다. */
+  function tryStartBgm() {
+    if (!bgmOn) return false;
+    ensureAudioCtx();
+    if (!actx) return false;
+    if (actx.state === 'running') return startBgmNow();
+    try {
+      const p = actx.resume();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
+      }
+    } catch (e) {}
+    return startBgmNow();
+  }
+
   function audioReady() {
-    if (!actx) {
-      const Ctor = window.AudioContext || window.webkitAudioContext;
-      if (!Ctor) return false;
+    ensureAudioCtx();
+    if (!actx) return false;
+    if (actx.state === 'running') {
+      startBgmNow();
+    } else if (actx.state) {
       try {
-        actx = new Ctor();
-        master = actx.createGain();
-        master.gain.value = 0.62;
-        if (typeof actx.createDynamicsCompressor === 'function') {
-          const comp = actx.createDynamicsCompressor();
-          comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
-          comp.attack.value = 0.003; comp.release.value = 0.18;
-          master.connect(comp); comp.connect(actx.destination);
-        } else {
-          master.connect(actx.destination);
+        const p = actx.resume();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
         }
-      } catch (e) { actx = null; return false; }
-    }
-    if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
-    if (bgmOn && !bgm && !bgmStarting) {
-      bgmStarting = true;
-      try { bgmStart(); } catch (e) {} finally { bgmStarting = false; }
+      } catch (e) {}
+      startBgmNow();   // 일부 브라우저는 resume() 호출 즉시 state가 'running'이 된다
+    } else {
+      startBgmNow();     // state가 없는 구형 WebKit
     }
     return true;
   }
@@ -7779,7 +7827,7 @@
   }
 
   function pickDropTier() {
-    /* v4.8: 약 1.2% 확률로 중성자별 특수 드롭 (일반 드롭 큐·NEXT 에 포함) */
+    /* v4.8: 약 0.3% 확률로 중성자별 특수 드롭 (일반 드롭 큐·NEXT 에 포함) */
     if (Math.random() < NEUTRON_CHANCE) return NEUTRON_STAR;
     const s = score;
     const w = [Math.max(18, 38 - s / 300), 28, 20 + Math.min(6, s / 2000), 10 + Math.min(12, s / 700)];
@@ -8334,13 +8382,15 @@
   }
 
   /* =====================================================================
-     v4.8.1: 시야 트인 동종 미세 중력 (LOS Same-Tier Micro-Gravity)
-     — 같은 tier 두 행성 (A, B)의 거리가 (rA+rB) + max(45, (rA+rB)*0.95) 이내이고,
-       그 사이를 다른 행성이 가리지 않을 때만 서로를 약하게 끌어당긴다.
-     — 중간 차단(Line-of-Sight): 어떤 행성 C든 중심이 선분 AB에서 rC*0.92 이내로
-       걸치면 그 쌍은 절대 끌어당기지 않는다.
-     — 태양(10단계)도 포함, 중성자별은 행성이 아니라 드롭 오브(orb)라 대상에서 제외.
+     v4.9.1: 트리플 합류 미세 중력 (Trio Merge Micro-Gravity)
+     — v4.8.1의 '같은 tier 쌍이면 무조건 당김' 규칙을 아래 조건으로 교체:
+       ① 같은 tier 행성이 보드에 2개만 있거나 3번째가 멀리 있으면 중력 0 (안 당김!).
+       ② 같은 tier A·B가 이미 '가까운 쌍'이고(접촉 중·유예 중이거나 중심 거리
+          ≤ rA+rB + max(18, (rA+rB)*0.30)), 같은 tier 3번째 C가 그 쌍의 가까운 쪽에서
+          losRange 이내이며 시야가 트여(losClear(C,A) 또는 losClear(C,B)) 있을 때만
+          → C를 쌍 중심 쪽으로 살짝 끌어당기고, A·B도 아주 미세하게 맞아 준다.
      — 접근 속도는 LOS_MAX_APPROACH로 클램프해 튀거나 발산하지 않는다.
+     — 태양(10단계)도 포함, 중성자별은 행성이 아니라 드롭 오브(orb)라 대상에서 제외.
      ===================================================================== */
   function losRange(a, b) {
     const rs = a.r + b.r;
@@ -8365,31 +8415,62 @@
     return true;
   }
 
+  /* v4.9.1: (A,B)가 '가까운 쌍'인지 — 접촉 중·유예 중이거나 중심 거리 ≤ rA+rB+max(18, (rA+rB)*0.30) */
+  function pairIsClose(a, b, d) {
+    const rs = a.r + b.r;
+    if (graceMap[graceKey(a.id, b.id)]) return true;   // 0.18초 트리플 유예 중인 쌍
+    if (d <= rs + GRACE_SKIN) return true;             // 이미 맞닿음(접촉)
+    return d <= rs + Math.max(TRIO_PAIR_GAP_MIN, rs * TRIO_PAIR_GAP_K);
+  }
+
+  /* v4.9.1: 세 번째 후보 C — 가까운 쌍 (A,B)의 가까운 쪽에서 losRange 이내 + 시야 트임 */
+  function trioCandidate(c, a, b) {
+    const da = Math.hypot(c.x - a.x, c.y - a.y);
+    const db = Math.hypot(c.x - b.x, c.y - b.y);
+    const near = da <= db ? a : b;
+    if (Math.min(da, db) >= losRange(c, near)) return false;
+    return losClear(c, a, da) || losClear(c, b, db);
+  }
+
   function applySameTierGravity(h) {
     const n = bodies.length;
-    if (n < 2) return;
+    if (n < 3) return;                     // v4.9.1: 같은 tier 2개만 있으면 중력 0
     for (let i = 0; i < n; i++) {
       const a = bodies[i];
       if (a.dead || a.absorbed) continue;
-      if (!(a.tier >= 1 && a.tier <= 10)) continue;   // 중성자별 등 특수 오브젝트 제외
+      if (!(a.tier >= 1 && a.tier <= 10)) continue;
       for (let j = i + 1; j < n; j++) {
         const b = bodies[j];
         if (b.dead || b.absorbed || b.tier !== a.tier) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        const rs = a.r + b.r;
-        if (d >= losRange(a, b)) continue;
-        if (d <= rs + GRACE_SKIN) continue;            // 이미 맞닿음 — 유예 접착(holdGracePair)이 담당
-        if (!losClear(a, b, d)) continue;              // 중간에 다른 행성이 가리면 절대 안 당김
-        const nx = dx / d, ny = dy / d;
-        const vrel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;   // < 0 이면 서로 다가오는 중
-        if (vrel <= -LOS_MAX_APPROACH) continue;       // 이미 충분히 빠르게 접근 중 → 더 밀지 않음
-        const extra = Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
-        const k = clamp(1 - (d - rs) / extra, 0, 1);
-        const dv = Math.min(LOS_PULL_ACC * k * h, LOS_MAX_APPROACH + vrel);  // 접근 속도 상한
-        if (dv <= 0) continue;
-        a.vx += nx * dv; a.vy += ny * dv;
-        b.vx -= nx * dv; b.vy -= ny * dv;
+        const abd = Math.hypot(b.x - a.x, b.y - a.y);
+        if (!pairIsClose(a, b, abd)) continue;       // ① 이미 가까이 있는 쌍일 때만
+        for (let k = 0; k < n; k++) {
+          const c = bodies[k];
+          if (c === a || c === b || c.dead || c.absorbed || c.tier !== a.tier) continue;
+          if (!trioCandidate(c, a, b)) continue;     // ② 시야 트인 3번째 후보일 때만
+          const da = Math.hypot(c.x - a.x, c.y - a.y);
+          const db = Math.hypot(c.x - b.x, c.y - b.y);
+          const near = da <= db ? a : b;
+          const dNear = Math.min(da, db);
+          const rs = c.r + near.r;
+          const extra = Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
+          const kk = clamp(1 - (dNear - rs) / extra, 0, 1);
+          if (kk <= 0) continue;
+          // C를 쌍의 중심 쪽으로 끌어당긴다
+          const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+          const dx = mx - c.x, dy = my - c.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 1e-3) continue;
+          const nx = dx / d, ny = dy / d;
+          const vrel = (c.vx - (a.vx + b.vx) * 0.5) * nx + (c.vy - (a.vy + b.vy) * 0.5) * ny;   // < 0 이면 쌍 쪽으로 다가오는 중
+          if (vrel <= -LOS_MAX_APPROACH) continue;   // 이미 충분히 빠르게 접근 중 → 더 밀지 않음
+          const dv = Math.min(LOS_PULL_ACC * kk * h, LOS_MAX_APPROACH + vrel);   // 접근 속도 상한
+          if (dv <= 0) continue;
+          c.vx += nx * dv; c.vy += ny * dv;
+          // A·B도 아주 미세하게 C 쪽으로 맞아 준다 (쌍 전체가 살짝 따라옴)
+          a.vx -= nx * dv * TRIO_PAIR_FOLLOW; a.vy -= ny * dv * TRIO_PAIR_FOLLOW;
+          b.vx -= nx * dv * TRIO_PAIR_FOLLOW; b.vy -= ny * dv * TRIO_PAIR_FOLLOW;
+        }
       }
     }
   }
@@ -8963,7 +9044,7 @@
   }
 
   /* =====================================================================
-     v4.8: 중성자별(Neutron Star) — 약 1.2% 확률 특수 드롭, 블랙홀 2배 파워
+     v4.8: 중성자별(Neutron Star) — 약 0.3% 확률 특수 드롭, 블랙홀 2배 파워
      ===================================================================== */
   /* 만화풍 펄사 비주얼: 시안-화이트 코어 + 회전 양방향 제트 + 빠른 링 파동 + 굵은 잉크 외곽선 */
   function paintNeutronStar(g, R, now) {
@@ -9700,7 +9781,7 @@
       return;
     }
 
-    /* v4.8: 중성자별 대기 — 시안 가이드 점선 + 회전 펄사 제트 + "1.2%! 중성자별" 스티커 */
+    /* v4.8: 중성자별 대기 — 시안 가이드 점선 + 회전 펄사 제트 + "0.3%! 중성자별" 스티커 */
     if (tier === NEUTRON_STAR) {
       drawGuide(x, r, now, false);
       ctx.save();
@@ -9715,8 +9796,8 @@
       ctx.translate(x, DROP_Y + bob);
       paintNeutronStar(ctx, r, now);
       ctx.restore();
-      /* "1.2%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
-      /* v4.9: "1.2%! 중성자별" — 노란 크레파스 스티커 + 굵은 거친 검은 테두리 */
+      /* "0.3%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
+      /* v4.9: "0.3%! 중성자별" — 노란 크레파스 스티커 + 굵은 거친 검은 테두리 */
       ctx.save();
       const tag = t('neutronTag');
       ctx.font = '700 12.5px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
@@ -9848,11 +9929,13 @@
     return map;
   }
 
-  /* v4.7: 같은 단계 행성과 가까워졌는지(기대 표정용) — 충돌 전 약간의 간격에서만
-     v4.8.1: 시야 트인 동종 미세 중력이 작동 중인 쌍(사거리 안 + 가림 없음)도 반짝 기대 표정 */
+  /* v4.7: 같은 단계 행성과 가까워졌는지(기대 표정용)
+     v4.9.1: 트리플 합류 미세 중력과 완전히 연동 — '가까운 쌍(A,B) + 시야 트인 3번째 C'(3번째 트리플 후보)일 때만
+     A·B·C 모두 반짝 기대 표정을 짓는다. 같은 tier 행성이 2개뿐이면(3번째가 없으면) 기대 표정도 없다. */
   function computeNear() {
     const map = {};
     const n = bodies.length;
+    if (n < 3) return map;
     for (let i = 0; i < n; i++) {
       const a = bodies[i];
       if (a.dead || a.absorbed) continue;
@@ -9862,9 +9945,13 @@
         if (b.dead || b.absorbed || b.tier !== a.tier) continue;
         const dx = b.x - a.x, dy = b.y - a.y;
         const d = Math.sqrt(dx * dx + dy * dy);
-        const gap = d - (a.r + b.r);
-        if (gap < Math.max(10, a.r * 0.6)) { map[a.id] = 1; map[b.id] = 1; continue; }
-        if (d < losRange(a, b) && losClear(a, b, d)) { map[a.id] = 1; map[b.id] = 1; }
+        if (!pairIsClose(a, b, d)) continue;
+        for (let k = 0; k < n; k++) {
+          const c = bodies[k];
+          if (c === a || c === b || c.dead || c.absorbed || c.tier !== a.tier) continue;
+          if (!trioCandidate(c, a, b)) continue;
+          map[a.id] = 1; map[b.id] = 1; map[c.id] = 1;
+        }
       }
     }
     return map;
@@ -10503,7 +10590,7 @@
     if (state === 'playing' && ready) drawReady(nowSec);
 
     panicMap = computePanic();
-    nearMergeMap = computeNear();   // v4.7: 같은 단계 접근 → 반짝 기대 표정 (v4.8.1: LOS 미세 중력 쌍 포함)
+    nearMergeMap = computeNear();   // v4.7: 같은 단계 접근 → 반짝 기대 표정 (v4.9.1: 가까운 쌍 + 시야 트인 3번째 트리플 후보만)
     /* v4.8.1: 0.18초 트리플 유예 중인 몸체 표시 → 살짝 반짝이며 밀착 대기 */
     graceBodyMap = {};
     for (const gk in graceMap) { const g = graceMap[gk]; if (g.a.dead || g.b.dead) continue; graceBodyMap[g.a.id] = 1; graceBodyMap[g.b.id] = 1; }
@@ -10637,16 +10724,31 @@
     }
   });
 
-  /* v4.7: 배경음악 기본 ON — 첫 사용자 제스처에서 자동으로 AudioContext resume + BGM 시작.
-     iOS Safari / Android Chrome / WebView는 제스처 전 AudioContext를 막으므로
-     첫 pointerdown·touchstart·click·keydown(capture)에서 깨운다.
-     audioReady()는 멱등: 이미 BGM이 켜져 있으면 중복 시작하지 않고,
-     사용자가 직접 끄면 cosmo_bgm='0'이 저장돼 다음 방문에도 꺼진 상태를 유지한다. */
-  function autoUnlockAudio() { audioReady(); }
-  window.addEventListener('pointerdown', autoUnlockAudio, { passive: true, capture: true });
-  window.addEventListener('touchstart', autoUnlockAudio, { passive: true, capture: true });
-  window.addEventListener('click', autoUnlockAudio, { passive: true, capture: true });
-  window.addEventListener('keydown', autoUnlockAudio, { passive: true, capture: true });
+  /* v4.9.1: 진입 즉시 BGM(위 tryStartBgm)이 막혔을 때를 위한 첫 제스처 잠금 해제.
+     document capture 단계에서 pointerdown · pointermove · touchstart · touchend · click · keydown을
+     감시해 '가장 먼저 오는 1회 제스처'에서 곧바로 ctx.resume().then(startBgmNow)를 실행한다.
+     → 설정 버튼을 누르지 않아도 게임판에 손만 대면(움직이기만 해도) 0.01초 만에 BGM이 재생된다.
+     → bgmOn === false(사용자가 직접 끈 상태)면 절대 강제 재생하지 않는다. */
+  let lastAudioUnlockAt = 0;
+  function autoUnlockAudio() {
+    if (bgm || !bgmOn) return;
+    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (actx && actx.state !== 'running' && now - lastAudioUnlockAt < 200) return;   // pointermove 폭주 방지
+    lastAudioUnlockAt = now;
+    ensureAudioCtx();
+    if (!actx) return;
+    if (actx.state === 'running') { startBgmNow(); return; }
+    try {
+      const p = actx.resume();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
+      }
+    } catch (e) {}
+    startBgmNow();
+  }
+  ['pointerdown', 'pointermove', 'touchstart', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, autoUnlockAudio, { passive: true, capture: true });
+  });
 
   btnSound.addEventListener('click', function () {
     audioReady();
@@ -10807,7 +10909,14 @@
     bgmOn = !bgmOn;
     LS.set('cosmo_bgm', bgmOn ? '1' : '0');
     if (bgmOn) {
-      if (!bgmStart()) { bgmOn = false; LS.set('cosmo_bgm', '0'); }
+      /* v4.9.1: 컨텍스트가 running이면 즉시 시작, 아직 suspended면 resume().then(startBgmNow)가 이어받는다 */
+      if (actx && actx.state === 'running') {
+        if (!startBgmNow()) { bgmOn = false; LS.set('cosmo_bgm', '0'); }
+      } else if (!actx && !ensureAudioCtx()) {
+        bgmOn = false; LS.set('cosmo_bgm', '0');
+      } else {
+        tryStartBgm();
+      }
     } else {
       bgmStop();
     }
@@ -10816,6 +10925,7 @@
   });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
+    tryStartBgm();     // v4.9.1: 탭·앱 복귀 시 BGM 자동 재개
     if (rankTab === 'country') fetchCountries(false);
     else fetchRanking(rankTab, false);
   });
@@ -10899,6 +11009,13 @@
 
   requestAnimationFrame(frame);
 
+  /* v4.9.1: 진입 즉시 BGM 자동 재생 — 페이지가 열리자마자(터치 0번) BGM을 바로 시도한다.
+     WebView/브라우저가 autoplay를 허용하면 즉시 재생, 막혀 있으면(suspended) 첫 제스처(capture)에서
+     resume → 즉시 재생. bgmOn === false(사용자가 직접 끔)면 절대 재생하지 않는다. */
+  tryStartBgm();
+  window.addEventListener('pageshow', function () { tryStartBgm(); });
+  window.addEventListener('focus', function () { tryStartBgm(); });
+
   // Read-only inspection hook (used by automated checks; safe to keep)
   window.__cosmo = {
     info: function () {
@@ -10921,7 +11038,7 @@
         globalBadge: (globalBadge && !globalBadge.hidden) ? globalBadge.textContent : '',
         globalBadgeKind: globalBadgeState.kind, timeMaxTier: timeMaxTier,
         feverT: feverT, feverActive: feverT > 0, feverCount: feverCount, feverMul: feverMul(),
-        bgmOn: bgmOn, bgmPlaying: !!bgm, bgmBar: bgm ? bgm.step : 0,
+        bgmOn: bgmOn, bgmPlaying: !!bgm, bgmRunning: !!(actx && actx.state === 'running'), bgmBar: bgm ? bgm.step : 0,
         bgmKind: bgm ? bgm.kind : '', bgmBpm: bgm ? bgm.bpm : 0, bgmStep: bgm ? bgm.step : 0,
         bgmNodes: bgm ? bgm.nodes : 0, bgmFever: !!(bgm && bgm.fever), bgmFeverLayer: !!(bgm && bgm.feverLayer),
         vsMatch: vsMatch ? { country: vsMatch.country, mode: vsMatch.mode, source: vsMatch.source, nickname: vsMatch.nickname, target: vsMatch.target, won: vsMatch.won } : null,
