@@ -2207,7 +2207,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.8.0';
+  const GAME_VERSION = '4.8.1';
 
   /* =====================================================================
      Helpers
@@ -3126,6 +3126,14 @@
   const GRAV = 1700;
   const FRIC = 0.28;
   const SLOP = 0.06;
+  /* v4.8.1: 시야 트인 동종 미세 중력(LOS Same-Tier Micro-Gravity) + 0.18초 트리플 합체 유예 */
+  const LOS_PULL_ACC = 1200;         // 최대 미세 인력 가속도 (px/s²) — 중력(1700)보다 약하게
+  const LOS_PULL_MIN_GAP = 45;       // 사거리 여유분 최소값: max(45, (rA+rB) * 0.95)
+  const LOS_PULL_GAP_K = 0.95;       // 사거리 여유분 비율 (rA+rB)
+  const LOS_BLOCK_K = 0.92;          // 중간 차단: 다른 행성 중심이 선분 AB에서 rC * 0.92 이내
+  const LOS_MAX_APPROACH = 90;       // 인력으로 만드는 최대 접근 속도 (px/s) — 튀지 않게 클램프
+  const GRACE_TIME = 0.18;           // 같은 tier 2개 접촉 시 트리플 합체 유예 (초)
+  const GRACE_SKIN = 0.8;            // 유예 중 접촉으로 보는 여유(px)
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let SX = 2, SY = 2, SU = 2; // device px per world unit (x, y, uniform for sprites)
@@ -3146,6 +3154,8 @@
   let rings = [];
   let popups = [];
   let pendingMerges = [];
+  let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
+  let graceBodyMap = {};      // v4.8.1: 유예 중 몸체 id → 1 (반짝임 렌더용)
   let uidSeq = 1;
 
   let score = 0, displayScore = 0, best = storedBest;
@@ -7480,12 +7490,18 @@
     const dx = b.x - a.x, dy = b.y - a.y;
     const rs = a.r + b.r;
     const d2 = dx * dx + dy * dy;
-    if (d2 >= rs * rs) return;
 
     if (a.tier === b.tier) {
+      /* v4.8.1: 0.18초 트리플 유예 — 유예 중인 쌍은 살짝 맞닿은 거리(GRACE_SKIN)까지 접촉으로
+         유지하고, 겹침·이탈을 부드럽게 잡아 쫀득하게 밀착시킨다(튕겨 나가지 않음). */
+      const g = graceMap[graceKey(a.id, b.id)];
+      const lim = g ? rs + GRACE_SKIN : rs;
+      if (d2 > lim * lim) return;
       pendingMerges.push([a, b]);
+      if (g) holdGracePair(a, b, d2, rs);
       return;
     }
+    if (d2 >= rs * rs) return;
 
     let d = Math.sqrt(d2), nx, ny;
     if (d > 1e-4) { nx = dx / d; ny = dy / d; } else { nx = 1; ny = 0; d = 0; }
@@ -7549,28 +7565,148 @@
     }
   }
 
-  /* v4.8: 합체 처리 — 같은 tier 접촉 그래프에서 연결 요소(클러스터)를 먼저 찾는다.
-     · 크기 ≥ 3 → 3개씩 묶어 트리플 머지(+2단계 점프, 태양 3개는 '빅뱅! 올클리어')
-     · 남은 접촉 쌍 → 기존 2개 합체
+  /* =====================================================================
+     v4.8.1: 시야 트인 동종 미세 중력 (LOS Same-Tier Micro-Gravity)
+     — 같은 tier 두 행성 (A, B)의 거리가 (rA+rB) + max(45, (rA+rB)*0.95) 이내이고,
+       그 사이를 다른 행성이 가리지 않을 때만 서로를 약하게 끌어당긴다.
+     — 중간 차단(Line-of-Sight): 어떤 행성 C든 중심이 선분 AB에서 rC*0.92 이내로
+       걸치면 그 쌍은 절대 끌어당기지 않는다.
+     — 태양(10단계)도 포함, 중성자별은 행성이 아니라 드롭 오브(orb)라 대상에서 제외.
+     — 접근 속도는 LOS_MAX_APPROACH로 클램프해 튀거나 발산하지 않는다.
+     ===================================================================== */
+  function losRange(a, b) {
+    const rs = a.r + b.r;
+    return rs + Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
+  }
+
+  function losClear(a, b, d) {
+    /* 선분 AB를 다른 행성 C가 rC*0.92 이내로 가리면 false */
+    const n = bodies.length;
+    const abx = b.x - a.x, aby = b.y - a.y;
+    const len2 = d * d || 1e-6;
+    for (let k = 0; k < n; k++) {
+      const c = bodies[k];
+      if (c === a || c === b || c.dead || c.absorbed) continue;
+      let t = ((c.x - a.x) * abx + (c.y - a.y) * aby) / len2;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      const px = a.x + abx * t, py = a.y + aby * t;
+      const ddx = c.x - px, ddy = c.y - py;
+      const rr = c.r * LOS_BLOCK_K;
+      if (ddx * ddx + ddy * ddy < rr * rr) return false;
+    }
+    return true;
+  }
+
+  function applySameTierGravity(h) {
+    const n = bodies.length;
+    if (n < 2) return;
+    for (let i = 0; i < n; i++) {
+      const a = bodies[i];
+      if (a.dead || a.absorbed) continue;
+      if (!(a.tier >= 1 && a.tier <= 10)) continue;   // 중성자별 등 특수 오브젝트 제외
+      for (let j = i + 1; j < n; j++) {
+        const b = bodies[j];
+        if (b.dead || b.absorbed || b.tier !== a.tier) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        const rs = a.r + b.r;
+        if (d >= losRange(a, b)) continue;
+        if (d <= rs + GRACE_SKIN) continue;            // 이미 맞닿음 — 유예 접착(holdGracePair)이 담당
+        if (!losClear(a, b, d)) continue;              // 중간에 다른 행성이 가리면 절대 안 당김
+        const nx = dx / d, ny = dy / d;
+        const vrel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;   // < 0 이면 서로 다가오는 중
+        if (vrel <= -LOS_MAX_APPROACH) continue;       // 이미 충분히 빠르게 접근 중 → 더 밀지 않음
+        const extra = Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
+        const k = clamp(1 - (d - rs) / extra, 0, 1);
+        const dv = Math.min(LOS_PULL_ACC * k * h, LOS_MAX_APPROACH + vrel);  // 접근 속도 상한
+        if (dv <= 0) continue;
+        a.vx += nx * dv; a.vy += ny * dv;
+        b.vx -= nx * dv; b.vy -= ny * dv;
+      }
+    }
+  }
+
+  /* =====================================================================
+     v4.8.1: 0.18초 트리플 합체 유예 (Triple Grace Window)
+     — 같은 tier 2개만 접촉하면 즉시 합치지 않고 GRACE_TIME(0.18s) 동안
+       살짝 반짝이며 쫀득하게 밀착 대기. 그 안에 세 번째가 합류하면 즉시
+       트리플 점프!/빅뱅!, 시간이 지나면 평소대로 2개 합체.
+     ===================================================================== */
+  function graceKey(idA, idB) { return idA < idB ? (idA + '_' + idB) : (idB + '_' + idA); }
+  function ensureGrace(a, b) {
+    const k = graceKey(a.id, b.id);
+    let g = graceMap[k];
+    if (!g) { g = { a: a, b: b, t: 0 }; graceMap[k] = g; }
+    return g;
+  }
+  function dropGrace(a, b) { delete graceMap[graceKey(a.id, b.id)]; }
+  function dropGraceOf(x) {
+    for (const k in graceMap) {
+      const g = graceMap[k];
+      if (g.a === x || g.b === x || g.a.id === x.id || g.b.id === x.id) delete graceMap[k];
+    }
+  }
+  function hasGrace() { for (const k in graceMap) return true; return false; }
+
+  /* 유예 중인 쌍: 겹침은 '맞닿은 접촉'까지만 부드럽게 되돌리고, 법선 상대속도를
+     비탄성으로 잡아 쫀득하게 밀착 유지한다(튕겨 나가지 않음). */
+  function holdGracePair(a, b, d2, rs) {
+    let d = Math.sqrt(d2), nx, ny;
+    if (d > 1e-4) { nx = (b.x - a.x) / d; ny = (b.y - a.y) / d; } else { nx = 1; ny = 0; d = 0; }
+    const im = a.invM + b.invM;
+    const pen = rs - d;
+    if (pen > GRACE_SKIN) {
+      const corr = (pen - GRACE_SKIN) * 0.5;
+      const wa = a.invM / im, wb = b.invM / im;
+      a.x -= nx * corr * wa; a.y -= ny * corr * wa;
+      b.x += nx * corr * wb; b.y += ny * corr * wb;
+    }
+    const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+    const vn = rvx * nx + rvy * ny;
+    if (vn !== 0) {
+      const jn = -vn * (vn < 0 ? 1.0 : 0.4) / im;
+      a.vx -= jn * nx * a.invM; a.vy -= jn * ny * a.invM;
+      b.vx += jn * nx * b.invM; b.vy += jn * ny * b.invM;
+    }
+  }
+
+  /* v4.8.1: 합체 처리 — 같은 tier 접촉(+유예) 그래프에서 연결 요소(클러스터)를 먼저 찾는다.
+     · 크기 ≥ 3 → 3개씩 묶어 즉시 트리플 머지(+2단계 점프, 태양 3개는 '빅뱅! 올클리어')
+     · 정확히 2개만 접촉 → GRACE_TIME(0.18초) 유예를 켜고 쫀득하게 밀착 대기.
+       유예 안에 세 번째가 연결되면(클러스터 ≥ 3) 즉시 트리플, 시간이 지나면 2개 합체.
      소비된 몸체는 dead + mergedIds 집합으로 표시해 같은 프레임 중복 합체를 막는다. */
-  function processMerges() {
+  function processMerges(h) {
     const list = pendingMerges;
     pendingMerges = [];
-    if (!list.length) return;
+    /* 1) 유예 타이머 진행 + 죽은 몸체 정리 */
+    for (const gk in graceMap) {
+      const g = graceMap[gk];
+      if (g.a.dead || g.b.dead || g.a.absorbed || g.b.absorbed || g.a.tier !== g.b.tier) { delete graceMap[gk]; continue; }
+      g.t += h || 0;
+    }
+    if (!list.length && !hasGrace()) return;
     const adj = {}, byId = {};
+    function linkPair(a, b) {
+      if (a.dead || b.dead || a.absorbed || b.absorbed) return;
+      byId[a.id] = a; byId[b.id] = b;
+      if (!adj[a.id]) adj[a.id] = [];
+      if (!adj[b.id]) adj[b.id] = [];
+      adj[a.id].push(b.id);
+      adj[b.id].push(a.id);
+    }
     for (let i = 0; i < list.length; i++) {
       const a = list[i][0], b = list[i][1];
       if (a.dead || b.dead || a.absorbed || b.absorbed || a.tier !== b.tier) continue;
-      byId[a.id] = a; byId[b.id] = b;
-      (adj[a.id] || (adj[a.id] = [])).push(b.id);
-      (adj[b.id] || (adj[b.id] = [])).push(a.id);
+      linkPair(a, b);
     }
+    /* 유예 쌍은 접촉이 잠깐 끊겨도 논리적으로 연결된 클러스터 (3번째 합류 판정용) */
+    for (const gk in graceMap) { const g = graceMap[gk]; linkPair(g.a, g.b); }
     const seen = {}, mergedIds = {};
     const ids = Object.keys(byId);
     for (let i = 0; i < ids.length; i++) {
       const startId = ids[i];
       if (seen[startId] || byId[startId].dead) continue;
-      // BFS — 같은 tier끼리만 이어진 터치 클러스터
+      // BFS — 같은 tier끼리만 이어진 터치(+유예) 클러스터
       const comp = [];
       const stack = [startId];
       seen[startId] = true;
@@ -7584,28 +7720,38 @@
           if (!seen[nb[k]] && byId[nb[k]] && !byId[nb[k]].dead) { seen[nb[k]] = true; stack.push(nb[k]); }
         }
       }
-      if (comp.length < 3) continue;
-      // 3개 우선 소비 (크기 6이면 두 번, 4·5면 3개 소비 후 나머지는 아래 쌍 처리로)
-      let ptr = 0;
-      while (comp.length - ptr >= 3) {
-        const trio = [];
-        while (trio.length < 3 && ptr < comp.length) {
-          const b = comp[ptr++];
-          if (!b.dead && !mergedIds[b.id]) trio.push(b);
+      if (comp.length >= 3) {
+        // 3개 우선 소비 (크기 6이면 두 번, 4·5면 3개 소비 후 남은 2개는 유예로)
+        let ptr = 0;
+        while (comp.length - ptr >= 3) {
+          const trio = [];
+          while (trio.length < 3 && ptr < comp.length) {
+            const b = comp[ptr++];
+            if (!b.dead && !mergedIds[b.id]) trio.push(b);
+          }
+          if (trio.length < 3) break;
+          mergedIds[trio[0].id] = mergedIds[trio[1].id] = mergedIds[trio[2].id] = 1;
+          dropGraceOf(trio[0]); dropGraceOf(trio[1]); dropGraceOf(trio[2]);
+          mergeTriple(trio[0], trio[1], trio[2]);
+          if (pendingMerges.length) pendingMerges = [];   // 빅뱅 등으로 보드가 비었을 때 잔여 합체 무효
         }
-        if (trio.length < 3) break;
-        mergedIds[trio[0].id] = mergedIds[trio[1].id] = mergedIds[trio[2].id] = 1;
-        mergeTriple(trio[0], trio[1], trio[2]);
-        if (pendingMerges.length) pendingMerges = [];   // 빅뱅 등으로 보드가 비었을 때 잔여 합체 무효
+        const rest = [];
+        for (let k = 0; k < comp.length; k++) {
+          const b = comp[k];
+          if (!b.dead && !mergedIds[b.id] && !b.absorbed) rest.push(b);
+        }
+        if (rest.length >= 2) ensureGrace(rest[0], rest[1]);
+        continue;
       }
-    }
-    for (let i = 0; i < list.length; i++) {
-      const a = list[i][0], b = list[i][1];
-      if (a.dead || b.dead || a.absorbed || b.absorbed) continue;
-      if (mergedIds[a.id] || mergedIds[b.id]) continue;
-      if (a.tier !== b.tier) continue;
-      mergedIds[a.id] = mergedIds[b.id] = 1;
-      mergeBodies(a, b);
+      /* 정확히 2개만 접촉 → 0.18초 유예: 세 번째가 오면 즉시 트리플, 아니면 2개 합체 */
+      if (comp.length === 2) {
+        const g = ensureGrace(comp[0], comp[1]);
+        if (g.t >= GRACE_TIME) {
+          dropGrace(comp[0], comp[1]);
+          mergedIds[comp[0].id] = mergedIds[comp[1].id] = 1;
+          mergeBodies(comp[0], comp[1]);
+        }
+      }
     }
     bodies = bodies.filter(function (b) { return !b.dead; });
   }
@@ -7625,6 +7771,8 @@
         if (Math.abs(b.omega) < 0.015) b.omega = 0;
         if (sp2 > 4900000) { const k = 2200 / Math.sqrt(sp2); b.vx *= k; b.vy *= k; }
       }
+      /* v4.8.1: 시야 트인 동종 미세 중력 — 충돌 판정 전에 약하게 서로를 당긴다 */
+      applySameTierGravity(h);
       // pair + wall collisions: two sequential passes per substep so jammed stacks relax
       for (let it = 0; it < 2; it++) {
         const n = bodies.length;
@@ -7644,8 +7792,8 @@
           if (b.y + b.r > WORLD_H) collideWall(b, 0, -1, b.y + b.r - WORLD_H);
         }
       }
-      // merges (immediate, same substep)
-      if (pendingMerges.length) processMerges();
+      // merges + triple grace timers (v4.8.1: 유예 타이머는 매 서브스텝 진행)
+      if (pendingMerges.length || hasGrace()) processMerges(h);
       // integrate positions
       for (const b of bodies) {
         if (b.dead || b.absorbed) continue;
@@ -7840,6 +7988,7 @@
       if (o !== a && o !== b && o !== c) spawnBurst(o.x, o.y, Math.min(o.tier, 8), 6 + o.tier);
     }
     pendingMerges = [];   // 같은 프레임 잔여 합체 제거 — 보드에 남는 행성 0
+    graceMap = {};        // v4.8.1: 유예 중이던 쌍도 모두 소비
     const fm = feverMul();
     /* 태양 2개 초신성 점수 + 삭제된 행성당 추가 보너스(800점) × 콤보 × 피버 */
     const gain = Math.round((SUPERNOVA_SCORE + 800 * cleared) * combo * fm);
@@ -8909,19 +9058,23 @@
     return map;
   }
 
-  /* v4.7: 같은 단계 행성과 가까워졌는지(기대 표정용) — 충돌 전 약간의 간격에서만 */
+  /* v4.7: 같은 단계 행성과 가까워졌는지(기대 표정용) — 충돌 전 약간의 간격에서만
+     v4.8.1: 시야 트인 동종 미세 중력이 작동 중인 쌍(사거리 안 + 가림 없음)도 반짝 기대 표정 */
   function computeNear() {
     const map = {};
     const n = bodies.length;
     for (let i = 0; i < n; i++) {
       const a = bodies[i];
       if (a.dead || a.absorbed) continue;
+      if (!(a.tier >= 1 && a.tier <= 10)) continue;
       for (let j = i + 1; j < n; j++) {
         const b = bodies[j];
         if (b.dead || b.absorbed || b.tier !== a.tier) continue;
         const dx = b.x - a.x, dy = b.y - a.y;
-        const gap = Math.sqrt(dx * dx + dy * dy) - (a.r + b.r);
-        if (gap < Math.max(10, a.r * 0.6)) { map[a.id] = 1; map[b.id] = 1; }
+        const d = Math.sqrt(dx * dx + dy * dy);
+        const gap = d - (a.r + b.r);
+        if (gap < Math.max(10, a.r * 0.6)) { map[a.id] = 1; map[b.id] = 1; continue; }
+        if (d < losRange(a, b) && losClear(a, b, d)) { map[a.id] = 1; map[b.id] = 1; }
       }
     }
     return map;
@@ -8965,6 +9118,21 @@
       jsx = b.sx; jsy = b.sy;
       const fall = clamp((b.vy - 120) / 1400, 0, 1) * 0.085;
       if (fall > 0.003) { jsy *= 1 + fall; jsx *= 1 - fall * 0.62; }
+    }
+    /* v4.8.1: 0.18초 트리플 유예 — 살짝 반짝이며 쫀득하게 끌어안고 대기 */
+    if (!b.absorbed && graceBodyMap[b.id]) {
+      const gp = 0.5 + 0.5 * Math.sin(now * 30 + b.id * 1.3);
+      sc *= 1 + 0.045 * Math.sin(now * 36 + b.id * 1.7);
+      ctx.save();
+      ctx.translate(b.x + tx, b.y + ty);
+      ctx.globalCompositeOperation = 'lighter';
+      const halo = ctx.createRadialGradient(0, 0, b.r * 0.74, 0, 0, b.r * 1.36);
+      halo.addColorStop(0, 'rgba(255,250,220,0)');
+      halo.addColorStop(0.55, 'rgba(255,244,196,' + (0.14 + 0.16 * gp).toFixed(3) + ')');
+      halo.addColorStop(1, 'rgba(255,236,160,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, 0, b.r * 1.36, 0, TAU); ctx.fill();
+      ctx.restore();
     }
     ctx.save();
     ctx.translate(b.x + tx, b.y + ty);
@@ -9502,7 +9670,10 @@
     if (state === 'playing' && ready) drawReady(nowSec);
 
     panicMap = computePanic();
-    nearMergeMap = computeNear();   // v4.7: 같은 단계 접근 → 반짝 기대 표정
+    nearMergeMap = computeNear();   // v4.7: 같은 단계 접근 → 반짝 기대 표정 (v4.8.1: LOS 미세 중력 쌍 포함)
+    /* v4.8.1: 0.18초 트리플 유예 중인 몸체 표시 → 살짝 반짝이며 밀착 대기 */
+    graceBodyMap = {};
+    for (const gk in graceMap) { const g = graceMap[gk]; if (g.a.dead || g.b.dead) continue; graceBodyMap[g.a.id] = 1; graceBodyMap[g.b.id] = 1; }
     computeFaces();                 // v4.7: 표정 상태 갱신
     for (const b of bodies) drawBody(b, nowSec);
 
@@ -9541,7 +9712,7 @@
 
   function newGame() {
     flushBest();
-    bodies = []; particles = []; rings = []; popups = []; pendingMerges = []; neutronWaves = [];
+    bodies = []; particles = []; rings = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; neutronWaves = [];
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -9932,6 +10103,8 @@
         shareFallbackText: shareFallbackText ? shareFallbackText.textContent : '',
         gainLog: gainLog.slice(), coinLog: coinLog.slice(),
         playstore: !!PFG, version: GAME_VERSION, nearCount: Object.keys(nearMergeMap).length,
+        graceCount: Object.keys(graceMap).length,
+        gracePairs: Object.keys(graceMap).map(function (k) { const g = graceMap[k]; return { a: g.a.id, b: g.b.id, t: Math.round(g.t * 1000) / 1000 }; }),
         tierNames: TIERS.slice(1).map(function (t) { return t.name; }),
         tierRadii: TIERS.slice(1).map(function (t) { return t.r; }),
         mergeScores: MERGE_SCORE.slice(), supernovaScore: SUPERNOVA_SCORE, holeMax: HOLE_MAX,
@@ -9949,7 +10122,7 @@
         comicPeak: COMIC_PEAK,
         bodies: bodies.map(function (b) {
           return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
-            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0 };
+            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0 };
         }),
         particles: particles.length, popupCount: popups.length
       };
