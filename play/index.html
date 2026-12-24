@@ -1688,8 +1688,9 @@
       <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l-1 11.1a1.7 1.7 0 0 1-1.7 1.5H8.3a1.7 1.7 0 0 1-1.7-1.5l-1-11.1Z"/><path d="M9 8.4V6.9a3 3 0 0 1 6 0v1.5"/></svg>
       <span class="dot-badge" id="shopDot" hidden></span>
     </button>
-    <button class="top-btn menu-btn" id="btnMenu" type="button" aria-label="메뉴" title="메뉴">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+    <!-- v4.7: 메뉴 → 설정 — 상단 우측 버튼은 깔끔한 인라인 톱니바퀴(gear) SVG 아이콘 -->
+    <button class="top-btn menu-btn" id="btnMenu" type="button" aria-label="설정" title="설정">
+      <svg class="svg-ico gear-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </div>
 
@@ -1769,9 +1770,9 @@
   <div id="toast" role="status"></div>
 
   <div class="modal menu-modal" id="menuModal" aria-hidden="true">
-    <div class="menu-panel" role="dialog" aria-label="메뉴">
+    <div class="menu-panel" role="dialog" aria-label="설정">
       <div class="menu-head">
-        <div class="sheet-title" data-i18n="menuTitle">☰ 메뉴</div>
+        <div class="sheet-title" data-i18n="menuTitle">설정</div>
         <button class="close-btn" id="btnMenuClose" type="button" aria-label="닫기">✕</button>
       </div>
       <div class="menu-list">
@@ -1911,6 +1912,11 @@
 <script>
 (function () {
   'use strict';
+
+  /* v4.7: 찰진 손맛 업그레이드 — 젤리 스쿼시&스트레치 · 살아있는 다단계 표정 ·
+     연쇄 콤보 타격음 · 햅틱. (v4.6.1 행성 색 구분, v4.6 상점·랭킹, v4.5 BGM,
+     v4.4~4.5 젤 UI, v4.2 폭발 점수, enableIAP:false 무료+광고 전용 유지) */
+  const GAME_VERSION = '4.7.0';
 
   /* =====================================================================
      Helpers
@@ -2154,7 +2160,9 @@
   let storedBest = Math.max(0, toInt(LS.get('cosmo_best', '0'), 0));
   let savedMaxTier = clamp(toInt(LS.get('cosmo_max_tier', '0'), 0), 0, 10);
   let soundOn = LS.get('cosmo_sound', '1') !== '0';
-  let bgmOn = LS.get('cosmo_bgm', '0') === '1';
+  /* v4.7: 배경음악 기본 ON — 사용자가 명시적으로 끈 기록('0'/'false')이 있을 때만 OFF */
+  const bgmPref = LS.get('cosmo_bgm', '1');
+  let bgmOn = !(bgmPref === '0' || bgmPref === 'false');
   let totalMerges = Math.max(0, toInt(LS.get('cosmo_merges', '0'), 0));
 
   /* ---- v3 saved values (each its own key; never written at load) ---- */
@@ -2339,8 +2347,8 @@
       countryEmptyTitle: '아직 국가 기록이 없어요',
       countryEmptySub: '클래식·3초 챌린지 탭에서 내 기록을 등록하면 우리나라가 첫 순위에 올라요!',
       /* ---- v4.4: top bar + popup menu + my-rank card ---- */
-      menuTitle: '☰ 메뉴',
-      menuLabel: '메뉴',
+      menuTitle: '설정',
+      menuLabel: '설정',
       menuBgm: '배경음악',
       menuSound: '효과음',
       menuLang: '언어',
@@ -2539,8 +2547,8 @@
       countryEmptyTitle: 'No country records yet',
       countryEmptySub: 'Register your best in the Classic or 3s Rush tab to put your country on the board!',
       /* ---- v4.4: top bar + popup menu + my-rank card ---- */
-      menuTitle: '☰ Menu',
-      menuLabel: 'Menu',
+      menuTitle: 'Settings',
+      menuLabel: 'Settings',
       menuBgm: 'Music (BGM)',
       menuSound: 'Sound FX',
       menuLang: 'Language',
@@ -2804,6 +2812,7 @@
   let cssW = 0, cssH = 0;
 
   let sprites = [];
+  let visorSprites = []; // v4.7: astro_cat 스킨 — 얼굴 위에 덮는 바이저 오버레이 스프라이트
   let bgGrad = null;
   let stars = [];
   let nebulaCv = null; // v4.3: 구워 둔 다층 성운 레이어
@@ -2845,6 +2854,8 @@
   /* ---- v4.1: panic face map (body id → 0..1 panic level), refreshed every frame ---- */
   const PANIC_BAND = 64;   // world units above the deadline where panic starts
   let panicMap = {};
+  /* ---- v4.7: 같은 단계 행성이 가까워진 body id → 1 (반짝이는 기대 표정) ---- */
+  let nearMergeMap = {};
 
   /* =====================================================================
      Audio (AudioContext is checked for existence — iPhone has none)
@@ -2925,33 +2936,44 @@
     tone(380, 0.1, { type: 'sine', vol: 0.11, to: 150 });
     tone(1150, 0.035, { type: 'triangle', vol: 0.03, to: 760 });
   }
+  /* v4.7: 약한 충돌 '톡' — 말랑한 젤리 토크 + 아주 짧은 클릭.
+     최소 임팩트(140) 이상에서만, 60ms 쿨다운으로 시끄럽지 않게. */
   function sfxBounce(imp) {
     if (!soundOn || !actx) return;
     const now = performance.now();
-    if (now - lastBounceAt < 45) return;
+    if (now - lastBounceAt < 60) return;
+    if (imp < 140) return;
     lastBounceAt = now;
-    const v = clamp(imp / 900, 0.04, 1);
-    const f = 185 + Math.random() * 90;
-    tone(f, 0.055, { type: 'triangle', vol: 0.025 + 0.13 * v, to: f * 0.62 });
+    const v = clamp(imp / 1000, 0.05, 1);
+    const f = 250 + Math.random() * 70;
+    tone(f, 0.052, { type: 'triangle', vol: 0.02 + 0.085 * v, to: f * 0.58 });
+    tone(f * 2.1, 0.028, { type: 'sine', vol: 0.012 + 0.03 * v, to: f * 1.2 });
+    if (imp > 320) noiseBurst(0.025, { vol: 0.018 + 0.03 * v, type: 'bandpass', f0: 1500, f1: 700, q: 1.6 });
   }
-  const MERGE_SEMI = [0, 3, 5, 7, 10, 12, 15, 17, 19, 24];
+  /* v4.7: 찰진 합체 타격음 — 메이저 펜타토닉 음계가 행성 단계 + 연쇄 콤보 수만큼 올라간다.
+     레이어: ① 말랑한 버블 팝(사인 스윕) ② 맑은 벨 배음 ③ 저음 펀치 ④ 콤보 상승 차임.
+     전부 Web Audio 자체 합성(외부 오디오 0KB). */
+  const MERGE_PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
   function sfxMerge(nt, cb) {
-    const semi = MERGE_SEMI[clamp(nt - 2, 0, 9)];
-    const base = 392 * Math.pow(2, semi / 12);
-    // body + harmonics (crisper pluck)
-    tone(base, 0.26, { type: 'triangle', vol: 0.17 });
-    tone(base * 2, 0.2, { type: 'sine', vol: 0.1, delay: 0.008 });
-    tone(base * 3, 0.16, { type: 'sine', vol: 0.045, delay: 0.022 });
-    tone(base * 4, 0.14, { type: 'sine', vol: 0.035, delay: 0.032 });
-    // heavier thump for bigger planets
-    if (nt >= 5) tone(118 - nt * 4, 0.2, { type: 'sine', vol: 0.05 + nt * 0.008, to: 46, delay: 0.002 });
-    // crisp pop layers
-    noiseBurst(0.075, { vol: 0.05, type: 'highpass', f0: 3200 + nt * 220 });
-    noiseBurst(0.06, { vol: 0.04, type: 'bandpass', f0: 900 + nt * 80, f1: 260, q: 1.4, delay: 0.01 });
-    if (cb >= 2) {
-      // combo sparkle: two rising chimes
-      tone(base * 2.5, 0.22, { type: 'sine', vol: 0.065, delay: 0.07 });
-      tone(base * 3.75, 0.24, { type: 'triangle', vol: 0.05, delay: 0.115 });
+    const c = Math.max(1, cb || 1);
+    const idx = clamp((nt - 2) + Math.min(4, c - 1), 0, MERGE_PENTA.length - 1);
+    const base = 392 * Math.pow(2, MERGE_PENTA[idx] / 12);
+    // ① 말랑한 버블 팝 — 살짝 부풀었다 터지는 사인 스윕
+    tone(base * 1.55, 0.11, { type: 'sine', vol: 0.15, to: base * 0.72, attack: 0.006 });
+    tone(base, 0.16, { type: 'triangle', vol: 0.12, to: base * 0.86, delay: 0.008 });
+    noiseBurst(0.058, { vol: 0.048, type: 'bandpass', f0: 640 + nt * 70, f1: 260, q: 1.5 });
+    // ② 맑은 벨 배음
+    tone(base * 2, 0.34, { type: 'sine', vol: 0.095, delay: 0.01 });
+    tone(base * 3, 0.26, { type: 'sine', vol: 0.05, delay: 0.024 });
+    tone(base * 4, 0.2, { type: 'triangle', vol: 0.028, delay: 0.036 });
+    // ③ 저음 펀치 — 큰 행성일수록 묵직하게
+    if (nt >= 4) tone(132 - nt * 5, 0.19, { type: 'sine', vol: 0.045 + nt * 0.008, to: 46, delay: 0.002 });
+    // ④ 콤보 상승 차임 — 연쇄가 이어질수록 위로 얹히는 음이 늘어난다
+    if (c >= 2) {
+      const lift = c >= 4 ? 3 : 2;
+      tone(base * Math.pow(2, 1 + lift / 12), 0.2, { type: 'sine', vol: 0.062, delay: 0.065 });
+      if (c >= 3) tone(base * Math.pow(2, 1 + (lift + 4) / 12), 0.22, { type: 'triangle', vol: 0.048, delay: 0.11 });
+      if (c >= 5) tone(base * Math.pow(2, 1 + (lift + 7) / 12), 0.24, { type: 'sine', vol: 0.042, delay: 0.155 });
     }
   }
   function sfxSupernova() {
@@ -3443,8 +3465,173 @@
     g.restore();
   }
 
-  /* v4.1: 아스트로 캣 스킨 — 고양이 귀 + 반짝이는 투명 우주 헬멧 바이저 */
-  function paintAstroCat(g, R) {
+  /* =====================================================================
+     v4.7: 살아있는 다단계 표정 (Reactive Faces)
+     스프라이트에 얼굴을 굽지 않고 매 프레임 그린다 → 깜빡임·낙하·찡긋·기대·웃음 자유.
+     우선순위: happy(합체 0.55s) > hurt(강충돌 0.35s) > danger(데드라인 패닉, v4.1)
+               > near(같은 단계 접근) > fall(낙하 O 입) > blink > idle
+     ===================================================================== */
+  let bakeFaceInSprite = true;   // buildSprites()에서만 false (프리뷰·아이콘은 기존처럼 얼굴 굽기 유지)
+
+  function faceInk(tier) { return tier === 10 ? 'rgba(74,26,8,0.94)' : 'rgba(24,14,48,0.94)'; }
+
+  function drawFaceBlush(g, R, tier) {
+    g.fillStyle = tier === 10 ? 'rgba(255,105,105,0.5)' : 'rgba(255,120,165,0.42)';
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath(); g.ellipse(s * R * 0.5, -R * 0.05 + R * 0.19, R * 0.105, R * 0.06, 0, 0, TAU); g.fill();
+    }
+  }
+
+  /* 기본 깜빡임: 감은 눈 두 줄 + 잔잔한 미소 */
+  function drawFaceBlink(g, R, tier) {
+    const ink = faceInk(tier);
+    const ex = R * 0.3, ey = -R * 0.05;
+    drawFaceBlush(g, R, tier);
+    g.strokeStyle = ink; g.lineCap = 'round';
+    g.lineWidth = Math.max(1, R * 0.052);
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath();
+      g.arc(s * ex, ey - R * 0.06, R * 0.1, Math.PI * 0.2, Math.PI * 0.8);
+      g.stroke();
+    }
+    g.lineWidth = Math.max(1, R * 0.046);
+    g.beginPath(); g.arc(0, ey + R * 0.1, R * 0.14, Math.PI * 0.16, Math.PI * 0.84); g.stroke();
+  }
+
+  /* 낙하 중: 가벼운 O 입 + 또렷한 눈 + 살짝 올라간 눈썹 */
+  function drawFaceFall(g, R, tier) {
+    const ink = faceInk(tier);
+    const ex = R * 0.3, ey = -R * 0.05;
+    const erx = R * 0.094, ery = R * 0.12;
+    drawFaceBlush(g, R, tier);
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.fillStyle = ink;
+      g.beginPath(); g.ellipse(s * ex, ey, erx, ery, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      g.beginPath(); g.arc(s * ex - erx * 0.32, ey - ery * 0.38, Math.max(0.7, erx * 0.44), 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.7)';
+      g.beginPath(); g.arc(s * ex + erx * 0.3, ey + ery * 0.36, Math.max(0.5, erx * 0.22), 0, TAU); g.fill();
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.038);
+      g.beginPath();
+      g.moveTo(s * (ex - R * 0.085), ey - ery - R * 0.08);
+      g.quadraticCurveTo(s * ex, ey - ery - R * 0.165, s * (ex + R * 0.085), ey - ery - R * 0.07);
+      g.stroke();
+    }
+    g.fillStyle = ink;
+    g.beginPath(); g.ellipse(0, R * 0.265, R * 0.088, R * 0.104, 0, 0, TAU); g.fill();
+    g.fillStyle = tier === 10 ? 'rgba(255,160,120,0.6)' : 'rgba(255,140,175,0.6)';
+    g.beginPath(); g.ellipse(0, R * 0.3, R * 0.05, R * 0.05, 0, 0, TAU); g.fill();
+  }
+
+  /* 강한 충돌 직후 0.35초: > < 찡긋 + 작은 땀방울 */
+  function drawFaceHurt(g, R, tier) {
+    const ink = faceInk(tier);
+    const ex = R * 0.3, ey = -R * 0.05;
+    const w = R * 0.1, h = R * 0.105;
+    drawFaceBlush(g, R, tier);
+    g.strokeStyle = ink; g.lineWidth = Math.max(1.2, R * 0.058); g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      // 왼쪽 눈 '>' · 오른쪽 눈 '<' — 가운데로 모아 찡긋
+      g.beginPath();
+      g.moveTo(s * (ex + w), ey - h);
+      g.lineTo(s * (ex - w * 0.72), ey);
+      g.lineTo(s * (ex + w), ey + h);
+      g.stroke();
+    }
+    // 찡그린 물결 입
+    g.beginPath();
+    g.moveTo(-R * 0.14, R * 0.27);
+    g.quadraticCurveTo(-R * 0.07, R * 0.2, 0, R * 0.275);
+    g.quadraticCurveTo(R * 0.07, R * 0.35, R * 0.14, R * 0.27);
+    g.stroke();
+    drawSweatDrop(g, R * 0.84, -R * 0.62, R * 0.11, -0.3, 0.55);
+  }
+
+  /* 같은 단계 행성이 가까워졌을 때: 반짝이는 기대 표정 */
+  function drawFaceNear(g, R, tier, now, id) {
+    const ink = faceInk(tier);
+    const ex = R * 0.3, ey = -R * 0.05;
+    const erx = R * 0.102, ery = R * 0.126;
+    drawFaceBlush(g, R, tier);
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.fillStyle = '#ffffff';
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.042);
+      g.beginPath(); g.ellipse(s * ex, ey, erx, ery, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = ink;
+      g.beginPath(); g.ellipse(s * ex, ey, erx * 0.62, ery * 0.66, 0, 0, TAU); g.fill();
+      drawSparkle(g, s * ex - erx * 0.3, ey - ery * 0.34, Math.max(1.1, R * 0.062));
+      g.fillStyle = 'rgba(255,255,255,0.82)';
+      g.beginPath(); g.arc(s * ex + erx * 0.34, ey + ery * 0.36, Math.max(0.7, R * 0.024), 0, TAU); g.fill();
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.036);
+      g.beginPath();
+      g.moveTo(s * (ex - R * 0.085), ey - ery - R * 0.065);
+      g.quadraticCurveTo(s * ex, ey - ery - R * 0.155, s * (ex + R * 0.085), ey - ery - R * 0.055);
+      g.stroke();
+    }
+    // 작게 벌린 기대의 입
+    g.fillStyle = ink;
+    g.beginPath(); g.ellipse(0, R * 0.27, R * 0.102, R * 0.082, 0, 0, TAU); g.fill();
+    g.fillStyle = tier === 10 ? 'rgba(255,150,110,0.8)' : 'rgba(255,150,185,0.78)';
+    g.beginPath(); g.ellipse(0, R * 0.298, R * 0.052, R * 0.038, 0, 0, TAU); g.fill();
+    // 반짝 별 두 개 (은은한 깜빡임)
+    const tw = 0.66 + 0.34 * Math.sin(now * 6.5 + id * 1.9);
+    g.save();
+    g.globalAlpha = tw;
+    drawSparkle(g, R * 0.9, -R * 0.64, R * 0.17);
+    drawSparkle(g, -R * 0.92, -R * 0.16, R * 0.1);
+    g.restore();
+  }
+
+  /* 합체 직후 0.55초: 별눈 + 활짝 웃는 입 */
+  function drawFaceHappy(g, R, tier, now, id) {
+    const ink = faceInk(tier);
+    const ex = R * 0.3, ey = -R * 0.05;
+    drawFaceBlush(g, R, tier);
+    for (let s = -1; s <= 1; s += 2) {
+      g.save();
+      g.translate(s * ex, ey);
+      const k = 1 + 0.1 * Math.sin(now * 20 + id);
+      g.fillStyle = '#fff8c9';
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.04); g.lineJoin = 'round';
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU - Math.PI / 2;
+        const rr = (i % 2 === 0 ? R * 0.15 : R * 0.064) * k;
+        const sx2 = Math.cos(a) * rr, sy2 = Math.sin(a) * rr;
+        if (i === 0) g.moveTo(sx2, sy2); else g.lineTo(sx2, sy2);
+      }
+      g.closePath(); g.fill(); g.stroke();
+      g.restore();
+    }
+    // 활짝 웃는 입 + 분홍 혀
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(-R * 0.18, R * 0.15);
+    g.quadraticCurveTo(0, R * 0.19, R * 0.18, R * 0.15);
+    g.quadraticCurveTo(R * 0.135, R * 0.4, 0, R * 0.4);
+    g.quadraticCurveTo(-R * 0.135, R * 0.4, -R * 0.18, R * 0.15);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,130,160,0.92)';
+    g.beginPath(); g.ellipse(0, R * 0.35, R * 0.072, R * 0.046, 0, 0, TAU); g.fill();
+  }
+
+  function drawLiveFace(g, R, tier, face, b, now) {
+    switch (face) {
+      case 'danger': drawPanicFace(g, R, b.faceK || 0.8, now, b.id); return;
+      case 'happy': drawFaceHappy(g, R, tier, now, b.id); return;
+      case 'hurt': drawFaceHurt(g, R, tier); return;
+      case 'near': drawFaceNear(g, R, tier, now, b.id); return;
+      case 'fall': drawFaceFall(g, R, tier); return;
+      case 'blink': drawFaceBlink(g, R, tier); return;
+      default: drawFace(g, R, tier);
+    }
+  }
+
+  /* v4.1: 아스트로 캣 스킨 — 고양이 귀 + 반짝이는 투명 우주 헬멧 바이저
+     v4.7: 뒤쪽(귀)은 스프라이트에 굽고, 바이저(앞)는 얼굴 위에 덮는 별도 스프라이트로 분리 */
+  function paintAstroCatEars(g, R) {
     g.save();
     // cat ears (behind the dome, above the head)
     for (let s = -1; s <= 1; s += 2) {
@@ -3466,6 +3653,10 @@
       g.quadraticCurveTo(s * R * 0.52, -R * 0.71, s * R * 0.4, -R * 0.75);
       g.closePath(); g.fill();
     }
+    g.restore();
+  }
+  function paintAstroCatVisor(g, R) {
+    g.save();
     // transparent sparkling space helmet visor dome
     const hr = R * 1.33;
     const dg = g.createRadialGradient(-hr * 0.32, -hr * 0.36, hr * 0.05, 0, 0, hr);
@@ -3498,6 +3689,7 @@
     g.beginPath(); g.arc(R * 0.24, -R * 1.14, Math.max(0.8, R * 0.032), 0, TAU); g.fill();
     g.restore();
   }
+  function paintAstroCat(g, R) { paintAstroCatEars(g, R); paintAstroCatVisor(g, R); }
 
   function featAsteroid(g, R, rnd) {
     for (let i = 0; i < 5; i++) {
@@ -3976,30 +4168,48 @@
     g.beginPath(); g.arc(0, 0, R * 0.9, Math.PI * 1.08, Math.PI * 1.42); g.stroke();
     g.restore();
 
-    // cute face
-    drawFace(g, R, tier);
+    // cute face — v4.7: 게임 본체 스프라이트는 얼굴을 굽지 않고 drawBody/drawReady에서
+    // 매 프레임 그린다(표정 변화·깜빡임). 진화바·NEXT·아바타·랭킹 아이콘은 그대로 굽는다.
+    if (bakeFaceInSprite) drawFace(g, R, tier);
 
     if (tier === 8) paintSaturnRings(g, R, 'front');
     if (tier === 10) paintCrown(g, R);
     // v4.1: Astro Cat skin — cat ears + sparkling space helmet visor on every planet
-    if (skinId === 'astro_cat' && !avatarPlain) paintAstroCat(g, R);
+    // v4.7: 게임 스프라이트에는 귀만 굽고, 바이저는 얼굴 위에 별도 레이어로 그린다
+    if (skinId === 'astro_cat' && !avatarPlain) {
+      if (bakeFaceInSprite) paintAstroCat(g, R); else paintAstroCatEars(g, R);
+    }
   }
 
   /* =====================================================================
      Sprite cache, stars, background
      ===================================================================== */
   function buildSprites() {
-    sprites = [];
-    for (let t = 1; t <= 10; t++) {
-      const R = TIERS[t].r * SU;
-      const size = Math.max(8, Math.ceil(2 * R * SPR_K));
-      const c = document.createElement('canvas');
-      c.width = c.height = size;
-      const g = c.getContext('2d');
-      g.translate(size / 2, size / 2);
-      paintPlanet(g, t, R);
-      applySpriteTint(g, size, t);
-      sprites[t] = c;
+    sprites = []; visorSprites = [];
+    bakeFaceInSprite = false;
+    try {
+      for (let t = 1; t <= 10; t++) {
+        const R = TIERS[t].r * SU;
+        const size = Math.max(8, Math.ceil(2 * R * SPR_K));
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        g.translate(size / 2, size / 2);
+        paintPlanet(g, t, R);
+        applySpriteTint(g, size, t);
+        sprites[t] = c;
+        /* v4.7: astro_cat 스킨 — 얼굴 위에 덮는 헬멧 바이저를 별도 스프라이트로 미리 굽는다 */
+        if (skinId === 'astro_cat' && !avatarPlain) {
+          const vc = document.createElement('canvas');
+          vc.width = vc.height = size;
+          const vg = vc.getContext('2d');
+          vg.translate(size / 2, size / 2);
+          paintAstroCatVisor(vg, R);
+          visorSprites[t] = vc;
+        }
+      }
+    } finally {
+      bakeFaceInSprite = true;
     }
   }
 
@@ -5981,6 +6191,9 @@
     btnLang.setAttribute('aria-label', lang === 'en' ? 'Switch language KO / EN' : '언어 전환 KO / EN');
     btnShop.setAttribute('aria-label', t('shopTitle'));
     if (btnMenu) { btnMenu.setAttribute('aria-label', t('menuLabel')); btnMenu.title = t('menuLabel'); }
+    /* v4.7: 설정 모달 다이얼로그 라벨도 언어에 맞춰 갱신 (설정 / Settings) */
+    var menuPanelEl = menuModal ? menuModal.querySelector('.menu-panel') : null;
+    if (menuPanelEl) menuPanelEl.setAttribute('aria-label', t('menuLabel'));
     if (btnMode) { btnMode.setAttribute('aria-label', t('btnModeLabel')); btnMode.title = t('btnModeLabel'); }
     if (modeBadge) modeBadge.textContent = mode === 'challenge' ? t('modeShortRush') : t('modeShortClassic');
     if (nextWrap) { nextWrap.title = t('nextLabel'); nextWrap.setAttribute('aria-label', t('nextLabel')); }
@@ -6029,8 +6242,74 @@
       angle: (Math.random() * 2 - 1) * 0.3, omega: 0,
       m: m, invM: 1 / m, invI: 2 / (m * r * r),
       age: 0, dead: false, absorbed: false,
-      popT: 0, drawScale: 1, absorb: null
+      popT: 0, drawScale: 1, absorb: null,
+      /* v4.7: 행성별 독립 젤리 스프링(sx·sy 스케일, vsx·vsy 속도) + 표정 타이머 */
+      sx: 1, sy: 1, vsx: 0, vsy: 0, lastSqAt: -10,
+      hurtT: 0, happyT: 0, blinkT: 0, blinkNext: 0.9 + Math.random() * 3.4, fallT: 0,
+      face: 'idle', faceK: 0
     };
+  }
+
+  /* =====================================================================
+     v4.7: 찰진 젤리 스쿼시&스트레치 + 합체 팝 곡선 + 미세 별가루
+     - sx·sy·vsx·vsy: 행성별 독립 감쇠 스프링. 렌더링 스케일 전용이라
+       물리 반지름(b.r)과 충돌·합체 판정은 조금도 바뀌지 않는다.
+     - 충돌 법선 방향으로 찌그러지고(법선 축 압축·수직 축 팽창) 말랑하게 복원.
+     - 합체 탄생 팝: 0.62 → 1.24 → 0.94 → 1.0 (0.42초)
+     ===================================================================== */
+  const MERGE_POP_DUR = 0.42;
+  const JELLY_K = 360;   // 스프링 강성 (ω ≈ 19 rad/s)
+  const JELLY_C = 9.5;   // 감쇠 (ζ ≈ 0.25 → 말랑한 2~3회 진동)
+
+  function mergePopScale(t) {
+    if (t <= 0) return 0.62;
+    if (t >= MERGE_POP_DUR) return 1;
+    if (t < 0.12) { const u = t / 0.12; return 0.62 + 0.62 * (1 - Math.pow(1 - u, 3)); }
+    if (t < 0.26) { const u = (t - 0.12) / 0.14; const e = u * u * (3 - 2 * u); return 1.24 - 0.30 * e; }
+    const u = (t - 0.26) / 0.16;
+    return 0.94 + 0.06 * (1 - Math.pow(1 - u, 2.2));
+  }
+
+  function squashBody(b, nx, ny, imp) {
+    if (!b || b.dead || b.absorbed) return;
+    if (gameTime - b.lastSqAt < 0.055) return;   // 같은 충격의 중복 적용 방지
+    if (imp < 170) return;
+    b.lastSqAt = gameTime;
+    const k = clamp(imp / 1250, 0, 0.26);
+    const ax = Math.abs(nx), ay = Math.abs(ny);
+    // 법선 축은 누르고 수직 축은 살짝 부풀림 (근사 부피 보존: -k + 0.55k)
+    b.sx = clamp(b.sx - k * ax + k * 0.55 * ay, 0.68, 1.36);
+    b.sy = clamp(b.sy - k * ay + k * 0.55 * ax, 0.68, 1.36);
+    /* 강한 충돌이면 0.35초 > < 찡긋 표정 */
+    if (imp > 420) b.hurtT = Math.max(b.hurtT, 0.35);
+  }
+
+  function updateJelly(b, dt) {
+    b.vsx += (-JELLY_K * (b.sx - 1) - JELLY_C * b.vsx) * dt;
+    b.vsy += (-JELLY_K * (b.sy - 1) - JELLY_C * b.vsy) * dt;
+    b.sx = clamp(b.sx + b.vsx * dt, 0.66, 1.38);
+    b.sy = clamp(b.sy + b.vsy * dt, 0.66, 1.38);
+    if (Math.abs(b.sx - 1) < 0.0008 && Math.abs(b.vsx) < 0.01) { b.sx = 1; b.vsx = 0; }
+    if (Math.abs(b.sy - 1) < 0.0008 && Math.abs(b.vsy) < 0.01) { b.sy = 1; b.vsy = 0; }
+  }
+
+  /* v4.7: 고단계 합체(토성 이상) 미세 별가루 — 작고 반짝이는 잔별이 천천히 흩날린다 */
+  function spawnStardust(x, y, tier) {
+    const T = TIERS[tier] || TIERS[10];
+    const n = 10 + Math.min(8, tier);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU;
+      const sp = 16 + Math.random() * 68;
+      particles.push({
+        x: x + (Math.random() - 0.5) * T.r * 0.5,
+        y: y + (Math.random() - 0.5) * T.r * 0.5,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20,
+        r: 0.7 + Math.random() * 1.1,
+        life: 0, max: 0.55 + Math.random() * 0.5,
+        color: i % 3 === 0 ? '#ffffff' : T.dust,
+        grav: 12, drag: 0.965
+      });
+    }
   }
 
   function pickDropTier() {
@@ -6400,6 +6679,8 @@
       a.omega -= t1 * a.invI;
       b.omega += t2 * b.invI;
       if (-vn > 130) sfxBounce(-vn);
+      /* v4.7: 충돌 속도 비례 젤리 찌그러짐 — 두 행성 모두 법선 방향으로 */
+      if (-vn > 170) { squashBody(a, nx, ny, -vn); squashBody(b, -nx, -ny, -vn); }
     }
   }
 
@@ -6422,6 +6703,8 @@
       const torque = rcx * (jt * ty) - rcy * (jt * tx);
       b.omega += torque * b.invI;
       if (-vn > 150) sfxBounce(-vn * 0.8);
+      /* v4.7: 바닥·벽 충돌 젤리 찌그러짐 */
+      if (-vn > 170) squashBody(b, nx, ny, -vn * 0.85);
     }
   }
 
@@ -6481,7 +6764,13 @@
           b.x = WORLD_W / 2; b.y = WORLD_H - b.r; b.vx = 0; b.vy = 0; b.omega = 0; b.angle = 0;
         }
         if (b.x < b.r) b.x = b.r; else if (b.x > WORLD_W - b.r) b.x = WORLD_W - b.r;
-        if (b.y > WORLD_H - b.r) b.y = WORLD_H - b.r;
+        /* v4.7: 바닥도 실제 벽 충돌로 처리(collideWall) — 기존에는 위치만 clamp해서 속도가
+           해소되지 않아 멈춘 행성이 계속 가속(vy→2200)했고, 바닥 충돌의 젤리 스쿼시·'톡'
+           소리·튕김(bounceFor)이 전혀 나지 않았다. 측면 벽과 같은 충돌 코드를 그대로 쓴다. */
+        if (b.y + b.r > WORLD_H) {
+          collideWall(b, 0, -1, b.y + b.r - WORLD_H);
+          if (b.y > WORLD_H - b.r) b.y = WORLD_H - b.r;
+        }
       }
     }
   }
@@ -6534,7 +6823,7 @@
       flash = 1; shakeMag = 22;
       triggerHitstop(0.06, mx, my);
       sfxSupernova();
-      haptic([40, 30, 60]);
+      haptic([25, 20, 35]);   // v4.7: 태양·초신성 햅틱
       // the collapsing core opens a huge swirling black hole for ~2.2s
       const hx = clamp(mx, HOLE_NOVA_R + 12, WORLD_W - HOLE_NOVA_R - 12);
       const hy = clamp(my, DEAD_Y + HOLE_NOVA_R + 10, WORLD_H - HOLE_NOVA_R - 12);
@@ -6545,7 +6834,9 @@
     const nt = tier + 1;
     const nb = makeBody(nt, mx, my);
     nb.vx = vx; nb.vy = vy - 28; nb.omega = (a.omega + b.omega) * 0.5;
-    nb.popT = 0.0001;
+    nb.popT = 0.0001;            // v4.7: 0.62 → 1.24 → 0.94 → 1.0 팝 곡선
+    nb.happyT = 0.55;            // v4.7: 합체 직후 0.55초 행복 별눈 표정
+    nb.sx = 0.94; nb.sy = 1.08;  // v4.7: 젤리 킥 → 스프링으로 말랑 복원
     bodies.push(nb);
 
     const fm = feverMul();
@@ -6554,7 +6845,14 @@
     addScore(gain);
     addCoins((1 + Math.floor(nt / 3) + (combo >= 2 ? 1 : 0)) * fm, nt >= 5 || combo >= 2);
     if (nt >= 5) progressDaily('e', 1);
-    if (nt >= 6) triggerHitstop(0.04 + Math.min(0.02, (nt - 6) * 0.005), mx, my);
+    /* v4.7: 토성(8) 이상 고단계 합체는 22ms(≤25ms) 마이크로 임팩트 + 미세 별가루.
+       히트스톱은 스텝 루프만 잠시 멈추고 고정 STEP 물리는 그대로라 물리 깨짐 0건. */
+    if (nt >= 8) {
+      triggerHitstop(0.022, mx, my);
+      spawnStardust(mx, my, nt);
+    } else if (nt >= 6) {
+      triggerHitstop(0.04 + Math.min(0.01, (nt - 6) * 0.005), mx, my);
+    }
 
     if (nt > maxTierThisGame) {
       maxTierThisGame = nt;
@@ -6572,8 +6870,8 @@
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
     sfxMerge(nt, combo);
-    const hms = Math.round(15 + (nt - 2) * 2.5); // 15ms (달) → 35ms (태양)
-    haptic(combo >= 2 ? [hms, 26, hms] : hms);
+    /* v4.7: 햅틱 — 일반 합체 [10], 3연쇄+/고단계 [16] (태양·초신성은 [25,20,35]) · 음소거 시 OFF */
+    haptic((combo >= 3 || nt >= 7) ? [16] : [10]);
   }
 
   /* =====================================================================
@@ -6997,8 +7295,18 @@
       if (p.life >= p.max) popups.splice(i, 1);
     }
     if (banner) { banner.life += dt; if (banner.life >= banner.max) banner = null; }
+    /* v4.7: 합체 팝(0.42s) · 표정 타이머 · 랜덤 깜빡임 · 낙하 판정 · 젤리 스프링 */
     for (const b of bodies) {
-      if (b.popT > 0) { b.popT += dt; if (b.popT > 0.32) b.popT = 0; }
+      if (b.popT > 0) { b.popT += dt; if (b.popT > MERGE_POP_DUR) b.popT = 0; }
+      if (b.hurtT > 0) b.hurtT = Math.max(0, b.hurtT - dt);
+      if (b.happyT > 0) b.happyT = Math.max(0, b.happyT - dt);
+      if (b.blinkT > 0) b.blinkT = Math.max(0, b.blinkT - dt);
+      else {
+        b.blinkNext -= dt;
+        if (b.blinkNext <= 0) { b.blinkT = 0.12; b.blinkNext = 1.5 + Math.random() * 3.6; }
+      }
+      b.fallT = (!b.absorbed && b.vy > 260) ? 1 : 0;
+      if (!b.absorbed) updateJelly(b, dt);
     }
     shakeMag *= Math.exp(-dt * 8.5);
     if (shakeMag < 0.05) shakeMag = 0;
@@ -7376,6 +7684,9 @@
     ctx.rotate(Math.sin(now * 1.3) * 0.06);
     ctx.scale(sc, sc);
     ctx.drawImage(spr, -r * K, -r * K, r * 2 * K, r * 2 * K);
+    /* v4.7: 대기 행성도 살아있는 표정 — 3.2초마다 깜빡 */
+    drawLiveFace(ctx, r, tier, (now % 3.2) > 3.06 ? 'blink' : 'idle', { id: 7, faceK: 0 }, now);
+    if (visorSprites[tier]) ctx.drawImage(visorSprites[tier], -r * K, -r * K, r * 2 * K, r * 2 * K);
     ctx.restore();
   }
 
@@ -7405,13 +7716,44 @@
     return map;
   }
 
+  /* v4.7: 같은 단계 행성과 가까워졌는지(기대 표정용) — 충돌 전 약간의 간격에서만 */
+  function computeNear() {
+    const map = {};
+    const n = bodies.length;
+    for (let i = 0; i < n; i++) {
+      const a = bodies[i];
+      if (a.dead || a.absorbed) continue;
+      for (let j = i + 1; j < n; j++) {
+        const b = bodies[j];
+        if (b.dead || b.absorbed || b.tier !== a.tier) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const gap = Math.sqrt(dx * dx + dy * dy) - (a.r + b.r);
+        if (gap < Math.max(10, a.r * 0.6)) { map[a.id] = 1; map[b.id] = 1; }
+      }
+    }
+    return map;
+  }
+
+  /* v4.7: 표정 상태 결정 — happy > hurt > danger > near > fall > blink > idle */
+  function computeFaces() {
+    for (const b of bodies) {
+      if (b.dead) continue;
+      if (b.absorbed) { b.face = 'idle'; continue; }
+      if (b.happyT > 0) b.face = 'happy';
+      else if (b.hurtT > 0) b.face = 'hurt';
+      else if (panicMap[b.id]) { b.face = 'danger'; b.faceK = panicMap[b.id]; }
+      else if (nearMergeMap[b.id]) b.face = 'near';
+      else if (b.fallT > 0) b.face = 'fall';
+      else if (b.blinkT > 0) b.face = 'blink';
+      else b.face = 'idle';
+    }
+  }
+
   function drawBody(b, now) {
     if (b.dead) return;
     let sc = b.absorbed ? b.drawScale : 1;
-    if (!b.absorbed && b.popT > 0) {
-      const p = Math.min(1, b.popT / 0.32);
-      sc *= 1 + 0.24 * Math.sin(p * Math.PI * 2.5) * Math.exp(-p * 2.2) - 0.32 * (1 - p) * (1 - p);
-    }
+    /* v4.7: 합체 탄생 팝 0.62 → 1.24 → 0.94 → 1.0 */
+    if (!b.absorbed && b.popT > 0) sc *= mergePopScale(b.popT);
     const pk = (!b.absorbed && panicMap[b.id]) ? panicMap[b.id] : 0;
     let tx = 0, ty = 0, rot = 0;
     if (pk > 0) {
@@ -7423,12 +7765,22 @@
     }
     const spr = sprites[b.tier];
     const K = SPR_K;
+    /* v4.7: 젤리 스쿼시&스트레치 스케일 — 충돌 스프링(sx·sy) + 낙하 중 미세 세로 스트레치.
+       물리 반지름(b.r)·충돌 판정은 그대로이고 그림만 변형한다. */
+    let jsx = 1, jsy = 1;
+    if (!b.absorbed) {
+      jsx = b.sx; jsy = b.sy;
+      const fall = clamp((b.vy - 120) / 1400, 0, 1) * 0.085;
+      if (fall > 0.003) { jsy *= 1 + fall; jsx *= 1 - fall * 0.62; }
+    }
     ctx.save();
     ctx.translate(b.x + tx, b.y + ty);
     ctx.rotate(b.angle + rot);
-    ctx.scale(sc, sc);
+    ctx.scale(sc * jsx, sc * jsy);
     ctx.drawImage(spr, -b.r * K, -b.r * K, b.r * 2 * K, b.r * 2 * K);
-    if (pk > 0) drawPanicFace(ctx, b.r, pk, now, b.id);
+    /* v4.7: 살아있는 표정(v4.1 패닉 표정 포함) + astro_cat 바이저 오버레이 */
+    drawLiveFace(ctx, b.r, b.tier, b.absorbed ? 'idle' : (b.face || 'idle'), b, now);
+    if (visorSprites[b.tier] && !b.absorbed) ctx.drawImage(visorSprites[b.tier], -b.r * K, -b.r * K, b.r * 2 * K, b.r * 2 * K);
     ctx.restore();
     if (b.tier === 10 && !b.absorbed) drawSunFlares(b, now, sc);
   }
@@ -7733,6 +8085,8 @@
     if (state === 'playing' && ready) drawReady(nowSec);
 
     panicMap = computePanic();
+    nearMergeMap = computeNear();   // v4.7: 같은 단계 접근 → 반짝 기대 표정
+    computeFaces();                 // v4.7: 표정 상태 갱신
     for (const b of bodies) drawBody(b, nowSec);
 
     for (const o of orbs) drawOrb(o, nowSec);
@@ -7861,6 +8215,17 @@
       e.preventDefault();
     }
   });
+
+  /* v4.7: 배경음악 기본 ON — 첫 사용자 제스처에서 자동으로 AudioContext resume + BGM 시작.
+     iOS Safari / Android Chrome / WebView는 제스처 전 AudioContext를 막으므로
+     첫 pointerdown·touchstart·click·keydown(capture)에서 깨운다.
+     audioReady()는 멱등: 이미 BGM이 켜져 있으면 중복 시작하지 않고,
+     사용자가 직접 끄면 cosmo_bgm='0'이 저장돼 다음 방문에도 꺼진 상태를 유지한다. */
+  function autoUnlockAudio() { audioReady(); }
+  window.addEventListener('pointerdown', autoUnlockAudio, { passive: true, capture: true });
+  window.addEventListener('touchstart', autoUnlockAudio, { passive: true, capture: true });
+  window.addEventListener('click', autoUnlockAudio, { passive: true, capture: true });
+  window.addEventListener('keydown', autoUnlockAudio, { passive: true, capture: true });
 
   btnSound.addEventListener('click', function () {
     audioReady();
@@ -8148,7 +8513,7 @@
         shareFallbackShown: !!(shareFallback && !shareFallback.hidden),
         shareFallbackText: shareFallbackText ? shareFallbackText.textContent : '',
         gainLog: gainLog.slice(), coinLog: coinLog.slice(),
-        playstore: !!PFG,
+        playstore: !!PFG, version: GAME_VERSION, nearCount: Object.keys(nearMergeMap).length,
         orbs: orbs.map(function (o) { return { x: o.x, y: o.y, r: o.r, vy: o.vy, t: o.t }; }),
         holes: holes.map(function (h) {
           return { id: h.id, kind: h.kind, x: h.x, y: h.y, t: h.t, dur: h.dur, R: h.R, pullR: h.pullR,
@@ -8158,7 +8523,8 @@
         popups: popups.map(function (p) { return { x: p.x, y: p.y, w: p.w, h: p.h, text: p.text, life: p.life, max: p.max, color: p.color, size: p.size, burst: !!p.burst, kind: p.kind || 'plain', tier: p.tier, glow: p.glow, sparks: p.sparks, ring: !!p.ring, rainbow: !!p.rainbow, fever: !!p.fever }; }),
         banner: banner ? (function () { const bm = measurePopup(banner.text, banner.size); return { text: banner.text, life: banner.life, max: banner.max, size: banner.size, x: WORLD_W / 2, y: BANNER_Y, w: bm.w, h: bm.h }; })() : null,
         bodies: bodies.map(function (b) {
-          return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0 };
+          return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
+            face: b.face || 'idle', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0 };
         }),
         particles: particles.length, popupCount: popups.length
       };
