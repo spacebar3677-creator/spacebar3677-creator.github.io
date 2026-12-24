@@ -1915,6 +1915,692 @@
     #nextCv { width: 30px; height: 30px; }
   }
 
+  /* =====================================================================
+     v4.9: 크레파스 블록체 UI (CRAYON BLOCK UI) — 게임 안 모든 화면 적용
+     레퍼런스: downloads/cosmo-drop-crayon-hud-preview.png (+ crayon-font-naive.png)
+       · 묵직하고 각진 통통 블록 글자 + 굵은 거친 검은 크레파스 테두리(#17102b)
+       · 왁스 입자 그레인(인라인 SVG data-URI, 외부 요청 0건) + 비정형 손그림 라운딩
+       · 정적 버튼/테두리에만 가벼운 SVG 필터(crayon-edge) — 캔버스 rAF 루프에는 절대 미적용
+     ===================================================================== */
+  :root {
+    --ink: #17102b;
+    --crayon-grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.34' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.05 0 0 0 -0.03  1.05 0 0 0 -0.03  1.05 0 0 0 -0.03  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  /* 100% 크레파스 블록 폰트 스택 — 한글은 Black Han Sans(있으면) → Jua → 시스템 */
+  body, button, input, select, option, optgroup, textarea,
+  .sub, .lbl,
+  .modal, .modal *,
+  .over-card, .over-card * {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', system-ui, -apple-system, 'Malgun Gothic', sans-serif !important;
+  }
+
+  /* ---------- 상단바: 크레파스 버튼 4종 + 노란 크레파스 SCORE + BEST 알약 ---------- */
+  #topbar { gap: clamp(4px, 1.4vw, 7px); }
+  .top-btn {
+    border: 3.5px solid var(--ink);
+    border-radius: 15px 19px 14px 20px / 19px 15px 20px 14px;
+    background-color: transparent;
+    background-size: 110px 110px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 7px 10px rgba(6, 3, 40, .45), inset 0 -4px 0 rgba(10, 6, 40, .22), inset 0 2px 0 rgba(255, 255, 255, .3);
+    filter: url(#crayon-edge);
+  }
+  .top-btn::before { display: none; }
+  .top-btn.vs-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #72c2ff 0%, #4394f5 55%, #2a6fdf 100%); }
+  .top-btn.rank-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #bb96ff 0%, #8f5ff6 55%, #6a3bdf 100%); box-shadow: 0 4px 0 var(--ink), 0 7px 12px rgba(6, 3, 40, .45), 0 0 14px rgba(180, 130, 255, .38), inset 0 -4px 0 rgba(24, 8, 60, .24), inset 0 2px 0 rgba(255, 255, 255, .32); }
+  .top-btn.shop-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #ffac99 0%, #ff7f71 55%, #ec5650 100%); }
+  .top-btn.menu-btn { background-image: var(--crayon-grain), linear-gradient(165deg, #98f0dd 0%, #60d3be 55%, #2aa997 100%); }
+  .top-btn:active { transform: translateY(3px) scale(.97); filter: brightness(1.1) url(#crayon-edge); box-shadow: 0 1px 0 var(--ink), 0 3px 6px rgba(6, 3, 40, .4), inset 0 2px 0 rgba(255, 255, 255, .28); }
+  .top-btn .svg-ico { filter: drop-shadow(0 2px 0 rgba(23, 16, 43, .55)); }
+  .top-btn .dot-badge { border: 2.5px solid var(--ink); }
+
+  #scoreBox { gap: 4px; }
+  #scoreVal {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700;
+    font-size: clamp(30px, 9.4vw, 40px);
+    color: #ffe14d;
+    -webkit-text-stroke: 5px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--ink), 0 8px 0 rgba(23, 16, 43, .35);
+    letter-spacing: .005em;
+    transform-origin: 50% 60%;
+    will-change: transform;
+  }
+  #scoreVal.punch { animation: scorePunch .36s cubic-bezier(.2, 1.55, .35, 1); }
+  @keyframes scorePunch {
+    0% { transform: scale(1) rotate(0deg); }
+    26% { transform: scale(var(--sp, 1.36)) rotate(-2.4deg); color: #fff8b8; text-shadow: 0 0 16px rgba(255, 216, 80, .95), 0 4px 0 var(--ink); filter: drop-shadow(0 0 10px rgba(255, 210, 70, .9)); }
+    52% { transform: scale(.95) rotate(1.2deg); }
+    74% { transform: scale(1.08) rotate(-.6deg); }
+    100% { transform: scale(1) rotate(0deg); filter: none; }
+  }
+  .best-pill {
+    padding: 3px 10px 4px 5px; gap: 4px;
+    border: 3px solid var(--ink);
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3b0 0%, #ffd24d 55%, #ffab1c 100%);
+    background-size: 96px 96px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    color: #2c1600; font-weight: 700;
+    text-shadow: none;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(6, 3, 40, .38), inset 0 -2px 0 rgba(170, 90, 0, .28), inset 0 2px 0 rgba(255, 255, 255, .6);
+    filter: url(#crayon-edge);
+  }
+  .best-pill .crown { filter: drop-shadow(0 1.5px 0 rgba(23, 16, 43, .35)); }
+
+  .coin-chip {
+    border: 3px solid var(--ink);
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6c4 0%, #ffd54d 55%, #ffab1c 100%);
+    background-size: 96px 96px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    color: #3a1a00; font-weight: 700;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(6, 3, 40, .38), inset 0 -2px 0 rgba(170, 90, 0, .24), inset 0 2px 0 rgba(255, 255, 255, .6);
+    filter: url(#crayon-edge);
+  }
+  .mode-chip {
+    border: 3px solid var(--ink);
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(170deg, #72c2ff 0%, #4296f5 55%, #2a6fdf 100%);
+    background-size: 100px 100px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(6, 3, 40, .38), inset 0 -2px 0 rgba(10, 30, 90, .3), inset 0 2px 0 rgba(255, 255, 255, .34);
+    filter: url(#crayon-edge);
+  }
+  .mode-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .28); }
+  .next-lbl { font-size: 15px; }
+  #nextCv {
+    border: 3.5px solid var(--ink);
+    background: radial-gradient(circle at 35% 30%, #6c52d8, #3a2690 55%, #20135f);
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .22);
+  }
+
+  /* ---------- 하단 진화 바: 짙은 남보라 크레파스 트랙 + 노란 말풍선 이름표 ---------- */
+  #evo {
+    border: 3.5px solid var(--ink);
+    background-color: #2a1e6e;
+    background-image: var(--crayon-grain), linear-gradient(180deg, rgba(96, 72, 200, .95) 0%, rgba(50, 33, 130, .96) 55%, rgba(26, 16, 74, .97) 100%);
+    background-size: 130px 130px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 8px 12px rgba(6, 3, 40, .45), inset 0 -5px 0 rgba(8, 4, 36, .42), inset 0 2px 0 rgba(255, 255, 255, .2);
+    filter: url(#crayon-edge);
+  }
+  #evo::before { display: none; }
+  #evoTag {
+    top: -14px; font-weight: 700; font-size: 12.5px; padding: 4px 12px 5px;
+    border: 3px solid var(--ink);
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff7cf 0%, #ffd84d 55%, #ff9f1c 100%);
+    background-size: 80px 80px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    color: #2b1400; text-shadow: none;
+    box-shadow: 0 3px 0 var(--ink), 0 0 12px var(--evo-glow, rgba(255, 255, 255, .25)), inset 0 2px 0 rgba(255, 255, 255, .7);
+  }
+  #evoTag::after {
+    bottom: -7px; width: 12px; height: 12px;
+    background: #ff9f1c;
+    border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* ---------- 하단 도구 버튼: 하늘색/보라색 크레파스 + 노란 카운트 스티커 ---------- */
+  #tools { gap: 9px; }
+  .tool-btn {
+    border: 3.5px solid var(--ink);
+    border-radius: 19px 24px 18px 25px / 23px 18px 25px 19px;
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(170deg, #7fcbff 0%, #3f9cf5 48%, #2b72d8 100%);
+    background-size: 120px 120px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 5px 0 var(--ink), 0 9px 14px rgba(6, 3, 40, .45), inset 0 -5px 0 rgba(8, 30, 80, .28), inset 0 2px 0 rgba(255, 255, 255, .3);
+    filter: url(#crayon-edge);
+    font-weight: 700; font-size: clamp(14px, 4.15vw, 16px);
+    text-shadow: -1.7px -1.7px 0 var(--ink), 1.7px -1.7px 0 var(--ink), -1.7px 1.7px 0 var(--ink), 1.7px 1.7px 0 var(--ink), 0 2.6px 0 var(--ink);
+  }
+  .tool-btn::before { display: none; }
+  #btnHole { background-image: var(--crayon-grain), linear-gradient(170deg, #c7a2ff 0%, #9a63f5 48%, #6c3ad9 100%); }
+  #btnHole.armed { background-image: var(--crayon-grain), linear-gradient(160deg, #ffd166 0%, #ff8fd0 48%, #8f3ee8 100%); }
+  .tool-btn:active:not(.empty) { transform: translateY(3px) scale(.98); filter: brightness(1.08) url(#crayon-edge); box-shadow: 0 1px 0 var(--ink), 0 3px 6px rgba(6, 3, 40, .35), inset 0 2px 0 rgba(255, 255, 255, .28); }
+  .tool-btn .charge {
+    min-width: 28px; height: 26px; padding: 0 6px 1px;
+    border: 3px solid var(--ink); color: #2a1258;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fffbe0 0%, #ffd84d 58%, #ffab1c 100%);
+    background-size: 70px 70px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 2px 0 var(--ink), inset 0 1.5px 0 rgba(255, 255, 255, .7);
+    text-shadow: none;
+  }
+  @keyframes toolPulse {
+    0% { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(255, 244, 180, .95); }
+    100% { box-shadow: 0 5px 0 var(--ink), 0 0 0 16px rgba(125, 249, 255, 0); }
+  }
+  @keyframes armedGlow {
+    0%, 100% { box-shadow: 0 5px 0 var(--ink), 0 0 10px rgba(255, 150, 230, .45), inset 0 2px 0 rgba(255, 255, 255, .3); }
+    50% { box-shadow: 0 5px 0 var(--ink), 0 0 24px rgba(255, 190, 255, .85), inset 0 2px 0 rgba(255, 255, 255, .34); }
+  }
+
+  /* ---------- 모달·오버레이 공통: 크레파스 종이 패널 ---------- */
+  .modal { background: rgba(12, 7, 40, .72); }
+  .sheet, .menu-panel, .over-inner, .ad-card {
+    background-color: #fff8e8;
+    background-image: var(--crayon-grain), linear-gradient(172deg, #fffaf0 0%, #f7f1ff 46%, #e8edff 100%);
+    background-size: 150px 150px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    border: 3.5px solid var(--ink);
+    box-shadow: 0 6px 0 var(--ink), 0 18px 34px rgba(8, 4, 40, .5), inset 0 2px 0 rgba(255, 255, 255, .9);
+  }
+  .sheet { border-radius: 34px 28px 0 0 / 38px 30px 0 0; border-bottom: 0; box-shadow: 0 -4px 0 var(--ink), 0 -14px 30px rgba(8, 4, 40, .45), inset 0 2px 0 rgba(255, 255, 255, .9); }
+  .menu-panel { border-radius: 30px 26px 28px 34px / 28px 32px 26px 30px; box-shadow: 0 7px 0 var(--ink), 0 18px 34px rgba(8, 4, 40, .45), inset 0 2px 0 rgba(255, 255, 255, .9); }
+  .menu-panel::before { display: none; }
+  .over-inner { border-radius: 30px 26px 32px 28px / 28px 32px 26px 30px; }
+  .ad-card { border-radius: 30px 26px 32px 28px / 28px 32px 26px 30px; }
+
+  .sheet-title, .menu-panel .sheet-title {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 25px;
+    color: #ffe066;
+    -webkit-text-stroke: 4.5px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 var(--ink);
+    letter-spacing: .01em;
+  }
+  .menu-panel .sheet-title { padding-left: 2px; }
+  .close-btn {
+    border: 3.5px solid var(--ink);
+    border-radius: 15px 19px 14px 18px / 18px 14px 19px 15px;
+    background-color: #ee5850;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffa393 0%, #ff5f6e 52%, #e02a52 100%);
+    background-size: 80px 80px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    color: #fff; font-weight: 800;
+    box-shadow: 0 4px 0 var(--ink), 0 6px 10px rgba(60, 10, 30, .35), inset 0 2px 0 rgba(255, 255, 255, .5);
+    filter: url(#crayon-edge);
+  }
+  .close-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .35); background-image: var(--crayon-grain), linear-gradient(180deg, #ffb4a4 0%, #ff7184 52%, #ee3c62 100%); }
+  .close-btn .x-ico { filter: drop-shadow(0 2px 0 rgba(90, 10, 30, .45)); }
+
+  .sec-h {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 14px 2px 8px; padding: 4px 11px 5px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 16.5px; color: #2b1500;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff1a0 0%, #ffd24d 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    border: 3px solid var(--ink);
+    border-radius: 10px 14px 10px 16px / 14px 10px 15px 10px;
+    box-shadow: 0 3px 0 var(--ink);
+    text-shadow: none;
+    transform: rotate(-1deg);
+  }
+
+  /* ---------- 설정 모달 ---------- */
+  .menu-head { gap: 8px; margin-bottom: 10px; }
+  .menu-head-ico {
+    border: 3px solid var(--ink);
+    background-color: #4ce8a8;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #b6ffdc 0%, #4ce8a8 55%, #12c07c 100%);
+    background-size: 80px 80px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .6);
+    filter: url(#crayon-edge);
+  }
+  .menu-row, .menu-block {
+    border: 2.5px solid var(--ink); color: #2a1d66;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #fbf6ff 60%, #f0eaff 100%);
+    background-size: 130px 130px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(60, 40, 140, .14), inset 0 2px 0 #fff;
+  }
+  .menu-row { min-height: 54px; font-weight: 800; font-size: 16px; }
+  .menu-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 #fff; }
+  .menu-row.static:active { transform: none; box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(60, 40, 140, .14), inset 0 2px 0 #fff; }
+  .menu-row .menu-ico, .menu-block-head .menu-ico {
+    border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .55);
+    filter: url(#crayon-edge);
+  }
+  .menu-row .menu-state {
+    border: 2.5px solid var(--ink); padding: 5px 12px 6px; border-radius: 999px;
+    font-weight: 700; font-size: 13.5px;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ece8f6 0%, #d4cee6 100%);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    color: #6a6485;
+    box-shadow: 0 2px 0 var(--ink), inset 0 1.5px 0 rgba(255, 255, 255, .6);
+  }
+  .menu-row.on .menu-state {
+    color: #053a28; border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #b6ffdc 0%, #4ce8a8 55%, #12c07c 100%);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+  }
+  .menu-row.off .menu-state {
+    color: #6a6485; border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ece8f6 0%, #d4cee6 100%);
+  }
+  .menu-seg { border: 3px solid var(--ink); border-radius: 16px; background: #e7e0ff; box-shadow: inset 0 2px 4px rgba(70, 40, 160, .18); }
+  .menu-seg-btn { border-radius: 11px 14px 11px 13px / 13px 11px 14px 11px; color: #5a4aa8; }
+  .menu-seg-btn.on {
+    color: #fff; border: 2px solid var(--ink);
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #7fdcff 0%, #3d9bff 55%, #6a5cf0 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .55);
+    text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink);
+  }
+  .lang-pill {
+    min-height: 38px; padding: 0 14px; border: 3px solid var(--ink);
+    border-radius: 12px 15px 12px 16px / 15px 12px 16px 12px;
+    color: #3a1600; font-weight: 700; font-size: 15px;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff0a8 0%, #ffc14d 60%, #ff9f1c 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .7);
+    filter: url(#crayon-edge);
+  }
+  .lang-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .6); }
+  .menu-note { color: #6a62a0; }
+
+  /* ---------- 상점 모달 ---------- */
+  .sheet .coin-chip {
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6d2 0%, #ffe285 55%, #ffc95e 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    border: 3px solid var(--ink); color: #4a2600; font-weight: 700;
+    box-shadow: 0 3px 0 var(--ink), 0 4px 8px rgba(170, 105, 10, .22), inset 0 2px 0 rgba(255, 255, 255, .75);
+  }
+  .msn-row {
+    border: 2.5px solid var(--ink); border-radius: 17px 20px 16px 21px / 20px 16px 21px 17px;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f4f0ff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(110, 85, 210, .12), inset 0 2px 0 #fff;
+  }
+  .msn-row.done {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #f7fffc 0%, #dcfff2 100%);
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(70, 210, 165, .2), inset 0 2px 0 #fff;
+  }
+  .msn-check { border: 2.5px solid var(--ink); box-shadow: inset 0 2px 3px rgba(140, 120, 220, .25); filter: url(#crayon-edge); }
+  .msn-row.done .msn-check { border-color: var(--ink); box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .8); }
+  .msn-name { color: #2c2168; }
+  .msn-sub { color: #5f5798; }
+  .msn-reward {
+    border: 2.5px solid var(--ink); color: #4a2600; font-weight: 700;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6d2 0%, #ffe285 55%, #ffc95e 100%);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2.5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+    text-shadow: none;
+    filter: url(#crayon-edge);
+  }
+  .skin-card {
+    border: 2.5px solid var(--ink); border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px; color: #30246c;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f2edff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(110, 85, 210, .12), inset 0 2px 0 #fff;
+  }
+  .skin-card.active {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #e7fff8 100%);
+    box-shadow: 0 3px 0 var(--ink), 0 0 0 3px #ffd977, 0 0 16px rgba(255, 210, 100, .5), inset 0 2px 0 #fff;
+  }
+  .skin-state {
+    border: 2.5px solid var(--ink); color: #4a2600; font-weight: 700;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6d2 0%, #ffe285 55%, #ffc95e 100%);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2.5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+    filter: url(#crayon-edge);
+  }
+  .skin-card.active .skin-state {
+    color: #075042;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #d9fff3 0%, #8bf3d4 52%, #4fe0b8 100%);
+    box-shadow: 0 2.5px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+  }
+  .pass-card {
+    border: 2.5px solid var(--ink); border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px;
+    background-color: #fff3e6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fffaf3 0%, #ffe9d8 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(220, 120, 80, .15), inset 0 2px 0 #fff;
+  }
+  .pass-title { color: #593014; }
+  .pass-sub { color: #7f5a40; }
+  .pass-btn {
+    border: 3px solid var(--ink); border-radius: 999px; min-height: 46px;
+    color: #4a2600; font-weight: 700;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff1c7 0%, #ffd97c 52%, #ffb35e 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(190, 110, 30, .28), inset 0 2px 0 rgba(255, 255, 255, .7);
+    filter: url(#crayon-edge);
+  }
+  .pass-btn.on {
+    color: #075042;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #d9fff3 0%, #7df0cf 52%, #45dcb2 100%);
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+  }
+  .shop-note { color: #5f5798; }
+
+  /* ---------- 랭킹 모달 ---------- */
+  .rank-tabs {
+    border: 3px solid var(--ink); border-radius: 16px; padding: 4px;
+    background: #e8e1ff; box-shadow: inset 0 2px 5px rgba(120, 95, 220, .2);
+  }
+  .rank-tab { color: #5a4aa8; border-radius: 11px 14px 11px 13px / 13px 11px 14px 11px; font-weight: 700; font-size: 15px; }
+  .rank-tab.on {
+    color: #fff; border: 2px solid var(--ink);
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #7fdcff 0%, #3d9bff 55%, #6a5cf0 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .55);
+    text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink);
+  }
+  .rank-profile {
+    border: 2.5px solid var(--ink); border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f3efff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 8px rgba(110, 85, 210, .12), inset 0 2px 0 #fff;
+  }
+  .avatar-btn { border: 3px solid var(--ink); background: #fff; box-shadow: 0 0 0 2.5px #7fe3ff, 0 2px 0 var(--ink); }
+  .avatar-pick { border: 2.5px solid var(--ink); background: #f7f4ff; }
+  .avatar-opt { border: 2px solid var(--ink); border-radius: 12px 15px 12px 16px / 15px 12px 16px 12px; background: #fff; box-shadow: 0 2px 0 var(--ink); }
+  .avatar-opt.on { border-color: var(--ink); box-shadow: 0 2px 0 var(--ink), 0 0 0 2.5px #ffd977, 0 0 12px rgba(255, 210, 100, .45); }
+  .rank-input, .rank-select {
+    border: 2.5px solid var(--ink); border-radius: 12px 15px 12px 16px / 15px 12px 16px 12px;
+    background-color: #fff; color: #2c2268;
+    box-shadow: inset 0 2px 4px rgba(130, 110, 220, .14);
+  }
+  .rank-select option, .vs-select option { background: #fff; color: #2c2268; }
+  .rank-register {
+    min-height: 50px; border: 3px solid var(--ink); border-radius: 999px;
+    color: #4a2600; font-weight: 700; text-shadow: none;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff7d1 0%, #ffe285 42%, #ffbc62 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 8px 14px rgba(190, 110, 20, .32), inset 0 2px 0 rgba(255, 255, 255, .75);
+    filter: url(#crayon-edge);
+  }
+  .rank-register:active:not(:disabled) { transform: translateY(2px) scale(.99); box-shadow: 0 2px 0 var(--ink), 0 4px 8px rgba(190, 110, 20, .28), inset 0 2px 0 rgba(255, 255, 255, .7); }
+  .rank-row {
+    border: 2.5px solid var(--ink); border-radius: 15px 18px 14px 19px / 18px 14px 19px 15px;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f4f0ff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2.5px 0 rgba(23, 16, 43, .85), 0 4px 6px rgba(110, 85, 210, .12), inset 0 1.5px 0 #fff;
+  }
+  .rank-row.me { border-color: var(--ink); box-shadow: 0 2.5px 0 var(--ink), 0 0 0 2.5px #7fe3ff, 0 0 14px rgba(110, 220, 255, .45); }
+  .rank-row .sc { font-weight: 700; }
+  .rank-row.podium { border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px; }
+  .rank-row.podium.top1, .rank-row.top1 {
+    border: 3px solid var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(130deg, #fff3b8 0%, #ffe896 32%, #ffd257 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 6px 12px rgba(230, 160, 20, .35), inset 0 2px 0 rgba(255, 255, 255, .6);
+  }
+  .rank-row.podium.top2, .rank-row.top2 {
+    border: 3px solid var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(130deg, #d9fbff 0%, #b9f2ff 36%, #7ed9f8 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 6px 12px rgba(60, 170, 220, .3), inset 0 2px 0 rgba(255, 255, 255, .6);
+  }
+  .rank-row.podium.top3, .rank-row.top3 {
+    border: 3px solid var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(130deg, #ffe6d6 0%, #ffd0b5 36%, #ffa585 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 6px 12px rgba(230, 120, 80, .28), inset 0 2px 0 rgba(255, 255, 255, .6);
+  }
+  .rank-row.podium.me { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 0 2.5px #7fe3ff, 0 0 16px rgba(110, 220, 255, .45); }
+  .rank-empty {
+    border: 3px dashed var(--ink); border-radius: 18px;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f4f0ff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+  }
+  .re-pod { border: 2.5px solid var(--ink) !important; box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .65) !important;
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal; }
+  .re-pod.pod1 { background-color: #ffe07a; background-image: var(--crayon-grain), linear-gradient(180deg, #fff3bd 0%, #ffe07a 58%, #ffc84f 100%); }
+  .re-pod.pod2 { background-color: #b9f2ff; background-image: var(--crayon-grain), linear-gradient(180deg, #e2fbff 0%, #b9f2ff 54%, #7ed9f8 100%); }
+  .re-pod.pod3 { background-color: #ffd0b5; background-image: var(--crayon-grain), linear-gradient(180deg, #ffe6d6 0%, #ffd0b5 54%, #ffa585 100%); }
+  .rank-sep { border-top-color: rgba(23, 16, 43, .3); color: #5f5798; }
+  .rank-foot { color: #5f5798; }
+  .rank-foot.off { color: #9a5200; }
+  .rank-me-card { background: linear-gradient(180deg, rgba(255, 248, 232, 0) 0%, rgba(255, 248, 232, .96) 36%); }
+  .me-card {
+    border: 3px solid var(--ink); border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px;
+    background-color: #2a1670;
+    background-image: var(--crayon-grain), linear-gradient(115deg, #2a1670 0%, #3f1a90 55%, #52209a 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 2px rgba(255, 130, 220, .35), 0 0 20px rgba(110, 235, 255, .45), inset 0 2px 0 rgba(255, 255, 255, .18);
+  }
+  .me-card.unranked {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(115deg, #2a1670 0%, #3f1a90 55%, #52209a 100%);
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 2px rgba(255, 220, 130, .4), 0 0 18px rgba(255, 210, 100, .4), inset 0 2px 0 rgba(255, 255, 255, .18);
+  }
+  .me-rank-lbl { color: #8ff6ff; }
+  .me-rank-num, .me-score { color: #ffe066; text-shadow: 0 2.5px 0 rgba(10, 4, 40, .8); }
+  .me-card.unranked .me-score, .me-rank-num.unranked { color: #ffe066; text-shadow: 0 2.5px 0 rgba(10, 4, 40, .8); }
+  .me-name { color: #fff; }
+  .me-sub { color: #d6cdfa; }
+
+  /* ---------- 국가 대항전 VS 카드 ---------- */
+  .vs-card {
+    border: 3px solid var(--ink); border-radius: 18px 21px 17px 22px / 21px 17px 22px 18px;
+    background-color: #fff2fa;
+    background-image: var(--crayon-grain), linear-gradient(140deg, #fff4fb 0%, #f1e6ff 55%, #e3f1ff 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(220, 100, 180, .2), inset 0 2px 0 #fff;
+  }
+  .vs-card-title { color: #6a2a8c; }
+  .vs-card-sub { color: #9a4480; }
+  .vs-select {
+    border: 2.5px solid var(--ink); border-radius: 12px 15px 12px 16px / 15px 12px 16px 12px;
+    background-color: #fff; color: #2c2268;
+    box-shadow: inset 0 2px 4px rgba(200, 120, 180, .15);
+  }
+  .vs-go-btn {
+    border: 3px solid var(--ink); border-radius: 12px 15px 12px 16px / 15px 12px 16px 12px;
+    color: #3a0b33;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffe0f1 0%, #ff9bd4 52%, #ff6fae 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(230, 80, 150, .3), inset 0 2px 0 rgba(255, 255, 255, .7);
+    filter: url(#crayon-edge);
+  }
+  .vs-preview { border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+  .vs-prev-av { background: #f1ecff; }
+  .vs-prev-name { color: #2d2368; }
+  .vs-prev-sub { color: #5f5798; }
+  .vs-prev-score { color: #5a2fae; }
+  .vs-prev-score.target { color: #a04e00; }
+
+  /* ---------- 게임오버 카드 ---------- */
+  .over-title {
+    font-weight: 700; font-size: 15px; letter-spacing: .2em; color: #e0478a;
+    -webkit-text-stroke: 0; text-shadow: 0 1.5px 0 rgba(255, 255, 255, .8);
+  }
+  .over-score {
+    font-weight: 700;
+    color: #ffe066;
+    -webkit-text-stroke: 5px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--ink);
+  }
+  .over-row { color: #4f448c; }
+  .over-row .k { color: #5f5798; }
+  .over-planet-name { color: #35287a; }
+  .over-stats { color: #5f5798; }
+  .record-badge {
+    border: 2.5px solid var(--ink); color: #4a2600; font-weight: 700;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffe08a, #ffb83d);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2.5px 0 var(--ink);
+  }
+  .rank-badge {
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
+  .global-badge {
+    border: 2.5px solid var(--ink); color: #4a1f7c; font-weight: 700;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ecfcff 0%, #f3e6ff 55%, #ffe6f6 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2.5px 0 var(--ink), inset 0 2px 0 #fff;
+  }
+  .global-badge.hint {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff8d6 0%, #ffe9a6 100%);
+    color: #7a4200; box-shadow: 0 2.5px 0 var(--ink), inset 0 2px 0 #fff;
+  }
+  .global-badge.off { border-color: var(--ink); background-image: none; background-color: #f1ecff; color: #625a9c; box-shadow: 0 2px 0 rgba(23, 16, 43, .6); }
+  .ad-btn {
+    border: 3px solid var(--ink); border-radius: 15px 18px 14px 19px / 18px 14px 19px 15px;
+    color: #4a2600; font-weight: 700;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff1c7 0%, #ffd97c 52%, #ffb35e 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 6px 10px rgba(190, 110, 30, .28), inset 0 2px 0 rgba(255, 255, 255, .75);
+    filter: url(#crayon-edge);
+  }
+  .retry-btn {
+    border: 3px solid var(--ink); border-radius: 17px 21px 16px 22px / 20px 16px 22px 17px;
+    color: #fff; font-weight: 700;
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #9be6ff 0%, #57b4ff 48%, #4f86ff 100%);
+    background-size: 100px 100px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 5px 0 var(--ink), 0 8px 14px rgba(90, 110, 230, .35), inset 0 2px 0 rgba(255, 255, 255, .55);
+    text-shadow: -1.7px -1.7px 0 var(--ink), 1.7px -1.7px 0 var(--ink), -1.7px 1.7px 0 var(--ink), 1.7px 1.7px 0 var(--ink), 0 2.6px 0 var(--ink);
+    filter: url(#crayon-edge);
+  }
+  .retry-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .4); }
+  .share-btn {
+    border: 2.5px solid var(--ink); border-radius: 14px 17px 13px 18px / 17px 13px 18px 14px;
+    color: #25407e; font-weight: 700;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #f2f9ff 0%, #cfe8ff 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 4px 8px rgba(100, 140, 220, .2), inset 0 2px 0 rgba(255, 255, 255, .7);
+  }
+  .share-btn.copied { border-color: var(--ink); background-image: linear-gradient(180deg, #e8fff9, #b9f7e4); background-size: 100% 100%; background-repeat: no-repeat; background-blend-mode: normal; color: #075042; }
+  .share-fallback { background: #f7f4ff; border: 2.5px solid var(--ink); border-radius: 12px; }
+  .share-fallback .sf-hint { color: #5a44b8; }
+  .share-fallback .sf-text { color: #2a2066; }
+  .vs-result { border: 2.5px solid var(--ink); background: #ffeef8; border-radius: 14px; }
+  .vs-result.win { border-color: var(--ink); background: linear-gradient(180deg, #fff8d6, #ffe9a6); box-shadow: 0 2.5px 0 var(--ink); }
+  .vs-res-badge { color: #b02e8c; text-shadow: none; }
+  .vs-result.win .vs-res-badge { color: #8a4e00; }
+  .vs-res-info { color: #4a3d8f; }
+  .vs-act-btn {
+    border: 3px solid var(--ink); border-radius: 13px 16px 12px 17px / 16px 12px 17px 13px; font-weight: 700;
+    filter: url(#crayon-edge);
+  }
+  .vs-act-btn.rematch {
+    color: #3a0b33;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffe0f1 0%, #ff9bd4 52%, #ff6fae 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(230, 80, 150, .3), inset 0 2px 0 rgba(255, 255, 255, .7);
+  }
+  .vs-act-btn.other {
+    color: #1e4a86;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #eefbff 0%, #c9ecff 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 4px 8px rgba(90, 150, 220, .22), inset 0 2px 0 rgba(255, 255, 255, .7);
+  }
+
+  /* ---------- 보상형 광고(리바이브) 카드 ---------- */
+  .ad-label {
+    border: 2.5px solid var(--ink); color: #4a2600;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6d2 0%, #ffe285 55%, #ffc95e 100%);
+    background-size: 70px 70px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, .8);
+  }
+  .ad-title { color: #33246f; }
+  .ad-desc { color: #5f5798; }
+  .ad-ring { border: 6px solid #e0d7ff; border-top-color: #7c5cff; color: #3a268f; }
+  .ad-cancel { color: #5f5798; }
+
+  /* ---------- 토스트 · 힌트 · 피버 · 도전장 ---------- */
+  #toast {
+    border: 3px solid var(--ink); border-radius: 14px 18px 13px 19px / 18px 13px 19px 14px;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #6a4ae0 0%, #4330b0 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    color: #fff8dc; font-weight: 700;
+    box-shadow: 0 4px 0 var(--ink), 0 8px 18px rgba(10, 5, 40, .45);
+  }
+  #hint {
+    border: 3px solid var(--ink); color: #2b1500; font-weight: 700; font-size: 13.5px;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff4c2 0%, #ffd84d 100%);
+    background-size: 90px 90px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 6px 14px rgba(0, 0, 0, .4);
+  }
+  #feverBadge {
+    border: 3px solid var(--ink); color: #fff;
+    box-shadow: 0 3px 0 var(--ink), 0 0 16px rgba(255, 110, 220, .7);
+  }
+
+  /* ---------- v4.9 추가 지시: 점수 타격감 — SCORE 펀치 바운스 + 화면 가득 골든 플래시 ---------- */
+  #stage.impact-flash::after {
+    content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(85% 70% at 50% 46%, rgba(255, 240, 170, .95) 0%, rgba(255, 214, 96, .55) 38%, rgba(255, 190, 60, 0) 72%);
+    animation: impactFlash .42s ease-out forwards;
+  }
+  @keyframes impactFlash {
+    0% { opacity: 0; }
+    14% { opacity: .92; }
+    100% { opacity: 0; }
+  }
+  #stage.impact-flash { animation: impactShake .34s cubic-bezier(.36, .07, .19, .97); }
+  @keyframes impactShake {
+    0% { transform: translate(0, 0); }
+    18% { transform: translate(-3px, 2px); }
+    36% { transform: translate(3px, -2px); }
+    55% { transform: translate(-2px, -1px); }
+    74% { transform: translate(2px, 1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* ---------- 작은 화면(360px 이하) — 크레파스 테두리 유지하며 크기 보정 ---------- */
+  @media (max-width: 360px) {
+    #topbar { gap: 4px; }
+    #scoreVal { font-size: clamp(26px, 8.8vw, 32px); -webkit-text-stroke-width: 4px; }
+    .best-pill { font-size: 12px; padding: 2px 7px 3px 4px; gap: 3px; }
+    .best-pill .crown { width: 16px; height: 14px; }
+    .best-pill #bestVal { font-size: 13px; }
+    #subbar { height: 32px; }
+    .coin-chip { height: 28px; padding: 0 8px 0 5px; font-size: 12.5px; }
+    .mode-chip { height: 28px; padding: 0 7px 0 5px; font-size: 12px; }
+    .next-lbl { font-size: 13px; }
+    #nextCv { width: 30px; height: 30px; }
+    .tool-btn { gap: 4px; padding: 6px 4px; font-size: 13.5px; }
+    .tool-btn .svg-ico { width: 22px; height: 22px; }
+    .tool-btn .charge { min-width: 25px; height: 23px; padding: 0 5px 1px; font-size: 12px; }
+    #evoTag { font-size: 11.5px; padding: 3px 9px 4px; top: -12px; }
+    .sheet-title, .menu-panel .sheet-title { font-size: 22px; -webkit-text-stroke-width: 4px; }
+    .over-score { -webkit-text-stroke-width: 4px; }
+  }
+  @media (max-height: 600px) {
+    #topbar { height: 60px; }
+    #evo { height: 38px; }
+    .tool-btn { min-height: 46px; }
+    #nextCv { width: 30px; height: 30px; }
+  }
 </style>
 </head>
 <body>
@@ -1929,6 +2615,10 @@
     <linearGradient id="trGradBronze" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffe0c2"/><stop offset=".38" stop-color="#f0a366"/><stop offset=".72" stop-color="#c66a2b"/><stop offset="1" stop-color="#87401a"/>
     </linearGradient>
+    <filter id="crayon-edge" x="-14%" y="-14%" width="128%" height="136%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="2" seed="3" result="crayonNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="crayonNoise" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
 </svg>
 <div id="app">
@@ -2207,7 +2897,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.8.1';
+  const GAME_VERSION = '4.9.0';
 
   /* =====================================================================
      Helpers
@@ -7186,7 +7876,8 @@
 
   function popupObstacles() {
     const obstacles = [];
-    for (const p of popups) obstacles.push({ x: p.x, y: p.y, hw: p.w / 2, hh: p.h / 2 });
+    /* v4.9: 화면 가득 터지는 giant 팝업은 짧은 임팩트라 자리 장애물에서 제외한다 */
+    for (const p of popups) { if (p.giant) continue; obstacles.push({ x: p.x, y: p.y, hw: p.w / 2, hh: p.h / 2 }); }
     if (banner) {
       /* v4.8: 만화 스타버스트 배너 크기(피크 1.42배)로 자리 확보 */
       obstacles.push({ x: WORLD_W / 2, y: BANNER_Y, hw: (banner.rx || 40) * COMIC_PEAK, hh: (banner.ry || 24) * COMIC_PEAK });
@@ -7202,6 +7893,24 @@
     opts = opts || null;
     size = size || 18;
     const burst = !!(opts && opts.burst);
+    /* v4.9: 크레파스 점수 타격감 — opts.fill(화면 너비 대비 말풍선 지름 비율)이 있으면
+       글자 크기를 다시 풀어 피크에서 화면을 가득 채우게 하고, 고임팩트는 짧게 사라진다. */
+    const fill = (opts && opts.fill) ? clamp(opts.fill, 0.3, 0.96) : 0;
+    let du = dur;
+    let fadeFrom = 0.65;
+    if (burst && fill > 0) {
+      const m100 = measurePopup(text, 100);
+      const kW = Math.max(0.5, (m100.w - 8) / 100);
+      const targetPeakW = fill * WORLD_W;
+      const solved = (targetPeakW / (2 * COMIC_PEAK) - 4) / (kW / 2 + 0.72);
+      size = clamp(solved, 12, 120);
+      if (fill >= 0.78) {
+        du = 0.50 + clamp((fill - 0.78) / 0.16, 0, 1) * 0.22;   // 고임팩트 0.50~0.72초 순간 임팩트
+        fadeFrom = 0.46;
+      } else {
+        du = dur || 0.85;                                        // 소형 합체는 경쾌하고 빠릿하게
+      }
+    }
     const m = measurePopup(text, size);
     /* v4.8: 만화 폭발 말풍선(스타버스트) 치수 — 텍스트보다 좌우 size*0.72,
        위아래 size*0.6 더 크게. 화면(월드) 밖으로 잘리지 않게 최대 반폭을
@@ -7220,11 +7929,33 @@
     }
     const hw = burst ? rx * inflX : m.w / 2, hh = burst ? ry * inflY : m.h / 2;
     const padY = burst ? 18 : 15; // burst popups float a little further up
-    let slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
-    // no room anywhere on screen: retire the oldest popup and try again
-    while (!slot && popups.length) {
-      popups.shift();
-      slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
+    /* v4.9: 화면을 가득 채우는 대형 팝업은 다른 팝업을 밀어내지 않고 화면 중앙에 바로 터뜨린다 */
+    const giant = burst && (rx * 2 * COMIC_PEAK > WORLD_W - 46 || hw * 2 > WORLD_W - 26);
+    let slot = null;
+    if (giant) {
+      slot = { x: WORLD_W / 2, y: clamp(y, hh + 8, Math.max(hh + 8, WORLD_H - hh - 6)) };
+    } else {
+      /* v4.9: 화면 가득(giant) 팝업이 떠 있는 순간에는 그걸 밀어내지 않고
+         giant 팝업의 위/아래 빈 띠에 붙여서 겹치지 않게 한다 */
+      const giantOnScreen = popups.some(function (q) { return q.giant; });
+      if (giantOnScreen) {
+        const g = popups.find(function (q) { return q.giant; });
+        const halfH = hh * COMIC_PEAK;
+        const aboveY = g.y - (g.ry || 0) * COMIC_PEAK - halfH - 6;
+        const belowY = g.y + (g.ry || 0) * COMIC_PEAK + halfH + 6;
+        let sy;
+        if (aboveY >= halfH + 8) sy = aboveY;
+        else if (belowY <= WORLD_H - halfH - 8) sy = belowY;
+        else sy = g.y > WORLD_H / 2 ? halfH + 8 : WORLD_H - halfH - 8;
+        slot = { x: clamp(x, hw + 4, Math.max(hw + 4, WORLD_W - hw - 4)), y: sy };
+      } else {
+        slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
+        // no room anywhere on screen: retire the oldest popup and try again
+        while (!slot && popups.length) {
+          popups.shift();
+          slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
+        }
+      }
     }
     const px = slot ? slot.x : clamp(x, hw + 4, Math.max(hw + 4, WORLD_W - hw - 4));
     const py = slot ? slot.y : clamp(y, hh + 8, Math.max(hh + 8, WORLD_H - hh - 6));
@@ -7235,7 +7966,8 @@
     const exclaim = opts && opts.exclaim !== undefined ? opts.exclaim : (burst ? comicExclaim(kind, ti, comboN) : '');
     const spikes = burst ? comicSpikeCount(ti, comboN) : 0;
     popups.push({
-      x: px, y: py, vy: burst ? -78 : -48, life: 0, max: dur || 0.9, text: text, color: color, size: size,
+      x: px, y: py, vy: burst ? -78 : -48, life: 0, max: du || 0.9, text: text, color: color, size: size,
+      fill: fill, fadeFrom: fadeFrom, giant: giant,
       w: burst ? rx * 2 * inflX : m.w, h: burst ? ry * 2 * inflY : m.h,
       rx: rx, ry: ry, spikes: spikes, comicPal: comicPal, exclaim: exclaim, comboN: comboN, jump: (opts && opts.jump) || '',
       /* v4.2 burst fields */
@@ -7295,9 +8027,19 @@
     addPopup(x, y, text, T.fill, sz, du, {
       burst: true, kind: extra.kind || 'score', tier: ti, glow: T.glow, deep: T.deep,
       sparks: Math.min(10, T.sparks + (boost >= 0.8 ? 1 : 0)),
-      ring: T.ring, rainbow: !!T.rainbow, fever: fv
+      ring: T.ring, rainbow: !!T.rainbow, fever: fv,
+      fill: extra.fill || 0
     });
-    if (ti >= 2 || boost > 0) spawnScoreSparks(x, y, Math.min(14, 5 + ti * 2), T.glow, ti);
+    if (extra.fill >= 0.78) {
+      /* v4.9: 화면 가득 임팩트 — 골든 플래시 + 미세 흔들림 + 줌 펀치 (짧게 잦아듦) */
+      const over = (extra.fill - 0.78) / 0.16;
+      flash = Math.max(flash, 0.2 + over * 0.22);
+      shakeMag = Math.max(shakeMag, 5 + over * 16);
+      punchT = Math.max(punchT, PUNCH_DUR * 1.6);
+      punchX = clamp(x, 0, WORLD_W); punchY = clamp(y, 0, WORLD_H);
+      markScoreImpact();
+    }
+    if (ti >= 2 || boost > 0) spawnScoreSparks(x, y, Math.min(16, 5 + ti * 2), T.glow, ti);
     return ti;
   }
   function addScorePopup(x, y, gain, size, dur, extra) {
@@ -7307,10 +8049,13 @@
   }
   /* combo call-out: gold burst, turns hot pink once the fever combo builds */
   function addComboPopup(x, y, cb, size) {
-    addPopup(x, y, 'x' + cb + '!', '#FFE9A8', size || (17 + cb * 1.6), 1.0, {
+    /* v4.9: 화면 가득(giant) 점수 팝업이 뜬 순간에는 콤보 팝업을 생략(겹침 방지 — 점수에 이미 콤보 배수 반영) */
+    if (popups.some(function (q) { return q.giant; })) return;
+    addPopup(x, y, 'x' + cb + '!', '#FFE9A8', size || (17 + cb * 1.6), 0.9, {
       burst: true, kind: 'combo', tier: Math.min(4, Math.max(0, cb - 2)),
       glow: cb >= 5 ? '#FF2E63' : '#FF9F1C', deep: '#4A1A00',
-      sparks: Math.min(6, 2 + cb), ring: cb >= 5, rainbow: false, fever: false, comboN: cb
+      sparks: Math.min(6, 2 + cb), ring: cb >= 5, rainbow: false, fever: false, comboN: cb,
+      fill: cb >= 5 ? clamp(0.5 + cb * 0.045, 0.5, 0.72) : clamp(0.42 + cb * 0.03, 0.42, 0.54)
     });
   }
 
@@ -7384,7 +8129,30 @@
     if (particles.length > 560) particles.splice(0, particles.length - 560);
   }
 
+  /* v4.9: 상단 SCORE 숫자판 펀치 바운스 — 점수가 오를 때마다 콤보 비례(1.32~1.48)로 확 튀어 오른다 */
+  function punchScoreWord(gain) {
+    if (!scoreVal) return;
+    const comboBoost = Math.max(0, combo - 1) * 0.03;
+    const gainBoost = Math.min(0.07, (gain || 0) / 5000);
+    const sp = clamp(1.32 + comboBoost + gainBoost, 1.32, 1.48);
+    scoreVal.style.setProperty('--sp', sp.toFixed(3));
+    scoreVal.classList.remove('punch');
+    void scoreVal.offsetWidth;
+    scoreVal.classList.add('punch');
+  }
+  let impactFlashTimer = 0;
+  function markScoreImpact() {
+    const st = document.getElementById('stage');
+    if (!st) return;
+    st.classList.remove('impact-flash');
+    void st.offsetWidth;
+    st.classList.add('impact-flash');
+    clearTimeout(impactFlashTimer);
+    impactFlashTimer = setTimeout(function () { st.classList.remove('impact-flash'); }, 440);
+  }
+
   function addScore(v) {
+    punchScoreWord(v);
     gainLog.push({ v: Math.round(v), fever: feverT > 0, combo: combo, kind: gainMeta ? gainMeta.kind : '', tier: gainMeta ? gainMeta.tier : 0, fm: feverMul() });
     if (gainLog.length > 16) gainLog.shift();
     score += v;
@@ -7839,8 +8607,8 @@
       addScore(gain);
       addCoins(15 * fm, true);
       showBanner(t('supernova'), '#ffe08a', 1.7, 34, { kind: 'supernova', tier: 10 });
-      addScorePopup(mx, my + 10, gain, 26, 1.35, { boost: 1 });
-      if (combo >= 2) addComboPopup(mx, my + 46, combo, 22);
+      addScorePopup(mx, my + 10, gain, 26, 1.35, { boost: 1, fill: 0.92 });
+      /* v4.9: 초신성은 배너 + 화면 가득 점수 팝업이 주인공 — 별도 콤보 팝업은 생략(겹침 방지) */
       /* v4.8: 태양+태양 → 초신성 소멸 시 블랙홀 드롭 +1 (유일한 추가 획득 조건) */
       grantHoleBonus(1);
       spawnBurst(mx, my, 10, 58);
@@ -7906,7 +8674,7 @@
 
     spawnBurst(mx, my, nt, 12 + nt * 2);
     spawnRing(mx, my, TIERS[nt].r * 0.72, TIERS[nt].glow, 2.6, 0.45);
-    addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0 });
+    addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0, fill: Math.min(0.94, 0.38 + nt * 0.056) });
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
     sfxMerge(nt, combo);
@@ -7961,9 +8729,10 @@
     /* 만화 폭발 팝업: 트리플 점프! + '+2' 단계 배지 + 점수 팝업 */
     addPopup(mx, my - TIERS[nt].r * 0.55, t('tripleJump'), '#fff3a8', 24, 1.3, {
       burst: true, kind: 'triple', tier: 5, glow: '#ff9f1c', deep: '#4a1a00',
-      sparks: 10, ring: true, rainbow: false, comboN: combo, comicPal: 3, exclaim: 'BOOM!', jump: t('triplePlus')
+      sparks: 10, ring: true, rainbow: false, comboN: combo, comicPal: 3, exclaim: 'BOOM!', jump: t('triplePlus'),
+      fill: 0.88   /* v4.9: 트리플 점프! 헤드라인을 화면 가득 크레파스로 */
     });
-    addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: nt >= 8 ? 0.6 : 0 });
+    addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: nt >= 8 ? 0.6 : 0, fill: 0.62 });
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.55 - 26, combo, 17 + combo * 1.6);
     shakeMag = Math.min(16, Math.max(shakeMag, 2.5 + nt * 0.8 + combo * 0.5));
     sfxTriple(nt, combo);
@@ -7997,8 +8766,8 @@
     addCoins(20 * fm, true);
     grantHoleBonus(1);                  // 블랙홀 드롭 +1 — 클러스터당 정확히 1회
     showBanner(t('bigbang'), '#ffe08a', 2.0, 30, { kind: 'bigbang', tier: 10 });
-    addScorePopup(mx, my, gain, 30, 1.5, { boost: 1 });
-    if (combo >= 2) addComboPopup(mx, my + 46, combo, 22);
+    addScorePopup(mx, my, gain, 30, 1.5, { boost: 1, fill: 0.94 });
+    /* v4.9: 빅뱅! 배너 + 화면 가득 점수 팝업이 주인공 — 별도 콤보 팝업은 생략(겹침 방지) */
     spawnStardust(mx, my, 10);
     spawnBurst(mx, my, 10, 64);
     spawnBurst(mx, my, 9, 32);
@@ -8318,7 +9087,7 @@
       spawnStardust(b.x, b.y, Math.min(b.tier, 8));
     }
     if (n > 0) {
-      addScorePopup(x + (idx === 2 ? 16 : -14), y - 18 - idx * 30, sum, 18 + Math.min(10, n * 2), 0.95, { boost: n >= 5 ? 0.5 : 0 });
+      addScorePopup(x + (idx === 2 ? 16 : -14), y - 18 - idx * 30, sum, 18 + Math.min(10, n * 2), 0.95, { boost: n >= 5 ? 0.5 : 0, fill: clamp(0.5 + n * 0.035, 0.5, 0.86) });
       spawnRing(x, y, 18 + idx * 12, '#9ff4ff', 3.5, 0.5);
       flash = Math.max(flash, 0.22);
       shakeMag = Math.max(shakeMag, 9);
@@ -8380,7 +9149,7 @@
     addScore(gain);
     addCoins((h.kind === 'nova' ? 3 : 2) * fm, false);
     const comboTag = combo >= 2 ? 'x' + combo + '! ' : '';
-    addScorePopup(h.x + (Math.random() * 2 - 1) * 14, h.y - h.R * 0.55 - 12, gain, 17 + Math.min(10, b.tier), 0.86, { prefix: comboTag, boost: h.kind === 'nova' ? 0.5 : 0 });
+    addScorePopup(h.x + (Math.random() * 2 - 1) * 14, h.y - h.R * 0.55 - 12, gain, 17 + Math.min(10, b.tier), 0.86, { prefix: comboTag, boost: h.kind === 'nova' ? 0.5 : 0, fill: clamp(0.48 + b.tier * 0.04, 0.48, 0.84) });
     spawnBurst(b.x, b.y, Math.min(b.tier, 8), 6 + b.tier);
     sfxHoleSuck(Math.min(7, b.tier));
   }
@@ -8401,7 +9170,7 @@
       burst: true, kind: 'hole', tier: 4, glow: '#b388ff', deep: '#2a0a4a',
       sparks: h.kind === 'nova' ? 6 : 4, ring: h.kind === 'nova', comboN: combo
     });
-    if (h.gainTotal > 0) addBurstPopup(h.x, h.y - R * 0.9 - 26, tf('absorbSum', fmt(h.gainTotal)), h.gainTotal, 19, 1.15, { boost: h.kind === 'nova' ? 0.4 : 0 });
+    if (h.gainTotal > 0) addBurstPopup(h.x, h.y - R * 0.9 - 26, tf('absorbSum', fmt(h.gainTotal)), h.gainTotal, 19, 1.15, { boost: h.kind === 'nova' ? 0.4 : 0, fill: h.kind === 'nova' ? 0.88 : 0.8 });
     flash = Math.max(flash, h.kind === 'nova' ? 0.4 : 0.16);
     shakeMag = Math.max(shakeMag, h.kind === 'nova' ? 8 : 4);
     sfxHoleClear();
@@ -8947,25 +9716,46 @@
       paintNeutronStar(ctx, r, now);
       ctx.restore();
       /* "1.2%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
+      /* v4.9: "1.2%! 중성자별" — 노란 크레파스 스티커 + 굵은 거친 검은 테두리 */
       ctx.save();
       const tag = t('neutronTag');
-      ctx.font = '800 12px Fredoka, Jua, Pretendard, sans-serif';
+      ctx.font = '700 12.5px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const tw = ctx.measureText(tag).width + 18, th = 21;
+      const tw = ctx.measureText(tag).width + 20, th = 23;
       /* 별 오른쪽(자리가 없으면 왼쪽)에 붙는 스티커 — 캔버스 위/옆으로 잘리지 않게 */
       let tx = x + r + 10 + tw / 2;
       if (tx + tw / 2 > WORLD_W - 4) tx = clamp(x - r - 10 - tw / 2, tw / 2 + 4, WORLD_W - tw / 2 - 4);
       const ty = DROP_Y + 4;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = COMIC_INK; ctx.lineWidth = 2.4;
-      /* 말풍선 꼬리 (별 쪽) */
-      const side = tx >= x ? -1 : 1;
-      ctx.beginPath(); ctx.moveTo(tx + side * (tw / 2 - 6), ty - 5); ctx.lineTo(tx + side * (tw / 2 + 7), ty); ctx.lineTo(tx + side * (tw / 2 - 6), ty + 5); ctx.closePath();
-      ctx.fillStyle = '#bff6ff'; ctx.fill(); ctx.stroke();
+      const sInk = '#17102b';
+      const sFill = '#ffe066';
+      const drawSticker = function (fillTint) {
+        /* 말풍선 꼬리 (별 쪽) */
+        const side = tx >= x ? -1 : 1;
+        ctx.beginPath(); ctx.moveTo(tx + side * (tw / 2 - 7), ty - 6); ctx.lineTo(tx + side * (tw / 2 + 8), ty); ctx.lineTo(tx + side * (tw / 2 - 7), ty + 6); ctx.closePath();
+        ctx.fillStyle = fillTint; ctx.fill();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(tx - tw / 2, ty - th / 2, tw, th, 10); else ctx.rect(tx - tw / 2, ty - th / 2, tw, th);
+        ctx.fill();
+      };
+      drawSticker(sFill);
+      /* 굵은 검은 크레파스 테두리 — 살짝 어긋난 두 번째 긋기 */
+      const sideT = tx >= x ? -1 : 1;
+      ctx.strokeStyle = sInk;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(tx + sideT * (tw / 2 - 7), ty - 6); ctx.lineTo(tx + sideT * (tw / 2 + 8), ty); ctx.lineTo(tx + sideT * (tw / 2 - 7), ty + 6); ctx.closePath();
+      ctx.stroke();
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(tx - tw / 2, ty - th / 2, tw, th, 10); else ctx.rect(tx - tw / 2, ty - th / 2, tw, th);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = COMIC_INK;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(1.1, -0.9);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(tx - tw / 2, ty - th / 2, tw, th, 10); else ctx.rect(tx - tw / 2, ty - th / 2, tw, th);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = sInk;
       ctx.fillText(tag, tx, ty + 1);
       ctx.restore();
       return;
@@ -9152,8 +9942,8 @@
      그림자 + 안쪽 하이라이트 림 → 두꺼운 외곽선·3D 하단 그림자 글자, ±8° 틸트,
      POP!/BOOM!/팡! 감탄사, 만화 속도선과 4각 별 조각이 주변으로 튄다.
      ===================================================================== */
-  const COMIC_INK = '#1b1035';
-  const COMIC_PEAK = 1.42;
+  const COMIC_INK = '#17102b';   /* v4.9: 크레파스 잉크(UI 잉크와 통일) */
+  const COMIC_PEAK = 1.38;       /* v4.9: 고탄성 팝 0.28 → 1.38 → 0.96 → 1.0 */
   const COMIC_PALETTES = [
     { a: '#9BF7FF', b: '#22B8FF', c: '#0B4E96', rim: '#EAFFFF' }, // 0 시안-민트
     { a: '#96FFCB', b: '#00C98A', c: '#04513A', rim: '#ECFFF5' }, // 1 민트
@@ -9197,23 +9987,23 @@
     return '';
   }
 
-  /* v4.8: 스케일 탄성 0.30 → 1.42 → 0.92 → 1.00 ("뻥!" 하고 터진 뒤 가볍게 정착) */
+  /* v4.9: 스케일 탄성 0.28 → 1.38 → 0.96 → 1.00 — 화면 가득 "뻥!" 터진 뒤 더 빠르게 정착 */
   function comicPopScale(t) {
-    if (t <= 0) return 0.30;
-    if (t < 0.16) {
-      const u = t / 0.16;
-      return 0.30 + (COMIC_PEAK - 0.30) * (1 - Math.pow(1 - u, 2.6));
+    if (t <= 0) return 0.28;
+    if (t < 0.13) {
+      const u = t / 0.13;
+      return 0.28 + (COMIC_PEAK - 0.28) * (1 - Math.pow(1 - u, 3));
     }
-    if (t < 0.32) {
-      const u = (t - 0.16) / 0.16;
-      return COMIC_PEAK + (0.92 - COMIC_PEAK) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    if (t < 0.26) {
+      const u = (t - 0.13) / 0.13;
+      return COMIC_PEAK + (0.96 - COMIC_PEAK) * (0.5 - 0.5 * Math.cos(Math.PI * u));
     }
-    if (t < 0.46) {
-      const u = (t - 0.32) / 0.14;
-      return 0.92 + (1.0 - 0.92) * (1 - Math.pow(1 - u, 2));
+    if (t < 0.38) {
+      const u = (t - 0.26) / 0.12;
+      return 0.96 + (1.0 - 0.96) * (1 - Math.pow(1 - u, 2));
     }
-    const d = t - 0.46;
-    return 1.0 + 0.035 * Math.exp(-d * 9) * Math.sin(d * 34);
+    const d = t - 0.38;
+    return 1.0 + 0.03 * Math.exp(-d * 9) * Math.sin(d * 34);
   }
 
   function roundRectPath(c, x, y, w, h, r) {
@@ -9235,8 +10025,9 @@
       const a = (i / n) * TAU - Math.PI / 2 + (i % 2 ? 0.05 : 0);
       const outer = (i % 2 === 0);
       const jig = Math.sin(seed * 9.1 + i * 2.7);
-      const rr = outer ? (1.0 + 0.08 * jig) : (inner + 0.035 * Math.sin(seed * 3.3 + i * 1.9));
-      const x = Math.cos(a) * rx * rr, y = Math.sin(a) * ry * rr;
+      const jig2 = Math.sin(seed * 4.3 + i * 5.1);
+      const rr = outer ? (1.0 + 0.11 * jig) : (inner + 0.05 * jig2);
+      const x = Math.cos(a) * rx * rr + 0.9 * jig2, y = Math.sin(a) * ry * rr + 0.9 * jig;
       if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
     }
     c.closePath();
@@ -9263,62 +10054,62 @@
     c.restore();
   }
 
-  /* 만화 속도선 — 말풍선 바깥 둘레에서 짧게 튀어나가는 잉크+크림 대시 */
+  /* v4.9: 크레파스 만화 집중선 — 말풍선 바깥 둘레에서 굵게 튀어나가는 잉크+크림 대시 */
   function drawComicSpeedLines(c, rx, ry, spikes, seed, size, prog) {
     c.save();
     c.lineCap = 'round';
     const grow = 1 - Math.pow(1 - prog, 2.2);
     const fade = 1 - prog;
-    const n = Math.min(12, spikes);
+    const n = Math.min(18, spikes + 2);
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + ((i + 0.5) / n) * TAU + 0.07 * Math.sin(seed * 5 + i * 2.3);
-      const r0 = 1.14 + 0.3 * grow + 0.03 * Math.sin(seed * 3 + i);
-      const len = 0.14 + 0.12 * ((Math.sin(seed * 7 + i * 1.3) + 1) / 2);
+      const r0 = 1.1 + 0.34 * grow + 0.03 * Math.sin(seed * 3 + i);
+      const len = 0.16 + 0.15 * ((Math.sin(seed * 7 + i * 1.3) + 1) / 2);
       const ca = Math.cos(a), sa = Math.sin(a);
       const x0 = ca * rx * r0, y0 = sa * ry * r0;
       const x1 = ca * rx * (r0 + len), y1 = sa * ry * (r0 + len);
-      c.globalAlpha = fade * (0.55 + 0.25 * (i % 2));
+      c.globalAlpha = fade * (0.6 + 0.28 * (i % 2));
       c.strokeStyle = COMIC_INK;
-      c.lineWidth = Math.max(2.2, size * 0.1);
+      c.lineWidth = Math.max(2.8, size * 0.115);
       c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
       c.strokeStyle = '#fff4cf';
-      c.lineWidth = Math.max(0.9, size * 0.035);
+      c.lineWidth = Math.max(1.0, size * 0.04);
       c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
     }
     c.restore();
   }
 
-  /* 주변으로 튀는 4각 별 조각 6개 */
+  /* v4.9: 주변으로 튀는 크레파스 4각 별가루 조각 — 임팩트가 클수록 더 많이·더 멀리 */
   function drawComicStarChips(c, rx, ry, seed, size, prog, pal) {
-    const n = 6;
+    const n = clamp(Math.round(6 + size * 0.09), 6, 12);
     const fly = 1 - Math.pow(1 - prog, 2.2);
     for (let i = 0; i < n; i++) {
       const a = seed + (i / n) * TAU + 0.5;
-      const d = 1.0 + (0.5 + 0.22 * Math.sin(seed * 5 + i * 1.7)) * fly;
+      const d = 1.0 + (0.58 + 0.24 * Math.sin(seed * 5 + i * 1.7)) * fly;
       const x = Math.cos(a) * rx * d;
       const y = Math.sin(a) * ry * d;
-      const sz = size * (0.22 + 0.1 * (((i * 37) % 5) / 5)) * (1 - prog * 0.5);
+      const sz = size * (0.24 + 0.11 * (((i * 37) % 5) / 5)) * (1 - prog * 0.5);
       const rot = a * 2 + prog * 5 + i;
       const fill = i % 2 ? '#fff6c8' : pal.a;
       drawComicStar4(c, x, y, sz, rot, fill, clamp(1 - prog * 0.85, 0, 1));
     }
   }
 
-  /* 만화 폭발 말풍선 — 하드 오프셋 그림자 + 고대비 그라데이션 + 잉크 테두리 + 안쪽 림 */
+  /* v4.9: 크레파스 폭발 말풍선 — 하드 그림자 + 고대비 왁스 그라데이션 + 굵고 거친 잉크 테두리 + 왁스 알갱이 */
   function drawComicBubble(c, rx, ry, spikes, seed, pal, size) {
     c.save();
     c.lineJoin = 'miter';
     c.miterLimit = 2.2;
-    const inner = 0.68;
+    const inner = 0.66;
     // 1) 오프셋 만화 그림자 (블러 없는 하드 엣지)
-    const ox = Math.max(1.8, size * 0.14), oy = Math.max(2.4, size * 0.19);
+    const ox = Math.max(2.2, size * 0.15), oy = Math.max(2.8, size * 0.2);
     c.save();
     c.translate(ox, oy);
     comicStarburstPath(c, rx, ry, spikes, seed, inner);
-    c.fillStyle = 'rgba(27,16,53,0.94)';
+    c.fillStyle = 'rgba(23,16,43,0.95)';
     c.fill();
     c.restore();
-    // 2) 고대비 본체 그라데이션
+    // 2) 고대비 본체 그라데이션 (왁스 칠한 면)
     const g = c.createLinearGradient(-rx * 0.65, -ry, rx * 0.65, ry);
     g.addColorStop(0, pal.a);
     g.addColorStop(0.52, pal.b);
@@ -9326,27 +10117,49 @@
     comicStarburstPath(c, rx, ry, spikes, seed, inner);
     c.fillStyle = g;
     c.fill();
-    // 3) 두꺼운 잉크 테두리
+    // 3) 굵은 검은 크레파스 테두리 — 살짝 어긋난 두 번째 긋기로 거친 손그림 질감
+    const lw = Math.max(3.6, size * 0.2);
     c.strokeStyle = COMIC_INK;
-    c.lineWidth = Math.max(3, size * 0.165);
+    c.lineWidth = lw;
+    comicStarburstPath(c, rx, ry, spikes, seed, inner);
     c.stroke();
-    // 4) 안쪽 하이라이트 림
+    c.save();
+    c.translate(Math.sin(seed * 3.7) * lw * 0.11, Math.cos(seed * 5.1) * lw * 0.11);
+    c.lineWidth = lw * 0.55;
+    comicStarburstPath(c, rx, ry, spikes, seed + 1.7, inner);
+    c.stroke();
+    c.restore();
+    // 4) 안쪽 하이라이트 림 (밝은 크레파스 선)
     c.save();
     c.scale(0.85, 0.85);
     comicStarburstPath(c, rx, ry, spikes, seed, inner);
-    c.strokeStyle = hexA(pal.rim, 0.85);
-    c.lineWidth = Math.max(1, size * 0.055) / 0.85;
+    c.strokeStyle = hexA(pal.rim, 0.78);
+    c.lineWidth = Math.max(1, size * 0.048) / 0.85;
     c.stroke();
     c.restore();
-    // 5) 상단 유리 광택 아크
+    // 5) 상단 짧은 광택 아크
     c.save();
-    c.globalAlpha = 0.5;
+    c.globalAlpha = c.globalAlpha * 0.45;
     c.strokeStyle = '#ffffff';
     c.lineCap = 'round';
-    c.lineWidth = Math.max(1.2, size * 0.07);
+    c.lineWidth = Math.max(1.2, size * 0.06);
     c.beginPath();
     c.ellipse(-rx * 0.12, -ry * 0.1, rx * 0.5, ry * 0.55, 0.12, Math.PI * 1.08, Math.PI * 1.42);
     c.stroke();
+    c.restore();
+    // 6) 왁스 알갱이 — 종이 결이 비치는 듯한 작은 밝고 어두운 반점
+    c.save();
+    const baseA = c.globalAlpha;
+    const dots = 9 + Math.round(clamp(size * 0.12, 0, 8));
+    for (let i = 0; i < dots; i++) {
+      const a = seed * 1.3 + i * 2.39996;
+      const rr = 0.72 * Math.sqrt(((i * 0.618033 + seed * 0.13) % 1));
+      const dx = Math.cos(a) * rx * rr, dy = Math.sin(a) * ry * rr * 0.84;
+      const dr = Math.max(0.8, size * (0.026 + 0.03 * ((i * 0.37 + seed * 0.11) % 1)));
+      c.globalAlpha = baseA * (i % 2 ? 0.3 : 0.22);
+      c.fillStyle = i % 2 ? '#ffffff' : COMIC_INK;
+      c.beginPath(); c.arc(dx, dy, dr, 0, TAU); c.fill();
+    }
     c.restore();
     c.restore();
   }
@@ -9379,12 +10192,19 @@
     // 글자 — 두꺼운 외곽선 + 3D 하단 그림자 + 밝은 그라데이션
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineJoin = 'round';
-    c.font = size.toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
-    const lw = Math.max(3.4, size * 0.26);
-    const ext = Math.max(2.2, size * 0.125);
+    c.font = '700 ' + size.toFixed(1) + 'px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
+    const lw = Math.max(4.8, size * 0.3);
+    const ext = Math.max(2.6, size * 0.15);
     c.strokeStyle = COMIC_INK;
     c.lineWidth = lw;
     for (let j = 3; j >= 1; j--) c.strokeText(text, 0, ext * j / 3);
+    c.strokeText(text, 0, 0);
+    /* v4.9: 굵은 크레파스 외곽선 — 살짝 어긋난 두 번째 긋기로 거친 손그림 테두리 */
+    const jx = Math.sin(seed * 3.3) * lw * 0.14, jy = Math.cos(seed * 5.7) * lw * 0.12;
+    c.lineWidth = lw * 0.55;
+    c.strokeText(text, jx, jy);
+    c.strokeText(text, -jx * 0.7, ext * 0.3 - jy * 0.6);
+    c.lineWidth = lw;
     c.strokeText(text, 0, 0);
     if (rainbow) {
       const half = Math.max(12, rx * 0.72);
@@ -9404,6 +10224,18 @@
       c.fillStyle = tg;
     }
     c.fillText(text, 0, 0);
+    /* v4.9: 글자 안쪽 왁스 틈결 — 작은 잉크·흰 반점으로 크레파스로 칠한 질감 */
+    c.save();
+    const fillA = c.globalAlpha;
+    for (let i = 0; i < 9; i++) {
+      const fx = Math.sin(seed * 7.1 + i * 2.7) * rx * 0.42;
+      const fy = Math.cos(seed * 4.9 + i * 3.3) * size * 0.3 + 1;
+      const fr = Math.max(0.7, size * 0.036);
+      c.globalAlpha = fillA * (i % 2 ? 0.36 : 0.26);
+      c.fillStyle = i % 2 ? COMIC_INK : '#ffffff';
+      c.beginPath(); c.arc(fx, fy, fr, 0, TAU); c.fill();
+    }
+    c.restore();
     // 짧은 만화 감탄사 (POP! / BOOM! / 팡!)
     if (exclaim) {
       const ex = clamp((prog - 0.08) / 0.4, 0, 1);
@@ -9414,10 +10246,10 @@
       c.rotate(0.18);
       c.scale(esc, esc);
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = esz.toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+      c.font = '700 ' + esz.toFixed(1) + 'px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
       c.lineJoin = 'round';
       c.strokeStyle = COMIC_INK;
-      c.lineWidth = Math.max(3, esz * 0.3);
+      c.lineWidth = Math.max(3.4, esz * 0.34);
       c.strokeText(exclaim, 0, 0);
       c.fillStyle = '#FFFBD0';
       c.fillText(exclaim, 0, 0);
@@ -9563,14 +10395,15 @@
     }
     for (const p of popups) {
       const k = clamp(p.life / p.max, 0, 1);
-      const alpha = clamp(k > 0.65 ? (1 - k) / 0.35 : 1, 0, 1);
+      const ff = p.fadeFrom || 0.65;
+      const alpha = clamp(k > ff ? (1 - k) / (1 - ff) : 1, 0, 1);
       if (p.burst) { drawBurstPopup(p, k, alpha); continue; }
       const appear = clamp(p.life / 0.12, 0, 1);
       const sc = 1 + 0.15 * Math.sin(appear * Math.PI) - 0.45 * (1 - appear);
       ctx.globalAlpha = alpha;
-      ctx.font = (p.size * sc).toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
-      ctx.lineWidth = Math.max(2, p.size * 0.2);
-      ctx.strokeStyle = 'rgba(10,4,40,0.9)';
+      ctx.font = '700 ' + (p.size * sc).toFixed(1) + 'px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
+      ctx.lineWidth = Math.max(3.2, p.size * 0.26);
+      ctx.strokeStyle = 'rgba(23,16,43,0.96)';
       ctx.strokeText(p.text, p.x, p.y);
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, p.y);
