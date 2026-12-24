@@ -2841,20 +2841,31 @@
     box-shadow: 0 6px 0 var(--ink), 0 18px 34px rgba(8, 4, 40, .5), inset 0 2px 0 rgba(255, 255, 255, .9);
     filter: url(#crayon-edge);
   }
-  /* GAME OVER — 평면 핑크 텍스트 → 크레파스 블록체 + 두꺼운 검은 테두리 + 입체 턱 */
+  /* v4.9.3: GAME OVER 밝은 채움 보정 — -webkit-text-stroke 가 그라데이션 채움 위를 덮어 어둡게 보이던 문제 해결
+     2-레이어: ::before(뒤) 굵은 #17102b 잉크 외곽선 / 본체(앞) 선명한 코랄·핫핑크 그라데이션 채움 */
   .over-title {
+    position: relative;   /* no z-index/filter → ::before(z-index:-1) 잉크 외곽선이 그라데이션 채움 뒤에 그려진다 */
     font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
     font-weight: 700;
     font-size: clamp(29px, 9.2vw, 37px);
     line-height: 1.14;
     letter-spacing: .035em;
-    color: #ff6f96;
-    background-image: linear-gradient(180deg, #ffb7c9 0%, #ff5b7f 52%, #ff9eb5 100%);
+    color: #ff5b7f;
+    background-image: linear-gradient(180deg, #ffdbe4 0%, #ff9eb5 26%, #ff5b7f 58%, #ff86a8 100%);
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 5px var(--ink);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  .over-title::before {
+    content: attr(data-text);
+    position: absolute; left: 0; top: 0; right: 0; z-index: -1;
+    color: var(--ink);
+    -webkit-text-fill-color: var(--ink);
+    -webkit-text-stroke: var(--go-stroke, 10px) var(--ink);
     paint-order: stroke fill;
-    text-shadow: 0 4px 0 var(--ink), 0 8px 0 rgba(23, 16, 43, .25);
+    background: none;
+    text-shadow: 0 4px 0 var(--ink), 0 8px 0 rgba(23, 16, 43, .22);
   }
   .over-score {
     font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
@@ -2995,7 +3006,7 @@
 
   @media (max-height: 720px) {
     .over-inner { padding: 10px 12px 9px; }
-    .over-title { font-size: 25px; -webkit-text-stroke-width: 4px; line-height: 1.08; }
+    .over-title { font-size: 25px; --go-stroke: 8px; line-height: 1.08; }
     .over-score { font-size: 34px; -webkit-text-stroke-width: 4.5px; }
     .rank-badge { padding: 4px 8px 5px; }
     .rank-badge #rankVal { font-size: 14.5px; }
@@ -3018,12 +3029,173 @@
     #rankModal .rank-select { max-width: 36%; padding-right: 20px; background-position: calc(100% - 12px) 18px, calc(100% - 7px) 18px, 0 0, 0 0; background-size: 5px 5px, 5px 5px, 90px 90px, 100% 100%; }
     #rankModal .rank-register { font-size: 14.5px; }
     #rankModal .me-score { font-size: 20px; }
-    .over-title { font-size: 29px; -webkit-text-stroke-width: 4px; }
+    .over-title { font-size: 29px; --go-stroke: 8px; }
     .over-score { font-size: 38px; -webkit-text-stroke-width: 4.5px; }
     .ad-btn, .share-btn, .global-badge { font-size: 13.5px; }
     .retry-btn { font-size: 18px; }
   }
 
+
+  /* =====================================================================
+     v4.9.3: 태양 모티브 크레파스 시작화면 (TITLE SUN SCREEN)
+       · 첫 진입 시 게임판 위 풀스크린 오버레이 — 어두운 우주 성운 + 크레파스 왁스 그레인
+       · 중앙 히어로: 시그니처 태양 얼굴 + 천천히 회전하는 황금 코로나 빛줄기 + 둥둥 뜬 소형 행성들
+       · 상단 로고: 굵은 크레파스 블록 'COSMO DROP' (뒤: #17102b 잉크 외곽선 / 앞: 황금-오렌지 그라데이션)
+       · 하단: 쫀득한 크레파스 [▶ PLAY] 버튼 (KO 플레이! / EN PLAY!) + BEST 배지
+       · 탭하면 팝·스플래시와 함께 사라지며 즉시 BGM 재생 + 게임 시작
+     ===================================================================== */
+  #titleScreen {
+    position: absolute; inset: 0; z-index: 70;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)) 14px;
+    color: #fff;
+    background-color: #070318;
+    background-image:
+      var(--crayon-grain),
+      radial-gradient(circle at 18% 22%, rgba(255,255,255,.85) 0 1.1px, rgba(255,255,255,0) 1.8px),
+      radial-gradient(circle at 72% 68%, rgba(255,236,190,.8) 0 1.3px, rgba(255,236,190,0) 2px),
+      radial-gradient(74% 48% at 50% 43%, rgba(255,176,46,.3) 0%, rgba(255,120,30,.1) 46%, rgba(255,120,30,0) 72%),
+      radial-gradient(75% 52% at 6% 4%, rgba(120,76,240,.52) 0%, rgba(120,76,240,0) 62%),
+      radial-gradient(80% 56% at 98% 94%, rgba(30,110,240,.44) 0%, rgba(30,110,240,0) 64%),
+      radial-gradient(46% 30% at 88% 12%, rgba(255,95,150,.3) 0%, rgba(255,95,150,0) 72%),
+      linear-gradient(180deg, #0b0628 0%, #130a3e 46%, #05021a 100%);
+    background-size: 150px 150px, 86px 86px, 120px 120px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-blend-mode: overlay, screen, screen, normal, normal, normal, normal, normal;
+  }
+  #titleScreen.gone { display: none !important; }
+  #titleScreen.closing { pointer-events: none; }
+  .ts-inner {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center;
+  }
+  .ts-logo-wrap { flex: 0 0 auto; padding-top: 2px; }
+  .ts-logo {
+    position: relative;   /* no z-index/filter → ::before(z-index:-1) 잉크 외곽선이 그라데이션 채움 뒤에 그려진다 */
+    display: inline-block; white-space: nowrap;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700;
+    font-size: clamp(31px, 10.6vw, 46px);
+    line-height: 1.06; letter-spacing: .02em;
+    color: #ffb02e;
+    background-image: linear-gradient(180deg, #fff8c8 0%, #ffe066 26%, #ffb02e 58%, #ff7a1a 84%, #ffb24a 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0;
+  }
+  .ts-logo::before {
+    content: attr(data-text);
+    position: absolute; left: 0; top: 0; right: 0; z-index: -1;
+    color: var(--ink);
+    -webkit-text-fill-color: var(--ink);
+    -webkit-text-stroke: var(--ts-logo-stroke, 13px) var(--ink);
+    paint-order: stroke fill;
+    background: none;
+    text-shadow: 0 5px 0 var(--ink);
+  }
+  .ts-slogan {
+    margin-top: 3px;
+    font-size: clamp(11.5px, 3.3vw, 13.5px); font-weight: 700; letter-spacing: .01em;
+    color: #ffe6a6;
+    text-shadow: 0 1.5px 0 rgba(23, 16, 43, .92), 0 0 10px rgba(255, 180, 60, .45);
+  }
+  .ts-hero { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .ts-stage {
+    position: relative;
+    width: min(82vw, 54vh, 340px); height: min(82vw, 54vh, 340px);
+    filter: drop-shadow(0 10px 26px rgba(255, 140, 30, .35));
+  }
+  .ts-rays {
+    position: absolute; left: -16%; top: -16%; width: 132%; height: 132%;
+    animation: tsRaysSpin 30s linear infinite;
+    pointer-events: none;
+  }
+  .ts-sun-wrap {
+    position: absolute; inset: 0;
+    filter: url(#crayon-edge);
+    animation: tsSunBob 4.2s ease-in-out infinite;
+  }
+  .ts-sun { display: block; width: 100%; height: 100%; }
+  .ts-mini {
+    position: absolute; width: clamp(24px, 8.4vw, 40px); height: clamp(24px, 8.4vw, 40px);
+    filter: drop-shadow(0 3px 0 rgba(23, 16, 43, .55));
+    animation: tsFloat 4.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .ts-mini-1 { left: -2%; top: 5%; animation-duration: 4.4s; }
+  .ts-mini-2 { right: -2%; top: 11%; animation-duration: 5.2s; animation-delay: -1.4s; }
+  .ts-mini-3 { right: 0; bottom: 1%; width: clamp(30px, 10.4vw, 48px); height: clamp(30px, 10.4vw, 48px); animation-duration: 5.8s; animation-delay: -2.6s; }
+  .ts-mini-4 { left: 0; bottom: 7%; animation-duration: 4.9s; animation-delay: -.8s; }
+  @keyframes tsRaysSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes tsSunBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2.5%) scale(1.025); } }
+  @keyframes tsFloat { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-16%) rotate(8deg); } }
+
+  .ts-actions { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px; padding-bottom: 2px; }
+  .ts-play {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-width: min(72vw, 260px); min-height: clamp(58px, 16vw, 70px);
+    padding: 8px 30px 10px;
+    cursor: pointer;
+    border: 5px solid var(--ink);
+    border-radius: 26px 22px 28px 24px / 24px 28px 22px 26px;
+    color: #fffbe8;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700;
+    font-size: clamp(25px, 8.4vw, 34px);
+    letter-spacing: .03em;
+    background-color: #ffb02e;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3a8 0%, #ffc83d 42%, #ff8a1e 78%, #e85a12 100%);
+    background-size: 110px 110px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 7px 0 var(--ink), 0 14px 24px rgba(8, 4, 40, .55), inset 0 3px 0 rgba(255, 255, 255, .7);
+    text-shadow: 0 3px 0 var(--ink);
+    filter: url(#crayon-edge);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .ts-play:active { transform: translateY(5px) scale(.98); box-shadow: 0 2px 0 var(--ink), 0 6px 12px rgba(8, 4, 40, .5), inset 0 3px 0 rgba(255, 255, 255, .7); }
+  .ts-play-ico { display: inline-flex; width: 1.05em; height: 1.05em; filter: drop-shadow(0 2px 0 var(--ink)); animation: tsPlayWiggle 1.7s ease-in-out infinite; }
+  .ts-play-ico svg { width: 100%; height: 100%; display: block; }
+  .ts-play-txt { display: inline-block; color: #fffbe8; -webkit-text-stroke: 3.5px var(--ink); paint-order: stroke fill; animation: tsPlayTxt 1.7s ease-in-out infinite; }
+  @keyframes tsPlayWiggle { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.16) rotate(4deg); } }
+  @keyframes tsPlayTxt { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+  .ts-best {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 14px 5px;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 700; font-size: clamp(12px, 3.5vw, 14px); letter-spacing: .05em;
+    color: #4a2600;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6c2 0%, #ffd84d 55%, #ffb02e 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink);
+    filter: url(#crayon-edge);
+  }
+  .ts-best svg { width: 17px; height: 15px; display: block; }
+  .ts-best #titleBestVal { color: #2a1300; }
+
+  /* [▶ PLAY] 탭 → 팝 + 스플래시와 함께 시작화면이 사라진다 */
+  .ts-splash {
+    position: absolute; left: 50%; top: 52%; width: 44px; height: 44px; margin: -22px 0 0 -22px; z-index: 5;
+    pointer-events: none; opacity: 0; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 200, .95) 0%, rgba(255, 190, 80, .65) 34%, rgba(255, 120, 60, 0) 70%);
+    transform: scale(.3);
+  }
+  #titleScreen.closing .ts-splash { animation: tsSplash .46s ease-out forwards; }
+  #titleScreen.closing .ts-inner { animation: tsPopOut .4s cubic-bezier(.5, -.2, .7, .6) forwards; }
+  #titleScreen.closing { animation: tsFadeOut .46s ease-in forwards; }
+  @keyframes tsSplash { 0% { opacity: .95; transform: scale(.4); } 100% { opacity: 0; transform: scale(16); } }
+  @keyframes tsPopOut { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.08); opacity: 0; } }
+  @keyframes tsFadeOut { 0% { opacity: 1; } 70% { opacity: .55; } 100% { opacity: 0; } }
+
+  @media (max-height: 700px) {
+    .ts-stage { width: min(80vw, 46vh, 300px); height: min(80vw, 46vh, 300px); }
+    .ts-logo { font-size: clamp(28px, 9.6vw, 40px); --ts-logo-stroke: 11px; }
+    .ts-play { min-height: 54px; font-size: clamp(23px, 7.8vw, 30px); }
+  }
 </style>
 </head>
 <body>
@@ -3103,7 +3275,7 @@
     <div id="feverBadge" aria-hidden="true"><span aria-hidden="true">🔥</span><span>FEVER x2!</span><span class="fb-sec" id="feverSec">10.0s</span></div>
     <div class="over-card" id="overCard" aria-hidden="true">
       <div class="over-inner">
-        <div class="over-title" id="overTitle">GAME OVER</div>
+        <div class="over-title" id="overTitle" data-text="GAME OVER">GAME OVER</div>
         <div class="over-top">
           <div class="over-score" id="overScore">0</div>
           <div class="rank-badge" id="rankBadge"><span class="rk-lbl">RANK</span><span id="rankVal">C</span></div>
@@ -3293,6 +3465,39 @@
     </div>
   </div>
 
+  <!-- v4.9.3: 태양 모티브 크레파스 시작화면 (TITLE SUN SCREEN) — 첫 진입에만 표시, [▶ PLAY] 탭으로 시작 -->
+  <div id="titleScreen" class="title-screen" role="dialog" aria-label="COSMO DROP 시작화면">
+    <div class="ts-inner">
+      <div class="ts-logo-wrap">
+        <div class="ts-logo" id="tsLogo" data-text="COSMO DROP">COSMO DROP</div>
+        <div class="ts-slogan" id="tsSlogan" data-i18n="titleSlogan">우주의 패권이 당신에게 걸려있다!</div>
+      </div>
+      <div class="ts-hero" aria-hidden="true">
+        <div class="ts-stage">
+          <canvas class="ts-rays" id="tsRays" width="512" height="512"></canvas>
+          <div class="ts-sun-wrap"><canvas class="ts-sun" id="tsSun" width="384" height="384"></canvas></div>
+          <canvas class="ts-mini ts-mini-1" id="tsMini1" width="128" height="128"></canvas>
+          <canvas class="ts-mini ts-mini-2" id="tsMini2" width="128" height="128"></canvas>
+          <canvas class="ts-mini ts-mini-3" id="tsMini3" width="128" height="128"></canvas>
+          <canvas class="ts-mini ts-mini-4" id="tsMini4" width="128" height="128"></canvas>
+        </div>
+      </div>
+      <div class="ts-actions">
+        <button class="ts-play" id="btnTitlePlay" type="button" aria-label="플레이!">
+          <span class="ts-play-ico" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 13.5c0-3.2 3.4-5.2 6.2-3.6l27 18.5c2.6 1.8 2.6 5.4 0 7.2l-27 18.5c-2.8 1.6-6.2-.4-6.2-3.6V13.5Z" fill="url(#trGradGold)" stroke="#17102b" stroke-width="6"/><path d="M25 17.5c1.8-1 4-1 5.8.2l19 13" stroke="rgba(255,255,255,.85)" stroke-width="3.2"/></svg>
+          </span>
+          <span class="ts-play-txt" id="tsPlayTxt" data-i18n="titlePlay">플레이!</span>
+        </button>
+        <div class="ts-best" id="tsBest">
+          <svg viewBox="0 0 32 26" aria-hidden="true" focusable="false"><path d="M5.6 22.4 4.1 10.6c-.2-1.2 1.2-2 2.2-1.2l4.2 3.1 3.6-6.4c.6-1 2-1 2.6 0l3.6 6.4 4.2-3.1c1-.8 2.4 0 2.2 1.2l-1.5 11.8c-.1 1-1 1.8-2 1.8H7.6c-1 0-1.9-.8-2-1.8Z" fill="#ffd84d" stroke="#17102b" stroke-width="2.6" stroke-linejoin="round"/></svg>
+          <span>BEST</span><span id="titleBestVal">0</span>
+        </div>
+      </div>
+    </div>
+    <div class="ts-splash" aria-hidden="true"></div>
+  </div>
+
 </div>
 
 <!-- Play Store build: AdMob / Firebase / Billing config (edit www/config.js) -->
@@ -3308,7 +3513,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.9.2';
+  const GAME_VERSION = '4.9.3';
 
   /* =====================================================================
      Helpers
@@ -3507,6 +3712,11 @@
   const btnVsRematch = document.getElementById('btnVsRematch');
   const btnVsOther = document.getElementById('btnVsOther');
   const btnVsExit = document.getElementById('btnVsExit');
+  /* v4.9.3 refs: 태양 모티브 크레파스 시작화면 */
+  const titleScreen = document.getElementById('titleScreen');
+  const btnTitlePlay = document.getElementById('btnTitlePlay');
+  const titleBestVal = document.getElementById('titleBestVal');
+  let titleOpen = true;   // 앱 최초 진입에만 표시 — [▶ PLAY] 탭 전까지 행성 드롭 대기
 
   /* ---------- Play Store build config (optional; absent in the Pickle mini-app) ---------- */
   const PFG = (window.COSMO_CONFIG && typeof window.COSMO_CONFIG === 'object') ? window.COSMO_CONFIG : null;
@@ -3533,12 +3743,12 @@
   // Play Store build: the Pickle app adds X-User itself, a Capacitor WebView does not — so when a
   // remote apiBase is configured we attach an anonymous per-device id (stored as cosmo_uid).
   let cachedUid = '';
+  /* v4.9.3: Firebase 문서 ID(classic_<uid> / rush_<uid>)에도 쓰는 기기별 익명 uid — apiBase 없이도 생성 */
   function apiUser() {
-    if (!PFG || typeof PFG.apiBase !== 'string' || !PFG.apiBase) return '';
     if (cachedUid) return cachedUid;
     try {
       let u = LS.get('cosmo_uid', '');
-      if (!u || u.length < 8) {
+      if (!u || u.length < 8 || !/^[A-Za-z0-9_-]{1,64}$/.test(u)) {
         u = 'g-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
         LS.set('cosmo_uid', u);
       }
@@ -3554,6 +3764,39 @@
     if (u) h['X-User'] = u;
     return h;
   }
+
+  /* =====================================================================
+     v4.9.3: Firebase 무료 실유저 월드 랭킹 — 공개 Web Config (비밀 키 아님 · 공개 식별용)
+     · config.js 가 있으면(PFG) 그 firebase 설정을 쓰고, 단일 파일 미니앱은 아래 기본값을 쓴다
+     · scores 컬렉션은 보안 규칙(공개 읽기 / 검증된 생성·상승 갱신만 / 삭제 불가)으로 보호된다
+     ===================================================================== */
+  const COSMO_FIREBASE_DEFAULT = {
+    enabled: true,
+    apiKey: 'AIzaSyBIVvdvrNY_8k0WLc83IHFmPOrYCOMTDbE',
+    authDomain: 'cosmo-drop.firebaseapp.com',
+    projectId: 'cosmo-drop',
+    storageBucket: 'cosmo-drop.firebasestorage.app',
+    messagingSenderId: '1075442231871',
+    appId: '1:1075442231871:web:a5d2e07b7511a3fe58e68a',
+    scoresCollection: 'scores'
+  };
+  function firebaseConf() {
+    const f = (PFG && PFG.firebase && typeof PFG.firebase === 'object') ? PFG.firebase : null;
+    if (f) {
+      if (f.enabled !== true) return null;
+      const apiKey = String(f.apiKey || '').trim();
+      const projectId = String(f.projectId || '').trim();
+      if (!apiKey || !projectId || apiKey.indexOf('YOUR_') === 0) return null;
+      const col = String(f.scoresCollection || 'scores').replace(/[^A-Za-z0-9_]/g, '');
+      return { apiKey: apiKey, projectId: projectId, collection: col || 'scores' };
+    }
+    if (!PFG && COSMO_FIREBASE_DEFAULT.enabled) {
+      return { apiKey: COSMO_FIREBASE_DEFAULT.apiKey, projectId: COSMO_FIREBASE_DEFAULT.projectId, collection: COSMO_FIREBASE_DEFAULT.scoresCollection || 'scores' };
+    }
+    return null;
+  }
+  const FB_CONF = firebaseConf();
+  const FB_ENABLED = !!FB_CONF;
 
   /* =====================================================================
      Storage — read without writing; write only when a value changes
@@ -3613,6 +3856,8 @@
       hint: '좌우로 움직여 손을 떼면 드롭!',
       hintRush: '3초 안에 떨어뜨려! 0초면 자동 낙하',
       overTitle: 'GAME OVER',
+      titlePlay: '플레이!',
+      titleSlogan: '우주의 패권이 당신에게 걸려있다!',
       record: '신기록!',
       overPlanetLbl: '최고 행성',
       retry: '다시 도전',
@@ -3820,6 +4065,8 @@
       hint: 'Move left/right, release to drop!',
       hintRush: 'Drop within 3s — auto-drops at 0',
       overTitle: 'GAME OVER',
+      titlePlay: 'PLAY!',
+      titleSlogan: 'The Fate of the Cosmos Is in Your Hands.',
       record: 'New Record!',
       overPlanetLbl: 'Best Planet',
       retry: 'Play Again',
@@ -4242,6 +4489,10 @@
   const TRIO_PAIR_GAP_MIN = 18;
   const TRIO_PAIR_GAP_K = 0.30;
   const TRIO_PAIR_FOLLOW = 0.15;
+  /* v4.9.3: 토성급 이상 미세 개별 중력 — tier 8(토성) ×1.08 · tier 9(목성) ×1.13 · tier 10(태양) ×1.18
+     (tier 1~7은 기존 1.00 그대로 — 아주 살짝만 더 묵직해서 쉐이크 때도 자연스럽게 조금씩 더 당겨진다) */
+  const TIER_GRAV_MUL = [1, 1, 1, 1, 1, 1, 1, 1, 1.08, 1.13, 1.18];
+  function tierGravMul(tier) { return TIER_GRAV_MUL[clamp(toInt(tier, 1), 1, 10)] || 1; }
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let SX = 2, SY = 2, SU = 2; // device px per world unit (x, y, uniform for sprites)
@@ -6732,7 +6983,7 @@
   }
 
   /* ---- rewarded-ad demo modal ---- */
-  function isPaused() { return shopOpen || !!adDemo || rankOpen || menuOpen || nativeAdPaused; }
+  function isPaused() { return titleOpen || shopOpen || !!adDemo || rankOpen || menuOpen || nativeAdPaused; }
   function adTitleFor(purpose) {
     return purpose === 'revive' ? t('adTitleRevive') : purpose === 'shake' ? t('adTitleShake') : t('adTitleHole');
   }
@@ -7421,9 +7672,257 @@
     if (rankOpen) renderRankUi();
   }
 
+  /* =====================================================================
+     v4.9.3: Firebase 실유저 월드 랭킹 — 경량 Firestore REST (외부 SDK 로드 0KB)
+       endpoint: https://firestore.googleapis.com/v1/projects/<project>/databases/(default)/documents/<collection>
+       · 문서 ID: classic_<uid> / rush_<uid>  (규칙 ^[A-Za-z0-9_-]{1,64}$)
+       · 필수 필드(보안 규칙 100% 준수):
+           nickname(1~20자) · best_score(int 0~10,000,000 · 상승만)
+           max_tier(int 1~10 · 상승만) · merges(int 0~1,000,000 · 상승만)
+           updated_at(epoch ms 정수)
+         선택 필드: country(2자리) · mode · uid · skin · lang · avatar · created_at
+       · 읽기: scores 컬렉션을 읽어 클라이언트에서 모드별 best_score 내림차순 상위 50명 + 내 순위
+               (복합 인덱스/쿼리 오류 없음)
+       · 실패(오프라인·권한·타임아웃) 시: 마지막 성공 랭킹 캐시 + 오프라인 안내로 안전 fallback
+     ===================================================================== */
+  const FB_CACHE_KEY = 'cosmo_rank_cache';
+  function fbUrl(docId, suffix) {
+    return 'https://firestore.googleapis.com/v1/projects/' + FB_CONF.projectId +
+      '/databases/(default)/documents/' + FB_CONF.collection +
+      (docId ? '/' + encodeURIComponent(docId) : '') +
+      '?key=' + encodeURIComponent(FB_CONF.apiKey) + (suffix || '');
+  }
+  function fbFetch(url, opts, ms) {
+    let ctrl = null, timer = null;
+    try {
+      if (typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 8000);
+      }
+    } catch (e) {}
+    const o = Object.assign({}, opts || {});
+    if (ctrl) o.signal = ctrl.signal;
+    let p;
+    try { p = fetch(url, o); } catch (e) { p = Promise.reject(e); }
+    return p.then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function fbFieldVal(fields, key) {
+    const f = fields ? fields[key] : null;
+    if (!f) return null;
+    if (typeof f.stringValue === 'string') return f.stringValue;
+    if (typeof f.integerValue === 'string' || typeof f.integerValue === 'number') return Number(f.integerValue);
+    if (typeof f.doubleValue === 'number') return f.doubleValue;
+    if (typeof f.booleanValue === 'boolean') return f.booleanValue;
+    if (typeof f.timestampValue === 'string') return Date.parse(f.timestampValue);
+    return null;
+  }
+  function fbCleanNick(raw) {
+    let s = String(raw == null ? '' : raw);
+    try { s = s.normalize('NFC'); } catch (e) {}
+    s = s.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '');
+    s = s.replace(/[<>&"'`\\]/g, '');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s.slice(0, 20);
+  }
+  function fbParseDoc(doc) {
+    if (!doc || typeof doc !== 'object') return null;
+    const name = String(doc.name || '');
+    const docId = name.slice(name.lastIndexOf('/') + 1);
+    const f = doc.fields || {};
+    const nickname = fbCleanNick(fbFieldVal(f, 'nickname'));
+    const best = clamp(Math.round(Number(fbFieldVal(f, 'best_score')) || 0), 0, 10000000);
+    if (!nickname || best <= 0) return null;
+    let mode = '';
+    if (/^classic_/.test(docId)) mode = 'classic';
+    else if (/^rush_/.test(docId)) mode = 'rush';
+    else {
+      const fm = String(fbFieldVal(f, 'mode') || '');
+      if (fm === 'classic' || fm === 'rush') mode = fm;
+    }
+    if (!mode) return null;
+    const cc = String(fbFieldVal(f, 'country') || '').trim().toUpperCase();
+    return {
+      docId: docId, mode: mode,
+      uid: String(fbFieldVal(f, 'uid') || '').slice(0, 64),
+      nickname: nickname,
+      country: /^[A-Z]{2}$/.test(cc) ? cc : 'ETC',
+      best_score: best,
+      max_tier: clamp(Math.round(Number(fbFieldVal(f, 'max_tier')) || 1), 1, 10),
+      merges: clamp(Math.round(Number(fbFieldVal(f, 'merges')) || 0), 0, 1000000),
+      updated_at: Number(fbFieldVal(f, 'updated_at')) || 0,
+      avatar: String(fbFieldVal(f, 'avatar') || '').slice(0, 24)
+    };
+  }
+  function fbListDocs() {
+    const out = [];
+    let pages = 0;
+    function stepFetch(token) {
+      const suffix = '&pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '');
+      return fbFetch(fbUrl('', suffix), { headers: { 'Accept': 'application/json' } }, 8000).then(function (res) {
+        if (!res || !res.ok) throw new Error('fb_http_' + (res ? res.status : 0));
+        return res.json();
+      }).then(function (data) {
+        const docs = (data && Array.isArray(data.documents)) ? data.documents : [];
+        for (const d of docs) {
+          const r = fbParseDoc(d);
+          if (r) out.push(r);
+        }
+        pages++;
+        const next = data && data.nextPageToken ? data.nextPageToken : '';
+        if (next && pages < 5) return stepFetch(next);   // 최대 1,500개까지 안전하게 페이지 순회
+        return out;
+      });
+    }
+    return stepFetch('');
+  }
+  function fbRankForMode(docs, mode) {
+    const myUid = apiUser();
+    const mineDocId = mode + '_' + myUid;
+    const rows = [];
+    for (const d of docs || []) {
+      if (!d || d.mode !== mode) continue;
+      rows.push({
+        docId: d.docId, nickname: d.nickname, country: d.country, best_score: d.best_score,
+        max_tier: d.max_tier, merges: d.merges, updated_at: d.updated_at, avatar: d.avatar,
+        is_me: (d.docId === mineDocId) || (!!d.uid && d.uid === myUid)
+      });
+    }
+    rows.sort(function (x, y) {
+      if (y.best_score !== x.best_score) return y.best_score - x.best_score;
+      if (y.max_tier !== x.max_tier) return y.max_tier - x.max_tier;
+      if (x.updated_at !== y.updated_at) return x.updated_at - y.updated_at;
+      return String(x.nickname).localeCompare(String(y.nickname));
+    });
+    let me = null;
+    const top = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const rr = {
+        rank: i + 1, nickname: r.nickname, country: r.country, best_score: r.best_score,
+        max_tier: r.max_tier, avatar: r.avatar, avatar_url: '', is_me: !!r.is_me
+      };
+      if (i < 50) top.push(rr);
+      if (r.is_me && !me) me = rr;
+    }
+    return { top: top, me: me, total: rows.length };
+  }
+  function fbLoadCache() {
+    try {
+      const o = JSON.parse(LS.get(FB_CACHE_KEY, '{}'));
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function fbSaveRankCache(mode, top, me) {
+    try {
+      const o = fbLoadCache();
+      o[mode] = { ranking: (top || []).slice(0, 50), me: me || null, ts: Date.now() };
+      LS.set(FB_CACHE_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function fbApplyRankCache(mode) {
+    const c = fbLoadCache()[mode];
+    if (!c || !Array.isArray(c.ranking)) return false;
+    rankData[mode] = c.ranking.map(normalizeRow).filter(Boolean);
+    rankMe[mode] = c.me ? normalizeRow(c.me) : null;
+    return true;
+  }
+  function fbFetchRankingFlow(mode, seq, showLoading) {
+    if (showLoading && rankOpen) renderRankUi();
+    return fbListDocs().then(function (docs) {
+      if (seq !== rankReqSeq) return;
+      const ranked = fbRankForMode(docs, mode);
+      fbSaveRankCache(mode, ranked.top, ranked.me);
+      applyRankingData(mode, { ok: true, ranking: ranked.top, me: ranked.me });
+    }).catch(function () {
+      if (seq !== rankReqSeq) return;
+      fbApplyRankCache(mode);      // 오프라인: 마지막 성공 랭킹 캐시로 fallback
+      rankOffline = true;
+    }).then(function () {
+      if (seq !== rankReqSeq) return;
+      rankLoading = false;
+      if (rankOpen) renderRankUi();
+    });
+  }
+  function fbPostScore(payload) {
+    const mode = (payload && payload.mode === 'rush') ? 'rush' : 'classic';
+    const uid = apiUser();
+    const docId = mode + '_' + uid;
+    const nick = fbCleanNick(sanitizeNick(payload && payload.nickname));
+    if (!validNick(nick)) { const e = new Error('invalid_nickname'); e.code = 'invalid_nickname'; return Promise.reject(e); }
+    if (nickBanned(nick)) { const e = new Error('banned_nickname'); e.code = 'banned_nickname'; return Promise.reject(e); }
+    const now = Date.now();
+    const sc = clamp(Math.round(toInt(payload && payload.score, 0)), 0, 10000000);
+    const tier = clamp(Math.round(toInt(payload && payload.max_tier, 1)), 1, 10);
+    const merges = clamp(Math.round(toInt(payload && payload.merges, totalMerges)), 0, 1000000);
+    const cc = String(countryInfo(payload && payload.country).code || '').toUpperCase();
+    const av = String((payload && payload.avatar) || currentAvatar()).replace(/[<>&"'`\\]/g, '').slice(0, 32);
+    const localBest = Math.max(0, Math.round(localBestFor(mode)));
+    let prevBest = 0, prevTier = 1, prevMerges = 0, prevCreated = now, existed = false;
+    return fbFetch(fbUrl(docId), { headers: { 'Accept': 'application/json' } }, 8000).then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('fb_http_' + res.status);
+      return res.json();
+    }).then(function (existing) {
+      if (existing && existing.fields) {
+        existed = true;
+        const f = existing.fields;
+        prevBest = Math.max(0, Math.round(Number(fbFieldVal(f, 'best_score')) || 0));
+        prevTier = clamp(Math.round(Number(fbFieldVal(f, 'max_tier')) || 1), 1, 10);
+        prevMerges = Math.max(0, Math.round(Number(fbFieldVal(f, 'merges')) || 0));
+        const pc = Number(fbFieldVal(f, 'created_at')) || 0;
+        if (pc >= 1700000000000) prevCreated = pc;
+      }
+      /* 규칙: best_score · max_tier · merges 는 내려갈 수 없다 → 최댓값으로만 갱신 */
+      const bestScore = Math.max(prevBest, sc, localBest);
+      const maxTier = Math.max(prevTier, tier);
+      const mergedMerges = Math.max(prevMerges, merges);
+      const fields = {
+        nickname: { stringValue: nick },
+        best_score: { integerValue: String(bestScore) },
+        max_tier: { integerValue: String(maxTier) },
+        merges: { integerValue: String(mergedMerges) },
+        updated_at: { integerValue: String(now) },
+        uid: { stringValue: uid },
+        mode: { stringValue: mode },
+        skin: { stringValue: String(skinId || 'void').replace(/[<>&"'`\\]/g, '').slice(0, 32) },
+        lang: { stringValue: lang === 'en' ? 'en' : 'ko' },
+        avatar: { stringValue: av },
+        created_at: { integerValue: String(prevCreated) }
+      };
+      if (/^[A-Z]{2}$/.test(cc)) fields.country = { stringValue: cc };   // 규칙: country 는 정확히 2자리
+      const body = JSON.stringify({ fields: fields });
+      const opts = {
+        method: existed ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: body
+      };
+      const url = existed ? fbUrl(docId) : fbUrl('', '&documentId=' + encodeURIComponent(docId));
+      return fbFetch(url, opts, 9000).then(function (wres) {
+        if (!wres || !wres.ok) {
+          const e = new Error('fb_write_' + (wres ? wres.status : 0)); e.code = 'server';
+          throw e;
+        }
+        const improved = bestScore > prevBest;
+        return fbListDocs().then(function (docs) {
+          const ranked = fbRankForMode(docs, mode);
+          fbSaveRankCache(mode, ranked.top, ranked.me);
+          return { ok: true, mode: mode, total: ranked.total, ranking: ranked.top, me: ranked.me, improved: improved, updated: !improved };
+        });
+      });
+    });
+  }
+
   function fetchRanking(mode, showLoading) {
     const seq = ++rankReqSeq;
     if (showLoading) rankLoading = true;
+    /* v4.9.3: Firebase 실유저 월드 랭킹 — 경량 Firestore REST (실패 시 로컬 캐시/오프라인 안내로 fallback) */
+    if (FB_ENABLED) return fbFetchRankingFlow(mode, seq, showLoading);
     if (!API_ENABLED) {
       rankLoading = false; rankOffline = true;
       if (rankOpen) renderRankUi();
@@ -7464,6 +7963,8 @@
   }
 
   function postScore(payload) {
+    /* v4.9.3: Firebase 실유저 월드 랭킹에 내 기록 올리기 (상승만 허용 규칙 준수) */
+    if (FB_ENABLED) return fbPostScore(payload);
     if (!API_ENABLED) { const e = new Error('offline'); e.code = 'offline'; return Promise.reject(e); }
     let ctrl = null, timer = null;
     try {
@@ -8227,6 +8728,9 @@
     lblShake.textContent = t('shake');
     updateTools();
     overTitle.textContent = t('overTitle');
+    overTitle.setAttribute('data-text', t('overTitle'));   // v4.9.3: 2-레이어 GAME OVER 외곽선 텍스트
+    if (btnTitlePlay) btnTitlePlay.setAttribute('aria-label', t('titlePlay'));
+    updateTitleBest();
     /* v4.9.2: OS 이모지 🏆 → 크레파스 트로피 인라인 SVG */
     recordBadge.innerHTML = icoText('trophy', t('record'));
     overPlanetLbl.textContent = t('overPlanetLbl');
@@ -8986,6 +9490,9 @@
           const extra = Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
           const kk = clamp(1 - (dNear - rs) / extra, 0, 1);
           if (kk <= 0) continue;
+          /* v4.9.3: 토성급 이상 미세 개별 중력 — 기본 중력 × 1.08 / 1.13 / 1.18 (tier 1~7은 1.00 그대로) */
+          const gmul = tierGravMul(c.tier);
+          const maxApp = LOS_MAX_APPROACH * gmul;
           // C를 쌍의 중심 쪽으로 끌어당긴다
           const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
           const dx = mx - c.x, dy = my - c.y;
@@ -8993,8 +9500,8 @@
           if (d < 1e-3) continue;
           const nx = dx / d, ny = dy / d;
           const vrel = (c.vx - (a.vx + b.vx) * 0.5) * nx + (c.vy - (a.vy + b.vy) * 0.5) * ny;   // < 0 이면 쌍 쪽으로 다가오는 중
-          if (vrel <= -LOS_MAX_APPROACH) continue;   // 이미 충분히 빠르게 접근 중 → 더 밀지 않음
-          const dv = Math.min(LOS_PULL_ACC * kk * h, LOS_MAX_APPROACH + vrel);   // 접근 속도 상한
+          if (vrel <= -maxApp) continue;   // 이미 충분히 빠르게 접근 중 → 더 밀지 않음
+          const dv = Math.min(LOS_PULL_ACC * gmul * kk * h, maxApp + vrel);   // v4.9.3: 개별 중력 배율 + 접근 속도 상한
           if (dv <= 0) continue;
           c.vx += nx * dv; c.vy += ny * dv;
           // A·B도 아주 미세하게 C 쪽으로 맞아 준다 (쌍 전체가 살짝 따라옴)
@@ -11169,6 +11676,86 @@
     bestDirty = false;
   }
 
+  /* =====================================================================
+     v4.9.3: 태양 모티브 크레파스 시작화면 — 캔버스 아트 & 시작 처리
+     ===================================================================== */
+  function paintCrayonSun() {
+    const sv = document.getElementById('tsSun'), rv = document.getElementById('tsRays');
+    if (rv) {
+      const g0 = rv.getContext('2d');
+      if (g0) {
+        const R = rv.width * 0.27;
+        g0.clearRect(0, 0, rv.width, rv.height);
+        g0.save(); g0.translate(rv.width / 2, rv.height / 2);
+        paintSunCorona(g0, R, mulberry32(4242));   // 황금 코로나 빛줄기 (CSS가 천천히 회전)
+        g0.restore();
+      }
+    }
+    if (sv) {
+      const g = sv.getContext('2d');
+      if (g) {
+        const R = sv.width * 0.27;
+        g.clearRect(0, 0, sv.width, sv.height);
+        g.save(); g.translate(sv.width / 2, sv.height / 2);
+        paintPlanet(g, 10, R);                     // 시그니처 태양 얼굴 + 왕관 (bakeFaceInSprite === true)
+        g.strokeStyle = '#17102b'; g.lineWidth = Math.max(4, R * 0.085); g.lineJoin = 'round';
+        g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();   // 굵은 크레파스 테두리
+        g.restore();
+      }
+    }
+    const mins = [['tsMini1', 4], ['tsMini2', 6], ['tsMini3', 8], ['tsMini4', 2]];
+    for (const m of mins) {
+      const c = document.getElementById(m[0]);
+      if (!c) continue;
+      const mg = c.getContext('2d');
+      if (!mg) continue;
+      mg.clearRect(0, 0, c.width, c.height);
+      mg.save(); mg.translate(c.width / 2, c.height / 2);
+      const RR = c.width * (m[1] === 8 ? 0.255 : 0.30);
+      paintPlanet(mg, m[1], RR);               // 화성·지구·토성·달 (얼굴 구운 시그니처 행성)
+      mg.restore();
+    }
+  }
+
+  function updateTitleBest() {
+    if (titleBestVal) titleBestVal.textContent = fmt(Math.max(0, storedBest));
+  }
+
+  function sfxTitleStart() {
+    if (!soundOn || !actx) return;
+    tone(523.25, 0.12, { type: 'triangle', vol: 0.16, to: 1046.5, attack: 0.005 });
+    tone(659.25, 0.14, { type: 'sine', vol: 0.12, to: 1318.5, delay: 0.04 });
+    tone(783.99, 0.2, { type: 'sine', vol: 0.11, delay: 0.09 });
+    noiseBurst(0.26, { vol: 0.16, type: 'highpass', f0: 1200, f1: 4200, delay: 0.02 });
+    noiseBurst(0.32, { vol: 0.1, type: 'bandpass', f0: 2200, f1: 600, q: 0.9, delay: 0.05 });
+  }
+
+  /* [▶ PLAY] 탭 → 팝·스플래시와 함께 오버레이가 사라지고 즉시 BGM 100% 클린 재생 + 게임 시작 */
+  function startFromTitle() {
+    if (!titleOpen) return;
+    audioReady();          // ctx 생성 + resume() + startBgmNow
+    tryStartBgm();         // v4.9.1 진입 BGM 경로와 동일하게 재확인
+    try {
+      if (actx && actx.state !== 'running' && actx.resume) {
+        const pr = actx.resume();
+        if (pr && typeof pr.then === 'function') pr.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
+      }
+    } catch (e) {}
+    sfxTitleStart();
+    haptic(14);
+    titleOpen = false;
+    titleScreen.classList.add('closing');
+    titleScreen.setAttribute('aria-hidden', 'true');
+    newGame();
+    updateHudLive(true);
+    setTimeout(function () {
+      titleScreen.classList.add('gone');
+      titleScreen.classList.remove('closing');
+    }, 480);
+    if (coinsRaw === null) setTimeout(function () { toast(t('toastWelcome')); }, 700);
+  }
+  if (btnTitlePlay) btnTitlePlay.addEventListener('click', function (e) { if (e) e.preventDefault(); startFromTitle(); });
+
   function newGame() {
     flushBest();
     bodies = []; particles = []; rings = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; neutronWaves = [];
@@ -11203,6 +11790,7 @@
     updateTools();
     updateEvo();
     drawNextPreview();
+    updateTitleBest();   // v4.9.3: 시작화면 BEST 배지
   }
 
   /* =====================================================================
@@ -11533,11 +12121,13 @@
   resize();
   applySkin();
   updateModeUi();
+  paintCrayonSun();     // v4.9.3: 시작화면 태양·코로나·소형 행성 아트
+  updateTitleBest();
   newGame();
   readInitialRank();
   renderRankUi();
   fetchRanking(rankTab, false);
-  if (coinsRaw === null) {
+  if (coinsRaw === null && !titleOpen) {
     setTimeout(function () { toast(t('toastWelcome')); }, 900);
   }
   if (window.ResizeObserver) {
@@ -11596,6 +12186,9 @@
         gainLog: gainLog.slice(), coinLog: coinLog.slice(),
         playstore: !!PFG, version: GAME_VERSION, nearCount: Object.keys(nearMergeMap).length,
         graceCount: Object.keys(graceMap).length,
+        titleOpen: titleOpen, titleVisible: !!(titleScreen && !titleScreen.classList.contains('gone') && !titleScreen.classList.contains('closing')),
+        tierGravMul: TIER_GRAV_MUL.slice(), firebaseEnabled: FB_ENABLED,
+        fbProject: FB_CONF ? FB_CONF.projectId : '', fbCollection: FB_CONF ? FB_CONF.collection : '', fbUid: FB_ENABLED ? apiUser() : '',
         gracePairs: Object.keys(graceMap).map(function (k) { const g = graceMap[k]; return { a: g.a.id, b: g.b.id, t: Math.round(g.t * 1000) / 1000 }; }),
         tierNames: TIERS.slice(1).map(function (t) { return t.name; }),
         tierRadii: TIERS.slice(1).map(function (t) { return t.r; }),
