@@ -3643,7 +3643,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.9.4';
+  const GAME_VERSION = '4.9.5';
 
   /* =====================================================================
      Helpers
@@ -4016,6 +4016,7 @@
       triplePlus: '+2',
       bigbang: '빅뱅! 올클리어!',
       superSun: '태양 대진화!',
+      breakPop: function (s) { return '파괴! +' + s; },
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
       neutronTag: '0.3%! 중성자별',
@@ -4228,6 +4229,7 @@
       triplePlus: '+2',
       bigbang: 'BIG BANG! ALL CLEAR!',
       superSun: 'SUPER SUN!',
+      breakPop: function (s) { return 'BREAK! +' + s; },
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
       neutronTag: '0.3%! Neutron Star',
@@ -4644,6 +4646,19 @@
   const CLUSTER_PAIR_FOLLOW = 0.42; // 클러스터에서 쌍(A·B)이 함께 끌려오는 비율
   const SUPER_SUN_CHANCE = 0.20;    // 토성급(8·9) 클러스터 폭발 시 태양(10) 대진화 확률
   /* =====================================================================
+     v4.9.5: 지구급 이상 합체 동반 파괴 (SHOCKWAVE BREAK)
+       · 같은 행성 2개(pairTier)가 합체 폭발할 때 pairTier >= 6(지구·해왕성·토성·목성)이면,
+         합체하는 두 행성 중 하나에 접촉(dist <= source.r + target.r + 12)한
+         더 큰 행성(target.tier > pairTier) 중 가장 가까운 1개만 충격파로 파괴한다.
+       · 중성자별(orb)은 행성이 아니라 제외 · 합체 당사자 2개 + 새로 태어난 행성 제외
+       · 태양(10) 2개 완성은 기존 초신성+10초 거대 블랙홀 우선 · 초신성/블랙홀 활성 중 작동 안 함
+       · 트리플(3개) 합체는 기존 규칙 그대로 (이 규칙은 2개 합체 전용)
+     ===================================================================== */
+  const BREAK_MIN_TIER = 6;            // 지구(6) 이상 같은 행성 2개 합체가 발동 조건
+  const BREAK_TOUCH_PAD = 12;          // 접촉 판정 여유 (px): dist <= source.r + target.r + 12
+  const BREAK_SCORE_PER_TIER = 350;    // 보너스 점수 = target.tier × 350
+  const HAPTIC_SHOCKBREAK = [18, 15, 28];   // v4.9.5: 충격파 동반 파괴 햅틱
+  /* =====================================================================
      v4.9.4: 태양 2개 완성 → 초신성 대폭발 + 10.0초 거대 블랙홀
      ===================================================================== */
   const SUPERNOVA_CHARGE = 0.55;     // 0.45~0.65초 빛모임 비장 비트 (태양 2개를 똑똑히 볼 수 있게)
@@ -4684,6 +4699,7 @@
   let particles = [];
   let rings = [];
   let sunRays = [];      // v4.9.4: SUPER SUN 황금 빛줄기 이펙트
+  let shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴(SHOCKWAVE BREAK) 누적 횟수
   let popups = [];
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
@@ -4972,6 +4988,15 @@
       tone(f, 0.22, { type: 'sine', vol: 0.06, delay: 0.22 + 0.05 * i });
     });
     tone(2093, 0.5, { type: 'triangle', vol: 0.05, delay: 0.3 });
+  }
+  /* v4.9.5: 충격파 동반 파괴 — 묵직한 파괴 팝 (저음 펀치 + 파사삭 + 팝) */
+  function sfxShockBreak() {
+    noiseBurst(0.42, { vol: 0.26, type: 'lowpass', f0: 2000, f1: 120 });
+    tone(158, 0.3, { type: 'triangle', vol: 0.16, to: 48, attack: 0.004 });
+    tone(86, 0.38, { type: 'sine', vol: 0.15, to: 36 });
+    noiseBurst(0.18, { vol: 0.1, type: 'bandpass', f0: 900, f1: 300, q: 1.2, delay: 0.01 });
+    tone(620, 0.14, { type: 'sine', vol: 0.06, to: 210, delay: 0.02 });
+    tone(1240, 0.16, { type: 'triangle', vol: 0.045, delay: 0.05 });
   }
   /* v4.9.4: 초신성 빛모임 — 고조되는 상승 스웰 */
   function sfxSupernovaCharge() {
@@ -9226,6 +9251,96 @@
   }
 
   /* =====================================================================
+     v4.9.5: 지구급 이상 합체 동반 파괴 (SHOCKWAVE BREAK)
+       · pairTier >= 6 인 같은 행성 2개 합체 폭발 → 붙어 있는 더 큰 행성 1개를 충격파로 파괴
+       · 보너스 점수 target.tier × 350 · 크레파스 팝업 '파괴! +점수' / 'BREAK! +score'
+       · 충격파 링 + 반짝이는 파편/빛가루 + 히트스톱/셰이크 + 묵직한 팝 사운드 + 햅틱 [18,15,28]
+     ===================================================================== */
+  const BREAK_DUST_COLORS = ['#ffffff', '#fff3b0', '#ffe066', '#ffd166', '#ff9f1c', '#ff7be0', '#8ff4ff'];
+
+  /* 충격파 파괴 대상 선정 — 접촉(<= +12px)한 더 큰 행성 중 가장 가까운 1개 (없으면 null) */
+  function pickShockwaveBreak(a, b, pairTier, excludeBody) {
+    if (pairTier < BREAK_MIN_TIER || pairTier >= 10) return null;
+    /* 안전 가드: 태양 2개 초신성 빛모임/거대 블랙홀 시퀀스 중에는 중복 파괴 방지 */
+    if (supernovaSeq || supernovaLock || giantHole) return null;
+    /* 태양 2개가 완성되는 순간(초신성 대폭발 우선)에는 파괴하지 않는다 */
+    if (aliveSunCount() >= 2) return null;
+    let best = null, bestGap = Infinity;
+    for (let i = 0; i < bodies.length; i++) {
+      const t = bodies[i];
+      if (t.dead || t.absorbed || t === a || t === b || t === excludeBody) continue;
+      if (t.tier <= pairTier) continue;          // 자기보다 더 큰 행성만
+      let gap = Infinity;
+      const ga = Math.hypot(t.x - a.x, t.y - a.y) - (a.r + t.r);
+      if (ga <= BREAK_TOUCH_PAD && ga < gap) gap = ga;
+      const gb = Math.hypot(t.x - b.x, t.y - b.y) - (b.r + t.r);
+      if (gb <= BREAK_TOUCH_PAD && gb < gap) gap = gb;
+      if (gap < bestGap) { bestGap = gap; best = t; }
+    }
+    return best;
+  }
+
+  /* 반짝이는 파편/빛가루 대량 폭발 (파괴된 행성의 dust + 화이트/골드/핑크/시안) */
+  function spawnBreakDust(x, y, tier) {
+    const T = TIERS[tier] || TIERS[9];
+    const n = 36 + Math.min(24, Math.round(tier * 2.4));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.5;
+      const sp = 32 + Math.random() * (118 + tier * 6);
+      const col = (i % 4 === 0) ? T.dust : BREAK_DUST_COLORS[i % BREAK_DUST_COLORS.length];
+      particles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+        r: 1.2 + Math.random() * 2.0,
+        life: 0, max: 0.6 + Math.random() * 0.55,
+        color: col, grav: 8, drag: 0.94, twinkle: true, twPh: Math.random() * TAU
+      });
+    }
+    if (particles.length > 560) particles.splice(0, particles.length - 560);
+  }
+
+  /* 지구급 이상 합체 폭발 → 붙어 있는 더 큰 행성 1개 파괴 (연출 + 보너스 점수 tier×350) */
+  function doShockwaveBreak(t, pairTier, skipHaptic) {
+    if (!t || t.dead || t.absorbed) return false;
+    const x = t.x, y = t.y, tier = t.tier;
+    t.dead = true;
+    dropGraceOf(t);
+    pendingMerges = pendingMerges.filter(function (pr) { return pr[0] !== t && pr[1] !== t; });
+    bodies = bodies.filter(function (b) { return b !== t; });
+    shockBreakCount++;
+    /* 충격파 링 — 흰 코어 → 골드 → 핑크 → 시안 */
+    spawnRing(x, y, t.r * 0.55, '#ffffff', 12, 0.42);
+    spawnRing(x, y, t.r * 0.95, '#fff7d0', 10, 0.62);
+    spawnRing(x, y, t.r * 1.25, '#ff7be0', 8, 0.9);
+    spawnRing(x, y, t.r * 1.5, '#8ff4ff', 6, 1.15);
+    /* 반짝이는 파편/빛가루 대량 폭발 */
+    spawnBreakDust(x, y, tier);
+    spawnBurst(x, y, Math.min(tier, 9), 18 + tier * 2);
+    spawnStardust(x, y, Math.min(tier, 10));
+    spawnScoreSparks(x, y, 14, '#ffd166', 5);
+    /* 가벼운 히트스톱/셰이크 + 짧은 플래시 */
+    flash = Math.max(flash, 0.32);
+    shakeMag = Math.max(shakeMag, 8 + tier * 1.2);
+    triggerHitstop(0.04, x, y);
+    /* 보너스 점수: target.tier * 350 (피버 배율만 적용) */
+    const fm = feverMul();
+    const gain = Math.round(tier * BREAK_SCORE_PER_TIER * fm);
+    gainMeta = { kind: 'break', tier: tier };
+    addScore(gain);
+    addCoins((1 + Math.floor(tier / 4)) * fm, true);
+    /* 크레파스 팝업: KO '파괴! +2,800' / EN 'BREAK! +2,800' */
+    addPopup(x, y - t.r * 0.35, tf('breakPop', fmt(gain)), '#fff3a8', 26, 1.25, {
+      burst: true, kind: 'break', tier: 4, glow: '#ff9f1c', deep: '#4a0a1c',
+      sparks: 14, ring: true, comboN: combo, comicPal: 3, exclaim: 'BOOM!', fill: 0.72
+    });
+    /* 묵직한 파괴 팝 사운드 + 햅틱 [18,15,28] (SUPER SUN 등 다른 메인 진동이 있으면 생략) */
+    sfxShockBreak();
+    if (!skipHaptic) haptic(HAPTIC_SHOCKBREAK);
+    return true;
+  }
+
+  /* =====================================================================
      v4.9.4: 토성급(8·9) 클러스터 폭발 — 20% 확률로 한 방에 태양(10) 대진화 (SUPER SUN!)
        · 기존 규칙(다음 단계·트리플 +2)으로 이미 태양이 되는 경우에도 SUPER SUN 연출
      ===================================================================== */
@@ -10436,14 +10551,19 @@
     addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0, fill: Math.min(0.94, 0.38 + nt * 0.056) });
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
+    /* v4.9.5: 지구급 이상(pairTier >= 6) 같은 행성 2개 합체 → 붙어 있는 더 큰 행성 1개 충격파 파괴 */
+    const brokeT = pickShockwaveBreak(a, b, tier, nb);
     if (superSun) {
       presentSuperSun(mx, my, nt, combo);   // v4.9.4: SUPER SUN! 팝업 + 황금 빛줄기 + 진동
+      if (brokeT) doShockwaveBreak(brokeT, tier, true);   // v4.9.5: SUPER SUN 진동이 메인 패턴
     } else {
       sfxMerge(nt, combo);
       /* v4.7: 햅틱 — 일반 합체 [10], 3연쇄+/고단계 [16] (태양·초신성은 [25,20,35]) · 음소거 시 OFF */
       /* v4.9.2: 연쇄 폭발(combo ≥ 2) — 콤보 단계별로 점점 강해지는 체인 진동 패턴.
          combo 1은 기존(고단계 [16] · 일반 [10]) 유지, 트리플·초신성·중성자별 기존 패턴 유지 */
-      haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
+      /* v4.9.5: 충격파 동반 파괴가 일어나면 파괴 햅틱 [18,15,28] 이 이벤트의 메인 패턴 */
+      if (brokeT) doShockwaveBreak(brokeT, tier, false);
+      else haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
     }
   }
 
@@ -12816,6 +12936,7 @@
     flushBest();
     bodies = []; particles = []; rings = []; sunRays = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; neutronWaves = [];
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
+    shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -13267,6 +13388,7 @@
             face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0 };
         }),
         particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
+        shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
         supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble
