@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터 삭제 요청 · Data Deletion — COSMO DROP</title>
+<meta name="description" content="COSMO DROP 데이터 삭제 요청 방법 안내 (한국어 / English). Data deletion request for the COSMO DROP app.">
+<meta name="theme-color" content="#06031a">
+<link rel="icon" type="image/png" href="assets/icon_512x512.png">
+<style>
+  :root{
+    --bg0:#06031a; --bg1:#0d0a33; --bg2:#1a1150;
+    --ink:#eef0ff; --muted:#aab0d8; --line:rgba(170,176,216,.22);
+    --accent:#7c5cff; --accent2:#35d0ff; --gold:#ffcf5c;
+    --card:rgba(20,16,64,.62);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 12% -10%, rgba(124,92,255,.32), transparent 60%),
+      radial-gradient(820px 480px at 110% 8%, rgba(53,208,255,.18), transparent 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 45%, var(--bg2) 100%);
+    background-attachment:fixed;
+    line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header.top{display:flex;align-items:center;gap:12px;padding:22px 0 6px}
+  header.top img{width:40px;height:40px;border-radius:11px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 20px rgba(124,92,255,.45)}
+  header.top .back{margin-left:auto;font-size:.9rem}
+  .brand{font-weight:800;letter-spacing:.12em;font-size:.95rem}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  h1{font-size:clamp(1.5rem,4.4vw,2.15rem);line-height:1.25;margin:26px 0 4px;letter-spacing:-.01em}
+  .h1sub{color:var(--muted);margin:0 0 18px;font-size:.98rem}
+  .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+  .meta div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.88rem}
+  .meta b{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:600;text-transform:uppercase}
+
+  .langnav{display:flex;gap:10px;margin:20px 0 6px;position:sticky;top:0;z-index:2;padding:10px 0;
+    background:linear-gradient(180deg, rgba(6,3,26,.95) 65%, rgba(6,3,26,0));}
+  .langnav a{font-size:.86rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--ink);background:rgba(20,16,64,.7)}
+  .langnav a:hover{border-color:var(--accent2);color:var(--accent2);text-decoration:none}
+
+  section.doc{background:rgba(13,10,46,.5);border:1px solid var(--line);border-radius:16px;padding:6px 22px 18px;margin:14px 0 22px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  section.doc h2{font-size:clamp(1.25rem,3.6vw,1.6rem);margin:22px 0 4px;letter-spacing:-.01em;
+    padding-bottom:8px;border-bottom:1px solid var(--line)}
+  section.doc h3{font-size:1.02rem;margin:26px 0 6px;color:#dfe4ff}
+  section.doc h4{font-size:.94rem;margin:16px 0 4px;color:#cdd6ff}
+  section.doc p{margin:8px 0;font-size:.94rem}
+  section.doc ul{margin:6px 0 10px;padding-left:20px;font-size:.94rem}
+  section.doc li{margin:4px 0}
+  section.doc .intro{color:var(--muted)}
+  section.doc strong{color:var(--ink)}
+  .note{font-size:.85rem;color:var(--muted);background:rgba(124,92,255,.10);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:8px 12px;margin:10px 0}
+
+  footer{margin:10px 0 0;padding:18px 0 44px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.84rem}
+
+  @media (max-width:560px){
+    .meta{grid-template-columns:1fr}
+    section.doc{padding:4px 16px 14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <img src="assets/icon_512x512.png" alt="COSMO DROP app icon" width="40" height="40">
+    <span class="brand">COSMO DROP</span>
+    <a class="back" href="index.html">← Home · 홈으로</a>
+  </header>
+
+  <h1>데이터 삭제 요청<br><span style="font-size:.62em;color:#b8c4ff;font-weight:700">Data Deletion Request</span></h1>
+  <p class="h1sub">코스모 드롭 (COSMO DROP) · Android 앱 <code>com.cosmodrop.game</code> · 개발자: COSMO DROP 개발자</p>
+
+  <div class="meta">
+    <div><b>앱 · App</b>COSMO DROP (코스모 드롭)</div>
+    <div><b>개발자 · Developer</b>COSMO DROP 개발자 (개인 개발)</div>
+    <div><b>시행일 · Effective</b>2026년 12월 24일</div>
+    <div><b>문의 · Contact</b><a href="mailto:spacebar3677@gmail.com">spacebar3677@gmail.com</a></div>
+  </div>
+
+  <nav class="langnav" aria-label="Language">
+    <a href="#korean">한국어</a>
+    <a href="#english">English</a>
+  </nav>
+
+  <!-- ================= 한국어 ================= -->
+  <section class="doc" id="korean" lang="ko">
+    <h2>한국어</h2>
+    <p>이 페이지는 COSMO DROP(코스모 드롭, 패키지 <code>com.cosmodrop.game</code>) 앱에서 수집·보관하는 데이터와 삭제를 요청하는 방법을 안내합니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에서도 확인할 수 있습니다.</p>
+
+    <h3>1. 앱이 보관하는 데이터</h3>
+    <ul>
+      <li><b>랭킹 등록 정보(선택 입력)</b>: 글로벌 랭킹·국가 대항전에 기록을 등록한 경우 <b>닉네임, 국가, 게임 기록</b>(점수, 최고 도달 행성 단계, 합체 횟수, 게임 모드)이 랭킹 서버에 저장됩니다. 닉네임을 입력하지 않으면 수집되지 않습니다.</li>
+      <li><b>기기 내부에만 저장되는 데이터</b>: 최고 점수, 보유 스타 코인, 테마 스킨, 사운드·BGM·언어 설정, 일일 미션 진행도. 서버로 전송되지 않으며 기기를 벗어나지 않습니다.</li>
+      <li><b>광고·결제</b>: 광고(ID) 데이터는 Google AdMob이 자체 개인정보처리방침에 따라 처리하며, 인앱 결제는 Google Play가 처리합니다. 앱은 카드 번호 등 결제 수단 정보를 수집하거나 보관하지 않습니다.</li>
+    </ul>
+
+    <h3>2. 랭킹 데이터 삭제 요청 방법</h3>
+    <p>아래 순서대로 이메일을 보내 주시면 확인 후 처리해 드립니다.</p>
+    <ol>
+      <li><a href="mailto:spacebar3677@gmail.com?subject=COSMO%20DROP%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">spacebar3677@gmail.com</a>로 이메일을 보냅니다.</li>
+      <li>제목에 <b>“COSMO DROP 데이터 삭제 요청”</b>이라고 적습니다.</li>
+      <li>본문에 랭킹에 등록할 때 사용한 <b>닉네임과 국가</b>를 적어 주세요. 등록한 적이 없다면 “등록 기록 없음”이라고 적어 주세요.</li>
+      <li>본인 확인(닉네임·국가 대조) 후 <b>영업일 기준 최대 30일 이내</b>에 해당 랭킹 기록을 삭제하고 처리 결과를 회신해 드립니다.</li>
+    </ol>
+    <p class="note">본인 확인에 꼭 필요한 정보(닉네임·국가) 외의 개인정보는 요청하지 않습니다.</p>
+
+    <h3>3. 기기에 저장된 데이터 삭제</h3>
+    <ul>
+      <li><b>앱 데이터 전체 삭제</b>: 휴대폰 설정 → 앱 → COSMO DROP → 저장공간 → 데이터 삭제(또는 앱 삭제). 기기에 저장된 최고 점수·코인·스킨·설정이 즉시 삭제됩니다.</li>
+      <li><b>광고 ID</b>: Android 설정 → 개인정보 보호 → 광고 → 광고 ID 재설정 또는 삭제.</li>
+    </ul>
+
+    <h3>4. 삭제되는 데이터와 보관 기간</h3>
+    <ul>
+      <li><b>삭제되는 데이터</b>: 랭킹 서버에 등록된 닉네임·국가·게임 기록 전체, 기기에 저장된 모든 앱 데이터.</li>
+      <li><b>보관 기간</b>: 삭제 요청을 받은 뒤 지체 없이 삭제하며, 늦어도 <b>30일 이내</b>에 완료합니다. 삭제 후에는 별도로 보관하는 추가 데이터가 없습니다.</li>
+      <li>앱을 삭제(제거)하면 기기 내 데이터는 즉시 삭제됩니다.</li>
+    </ul>
+
+    <h3>5. 문의</h3>
+    <p>데이터 삭제 또는 개인정보 처리에 관한 문의: <a href="mailto:spacebar3677@gmail.com">spacebar3677@gmail.com</a></p>
+  </section>
+
+  <!-- ================= English ================= -->
+  <section class="doc" id="english" lang="en">
+    <h2>English</h2>
+    <p>This page explains what data the COSMO DROP app (package <code>com.cosmodrop.game</code>) stores and how to request its deletion. See also our <a href="privacy.html">Privacy Policy</a>.</p>
+
+    <h3>1. Data the app keeps</h3>
+    <ul>
+      <li><b>Leaderboard entry (optional)</b>: if you register a global / Country Battle record, your <b>nickname, country and game record</b> (score, highest planet tier, merge count, game mode) are stored on the ranking server. Nothing is collected if you do not enter a nickname.</li>
+      <li><b>On-device data only</b>: best score, Star Coins, theme skins, sound/BGM/language settings and daily mission progress. This never leaves your device and is not sent to a server.</li>
+      <li><b>Ads and purchases</b>: advertising data is processed by Google AdMob under its own privacy policy, and in-app purchases are processed by Google Play. The app never collects or stores card details.</li>
+    </ul>
+
+    <h3>2. How to request deletion of your leaderboard data</h3>
+    <ol>
+      <li>Send an email to <a href="mailto:spacebar3677@gmail.com?subject=COSMO%20DROP%20Data%20Deletion%20Request">spacebar3677@gmail.com</a>.</li>
+      <li>Use the subject line <b>“COSMO DROP Data Deletion Request”</b>.</li>
+      <li>In the body, write the <b>nickname and country</b> you used for the leaderboard. If you never registered, write “no registration”.</li>
+      <li>After we verify the nickname and country, we delete the leaderboard record and reply with the result <b>within 30 days (business days)</b>.</li>
+    </ol>
+    <p class="note">We ask only for the nickname and country needed to identify your record.</p>
+
+    <h3>3. Deleting data stored on your device</h3>
+    <ul>
+      <li><b>All app data</b>: Phone Settings → Apps → COSMO DROP → Storage → Clear data (or uninstall the app). Best score, coins, skins and settings on the device are removed immediately.</li>
+      <li><b>Advertising ID</b>: Android Settings → Privacy → Ads → Reset or delete advertising ID.</li>
+    </ul>
+
+    <h3>4. What is deleted and how long we keep it</h3>
+    <ul>
+      <li><b>Deleted</b>: the full leaderboard record (nickname, country, game record) on the ranking server and all app data on the device.</li>
+      <li><b>Retention</b>: deletion is carried out without undue delay and completed <b>within 30 days</b> at the latest. No other data is retained afterwards.</li>
+      <li>Uninstalling the app deletes on-device data immediately.</li>
+    </ul>
+
+    <h3>5. Contact</h3>
+    <p>For deletion requests or privacy questions: <a href="mailto:spacebar3677@gmail.com">spacebar3677@gmail.com</a></p>
+  </section>
+
+  <footer>
+    <span>© 2026 COSMO DROP · 데이터 삭제 요청 · Data Deletion</span>
+    <span><a href="privacy.html">개인정보처리방침 · Privacy Policy</a> · <a href="index.html">← Home</a></span>
+  </footer>
+
+</div>
+</body>
+</html>
