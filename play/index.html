@@ -3642,8 +3642,10 @@
      + 행성 10종 고유 시그니처 표정. (v4.7 젤리 스쿼시&스트레치·살아있는 표정·
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
-     enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.9.5';
+     enableIAP:false 무료+광고 전용 유지)
+     v4.9.6: BGM 깨짐(클리핑) 근본 수정 — 마스터 리미터·BGM 헤드룸·선형 어택/릴리스·단일 타이머·SFX 스로틀
+     + 지구급 이상 개별 중력(tier 6~10: 1.04/1.07/1.11/1.16/1.22) */
+  const GAME_VERSION = '4.9.6';
 
   /* =====================================================================
      Helpers
@@ -4676,9 +4678,9 @@
   let supernovaLock = false;         // 연속 재발동 방지 락 (시퀀스 종료까지 true)
   let giantHole = null;              // { x, y, t, dur, R, disk, spin, born, list, absorbed, gainTotal, autoT }
   let giantRumble = null;            // 저음 우주 소용돌이 럼블 (Web Audio)
-  /* v4.9.3: 토성급 이상 미세 개별 중력 — tier 8(토성) ×1.08 · tier 9(목성) ×1.13 · tier 10(태양) ×1.18
-     (tier 1~7은 기존 1.00 그대로 — 아주 살짝만 더 묵직해서 쉐이크 때도 자연스럽게 조금씩 더 당겨진다) */
-  const TIER_GRAV_MUL = [1, 1, 1, 1, 1, 1, 1, 1, 1.08, 1.13, 1.18];
+  /* v4.9.6: 지구급 이상 미세 개별 중력 — tier 6(지구) ×1.04 · 7(해왕성) ×1.07 · 8(토성) ×1.11 · 9(목성) ×1.16 · 10(태양) ×1.22
+     (tier 1~5는 기존 1.00 그대로 — v4.9.3의 토성급 1.08/1.13/1.18을 지구급부터 단계적으로 확대) */
+  const TIER_GRAV_MUL = [1, 1, 1, 1, 1, 1, 1.04, 1.07, 1.11, 1.16, 1.22];
   function tierGravMul(tier) { return TIER_GRAV_MUL[clamp(toInt(tier, 1), 1, 10)] || 1; }
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -4742,8 +4744,16 @@
   /* =====================================================================
      Audio (AudioContext is checked for existence — iPhone has none)
      ===================================================================== */
-  let actx = null, master = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
+  let actx = null, master = null, masterComp = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
   let bgmTimer = null;   // v4.9.2: BGM 스케줄러 단일 타이머 (중복 생성 금지)
+  let bgmTimerIds = [];  // v4.9.6: 살아 있는 BGM 스케줄러 타이머 id 추적 (중복 setInterval 0 보장)
+  /* v4.9.6: SFX 고동시성 가드 — 연쇄 폭발·거대 블랙홀 흡수 구간에 동시 발음 수 상한 + 종류별 최소 간격 스로틀 */
+  const SFX_MAX_VOICES = 36;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
+  const SFX_THROTTLE_MS = { merge: 30, shockBreak: 60, giantSuck: 45, neutronSuck: 45, holeSuck: 55, tidal: 35, sunPop: 40 };
+  let sfxVoiceEnds = [];       // 살아 있는 발음이 끝나는 시각(actx.currentTime 기준)
+  let sfxVoicePeak = 0;        // 관측용: 최대 동시 발음 수
+  let sfxGateAt = {};          // SFX 종류별 마지막 발음 시각(performance.now ms)
+  let sfxGateSkips = 0, sfxVoiceSkips = 0;
 
   /* v4.9.1: AudioContext 생성(멱등) — 구형 iPhone은 AudioContext 자체가 없다
      v4.9.2: BGM 전용 Gain(bgmGain)·SFX 전용 Gain(sfxGain)을 분리하고 마스터
@@ -4755,19 +4765,24 @@
     if (!Ctor) return null;
     try {
       actx = new Ctor();
+      /* v4.9.6: 마스터 버스 리미터 —
+         bgmGain · sfxGain → masterGain(0.72) → masterCompressor(threshold -12 · knee 12 · ratio 12 ·
+         attack 0.003 · release 0.14) → destination. 폭발음이 아무리 겹쳐도 0 dBFS 클리핑이 생기지 않는다. */
       master = actx.createGain();
-      master.gain.value = 0.9;                 // v4.9.2: 안전 headroom
+      master.gain.value = 0.72;                // v4.9.6: 여유 헤드룸 (기존 0.9)
       bgmGain = actx.createGain();
-      bgmGain.gain.value = 0.72;               // v4.9.2: BGM 전용 버스
+      bgmGain.gain.value = 0.48;               // v4.9.6: BGM 전용 버스 (기존 0.72 대비 -33%)
       bgmGain.connect(master);
       sfxGain = actx.createGain();
-      sfxGain.gain.value = 0.72;               // v4.9.2: SFX 전용 버스
+      sfxGain.gain.value = 0.72;               // v4.9.6: SFX 전용 버스
       sfxGain.connect(master);
+      masterComp = null;
       if (typeof actx.createDynamicsCompressor === 'function') {
         const comp = actx.createDynamicsCompressor();
-        comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 4;
-        comp.attack.value = 0.003; comp.release.value = 0.18;
+        comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 12;
+        comp.attack.value = 0.003; comp.release.value = 0.14;
         master.connect(comp); comp.connect(actx.destination);
+        masterComp = comp;                      // v4.9.6: 리미터 참조 (진단·검증용)
       } else {
         master.connect(actx.destination);
       }
@@ -4799,10 +4814,28 @@
 
   /* v4.9.1: 진입 즉시 BGM 자동 재생 — autoplay가 허용된 WebView/브라우저면 터치 0번으로 바로 재생한다.
      막혀 있으면(suspended) resume()을 걸어 두고, 첫 제스처(capture)나 탭 복귀 때 이어서 재생한다. */
+  /* v4.9.6: BGM 스케줄러 타이머는 항상 정확히 1개 — 남아 있는 중복 타이머를 강제 정리한다 */
+  function enforceSingleBgmTimer() {
+    if (!bgm) { for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} } bgmTimerIds = []; bgmTimer = null; return; }
+    const keep = bgm.timer || bgmTimer;
+    if (!keep) return;
+    const alive = [], seen = {};
+    for (let i = 0; i < bgmTimerIds.length; i++) {
+      const id = bgmTimerIds[i];
+      if (id === keep && !seen[id]) { seen[id] = 1; alive.push(id); }
+      else { try { clearInterval(id); } catch (e) {} }
+    }
+    if (!seen[keep]) alive.push(keep);
+    bgmTimerIds = alive;
+    bgmTimer = keep;
+    bgm.timer = keep;
+  }
   function tryStartBgm() {
     if (!bgmOn) return false;
     ensureAudioCtx();
     if (!actx) return false;
+    /* v4.9.6: 이미 BGM이 살아 있으면 중복 스케줄러·setInterval을 만들지 않고 단일 타이머로 정리 */
+    if (bgm) { enforceSingleBgmTimer(); return true; }
     if (actx.state === 'running') return startBgmNow();
     try {
       const p = actx.resume();
@@ -4832,10 +4865,35 @@
     return true;
   }
 
+  /* v4.9.6: SFX 종류별 최소 간격 스로틀 — 연쇄 폭발·흡수 음이 같은 순간에 수십 개 겹치지 않게 */
+  function sfxGate(key) {
+    const ms = SFX_THROTTLE_MS[key] || 0;
+    if (!ms) return true;
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (now - (sfxGateAt[key] === undefined ? -1e9 : sfxGateAt[key]) < ms) { sfxGateSkips++; return false; }
+    sfxGateAt[key] = now;
+    return true;
+  }
+  /* v4.9.6: 동시 발음 수 상한 — 지금 살아 있는 보이스가 SFX_MAX_VOICES 이상이면 새 발음을 건너뛴다 */
+  function sfxVoiceTake(endTime) {
+    if (!actx) return false;
+    const now = actx.currentTime;
+    let alive = 0;
+    const keep = [];
+    for (let i = 0; i < sfxVoiceEnds.length; i++) {
+      if (sfxVoiceEnds[i] > now) { keep.push(sfxVoiceEnds[i]); alive++; }
+    }
+    sfxVoiceEnds = keep;
+    if (alive >= SFX_MAX_VOICES) { sfxVoiceSkips++; return false; }
+    sfxVoiceEnds.push(endTime);
+    if (alive + 1 > sfxVoicePeak) sfxVoicePeak = alive + 1;
+    return true;
+  }
   function tone(freq, dur, opt) {
     if (!soundOn || !actx) return;
     opt = opt || {};
     const t = actx.currentTime + (opt.delay || 0);
+    if (!sfxVoiceTake(t + dur + 0.06)) return;   // v4.9.6: 동시 발음 수 상한
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = opt.type || 'sine';
     o.frequency.setValueAtTime(Math.max(20, freq), t);
@@ -4861,6 +4919,7 @@
     if (!soundOn || !actx) return;
     opt = opt || {};
     const t = actx.currentTime + (opt.delay || 0);
+    if (!sfxVoiceTake(t + dur + 0.06)) return;   // v4.9.6: 동시 발음 수 상한
     const src = actx.createBufferSource(); src.buffer = getNoise();
     const flt = actx.createBiquadFilter();
     flt.type = opt.type || 'lowpass';
@@ -4899,6 +4958,7 @@
      전부 Web Audio 자체 합성(외부 오디오 0KB). */
   const MERGE_PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
   function sfxMerge(nt, cb) {
+    if (!sfxGate('merge')) return;   // v4.9.6: 연쇄 폭발 고동시성 스로틀
     const c = Math.max(1, cb || 1);
     const idx = clamp((nt - 2) + Math.min(4, c - 1), 0, MERGE_PENTA.length - 1);
     const base = 392 * Math.pow(2, MERGE_PENTA[idx] / 12);
@@ -4964,6 +5024,7 @@
 
   /* v4.9.4: 조석 파괴 — 부드러운 크리스탈 팅 + 파사삭 */
   function sfxTidal() {
+    if (!sfxGate('tidal')) return;   // v4.9.6: 고동시성 스로틀
     tone(1568, 0.14, { type: 'sine', vol: 0.06, to: 2093, attack: 0.004 });
     tone(2093, 0.16, { type: 'triangle', vol: 0.044, delay: 0.02 });
     tone(2637, 0.2, { type: 'sine', vol: 0.035, delay: 0.05 });
@@ -4971,6 +5032,7 @@
   }
   /* v4.9.4: 태양 조석 폭파 — 경쾌한 미니 팝 폭발음 */
   function sfxSunPop() {
+    if (!sfxGate('sunPop')) return;   // v4.9.6: 고동시성 스로틀
     tone(520, 0.16, { type: 'triangle', vol: 0.13, to: 90, attack: 0.004 });
     noiseBurst(0.18, { vol: 0.12, type: 'lowpass', f0: 1800, f1: 300 });
     tone(880, 0.12, { type: 'sine', vol: 0.05, to: 1320, delay: 0.02 });
@@ -4991,6 +5053,7 @@
   }
   /* v4.9.5: 충격파 동반 파괴 — 묵직한 파괴 팝 (저음 펀치 + 파사삭 + 팝) */
   function sfxShockBreak() {
+    if (!sfxGate('shockBreak')) return;   // v4.9.6: 고동시성 스로틀
     noiseBurst(0.42, { vol: 0.26, type: 'lowpass', f0: 2000, f1: 120 });
     tone(158, 0.3, { type: 'triangle', vol: 0.16, to: 48, attack: 0.004 });
     tone(86, 0.38, { type: 'sine', vol: 0.15, to: 36 });
@@ -5007,6 +5070,7 @@
   }
   /* v4.9.4: 거대 블랙홀 흡수 팝 — 흡수할수록 음이 상승 */
   function sfxGiantSuck(n) {
+    if (!sfxGate('giantSuck')) return;   // v4.9.6: 거대 블랙홀 흡수 고동시성 스로틀
     const k = ((n || 1) - 1) % 14;
     const f0 = 520 * Math.pow(2, k / 12);
     tone(f0, 0.11, { type: 'sine', vol: 0.075, to: f0 * 2.0, attack: 0.004 });
@@ -5068,6 +5132,7 @@
     [880, 1174.7, 1568].forEach(function (f, i) { tone(f, 0.2, { type: 'sine', vol: 0.055, delay: 0.08 + i * 0.05 }); });
   }
   function sfxNeutronSuck(idx) {
+    if (!sfxGate('neutronSuck')) return;   // v4.9.6: 고동시성 스로틀
     noiseBurst(0.2, { vol: 0.1, type: 'bandpass', f0: 900 + idx * 400, f1: 240, q: 1.8 });
     tone(520 + idx * 140, 0.18, { type: 'sine', vol: 0.07, to: 130 });
   }
@@ -5079,6 +5144,7 @@
     tone(1320, 0.22, { type: 'sine', vol: 0.045, to: 180, delay: 0.02 });
   }
   function sfxHoleSuck(step) {
+    if (!sfxGate('holeSuck')) return;   // v4.9.6: 고동시성 스로틀
     // pitch sweep down (sucked in) + tiny rising glint at the rim
     const s = clamp(step, 0, 7);
     const f0 = 640 + s * 75;
@@ -5190,11 +5256,18 @@
   function bgmTempoMult() { return feverT > 0 ? BGM_FEVER_MUL : 1; }
   function bgmStepDur() { return BGM_STEP_BASE / bgmTempoMult(); }
 
+  /* v4.9.6: BGM 각 음표에 최소 0.008s 선형 어택 + 선형 감쇠 + 0.02s 선형 릴리스 페이드 —
+     스퀘어/트라이앵글 꺾임에서 생기던 틱·팝 노이즈 제거 (exponentialRamp의 0.0001 급벽 제거) */
   function bgmEnvGain(t, vol, attack, dur) {
     const g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const peak = Math.max(0.0002, vol);
+    const atk = Math.max(0.008, attack || 0);
+    const rel = 0.02;
+    const decayEnd = Math.max(t + atk + 0.002, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + atk);
+    g.gain.linearRampToValueAtTime(peak * 0.12, decayEnd);
+    g.gain.linearRampToValueAtTime(0, decayEnd + rel);
     return g;
   }
 
@@ -5346,7 +5419,9 @@
 
   function bgmStart() {
     if (bgm || !actx) return !!bgm;
-    /* v4.9.2: 중복 타이머 절대 금지 — 남아 있던 타이머를 먼저 정리한 뒤 하나만 만든다 */
+    /* v4.9.6: 중복 타이머 절대 금지 — 추적 중인 모든 BGM 타이머를 강제 정리한 뒤 하나만 만든다 */
+    for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} }
+    bgmTimerIds = [];
     if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e) {} bgmTimer = null; }
     try {
       const bus = actx.createGain();
@@ -5382,8 +5457,14 @@
            무거운 합체/렌더 프레임에서 setInterval이 밀려도 노트가 비거나 끊기지 않는다. */
         nextTime: actx.currentTime + 0.05, timer: null, ticks: 0, schedLog: [], needsResync: false
       };
-      bgmTimer = setInterval(function () {
-        if (!bgm || !actx) return;
+      let tid = null;
+      tid = setInterval(function () {
+        /* v4.9.6: 이 타이머가 유일한 활성 스케줄러가 아니면 스스로 종료 (중복 setInterval 0 보장) */
+        if (!bgm || !actx || tid !== bgmTimer || bgm.timer !== tid || bgmTimerIds.indexOf(tid) < 0) {
+          try { clearInterval(tid); } catch (e) {}
+          if (bgmTimerIds.indexOf(tid) >= 0) bgmTimerIds = bgmTimerIds.filter(function (x) { return x !== tid; });
+          return;
+        }
         try {
           const now = actx.currentTime;
           bgm.ticks++;
@@ -5399,10 +5480,14 @@
           }
         } catch (e) {}
       }, 25);
-      bgm.timer = bgmTimer;
+      bgmTimer = tid;
+      bgmTimerIds.push(tid);
+      bgm.timer = tid;
       return true;
     } catch (e) {
       bgm = null;
+      for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e2) {} }
+      bgmTimerIds = [];
       if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e2) {} bgmTimer = null; }
       return false;
     }
@@ -5412,7 +5497,9 @@
     if (!bgm) return;
     const g = bgm;
     bgm = null;
-    /* v4.9.2: 전역·인스턴스 타이머 둘 다 해제 — 중복 타이머 0 보장 */
+    /* v4.9.6: 추적 중인 모든 BGM 타이머(전역·인스턴스) 해제 — 중복 타이머 0 보장 */
+    for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} }
+    bgmTimerIds = [];
     try { if (bgmTimer) clearInterval(bgmTimer); bgmTimer = null; } catch (e) {}
     try { if (g.timer) clearInterval(g.timer); } catch (e) {}
     try {
@@ -10273,7 +10360,7 @@
           const extra = cluster ? Math.max(CLUSTER_GAP_MIN, rs * CLUSTER_GAP_K) : Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
           const kk = clamp(1 - (dNear - rs) / extra, 0, 1);
           if (kk <= 0) continue;
-          /* v4.9.3: 토성급 이상 미세 개별 중력 — 기본 중력 × 1.08 / 1.13 / 1.18 (tier 1~7은 1.00 그대로) */
+          /* v4.9.6: 지구급 이상 미세 개별 중력 — 기본 중력 × tierGravMul(c.tier) (tier 1~5는 1.00 · 6~10은 1.04/1.07/1.11/1.16/1.22) */
           const gmul = tierGravMul(c.tier);
           const pullMul = cluster ? CLUSTER_PULL_MUL : 1;
           const maxApp = LOS_MAX_APPROACH * gmul * (cluster ? CLUSTER_APPROACH_MUL : 1);
@@ -13350,7 +13437,10 @@
         bgmNodes: bgm ? bgm.nodes : 0, bgmFever: !!(bgm && bgm.fever), bgmFeverLayer: !!(bgm && bgm.feverLayer),
         bgmNextTime: bgm ? Math.round(bgm.nextTime * 1000) / 1000 : 0, bgmTimerActive: !!(bgmTimer && bgm && bgm.timer === bgmTimer),
         bgmTicks: bgm ? bgm.ticks : 0, bgmSched: bgm ? bgm.schedLog.slice(-80) : [],
-        audioBuses: { master: master ? master.gain.value : 0, bgm: bgmGain ? bgmGain.gain.value : 0, sfx: sfxGain ? sfxGain.gain.value : 0, separated: !!(bgmGain && sfxGain && bgmGain !== sfxGain) },
+        audioBuses: { master: master ? master.gain.value : 0, bgm: bgmGain ? bgmGain.gain.value : 0, sfx: sfxGain ? sfxGain.gain.value : 0, separated: !!(bgmGain && sfxGain && bgmGain !== sfxGain),
+          limiter: masterComp ? { threshold: masterComp.threshold.value, knee: masterComp.knee.value, ratio: masterComp.ratio.value, attack: masterComp.attack.value, release: masterComp.release.value, reduction: masterComp.reduction } : null,
+          masterComp: !!masterComp, bgmTimerIds: bgmTimerIds.length,
+          sfxVoices: sfxVoiceEnds.length, sfxVoicePeak: sfxVoicePeak, sfxGateSkips: sfxGateSkips, sfxVoiceSkips: sfxVoiceSkips, sfxMaxVoices: SFX_MAX_VOICES, sfxThrottle: Object.assign({}, SFX_THROTTLE_MS) },
         vsMatch: vsMatch ? { country: vsMatch.country, mode: vsMatch.mode, source: vsMatch.source, nickname: vsMatch.nickname, target: vsMatch.target, won: vsMatch.won } : null,
         vsBarShown: !!(vsBar && vsBar.classList.contains('show')), vsBarWin: !!(vsBar && vsBar.classList.contains('win')),
         vsWins: vsWins, vsSelCountry: vsSelCountry, vsStartBusy: vsStartBusy,
@@ -13393,6 +13483,10 @@
         supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble
       };
+    },
+    /* v4.9.6: 오디오 그래프 노드 참조 (자동화 검증용 — 피크 모니터링 탭 연결에 사용) */
+    audioNodes: function () {
+      return { actx: actx, master: master, masterComp: masterComp, bgmGain: bgmGain, sfxGain: sfxGain, destination: actx ? actx.destination : null };
     },
     saved: function () {
       return {
