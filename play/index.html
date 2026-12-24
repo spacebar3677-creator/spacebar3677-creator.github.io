@@ -1913,10 +1913,12 @@
 (function () {
   'use strict';
 
-  /* v4.7: 찰진 손맛 업그레이드 — 젤리 스쿼시&스트레치 · 살아있는 다단계 표정 ·
-     연쇄 콤보 타격음 · 햅틱. (v4.6.1 행성 색 구분, v4.6 상점·랭킹, v4.5 BGM,
-     v4.4~4.5 젤 UI, v4.2 폭발 점수, enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.7.0';
+  /* v4.8: 만화풍 "뻥!" 폭발 팝업(뾰족 스타버스트·3D 글자·감탄사·속도선·별조각)
+     + 행성 10종 고유 시그니처 표정. (v4.7 젤리 스쿼시&스트레치·살아있는 표정·
+     연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
+     v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
+     enableIAP:false 무료+광고 전용 유지) */
+  const GAME_VERSION = '4.8.0';
 
   /* =====================================================================
      Helpers
@@ -3364,33 +3366,426 @@
   /* =====================================================================
      Procedural planet painting (all planets, faces, rings, crown)
      ===================================================================== */
-  function drawFace(g, R, tier) {
-    const ink = tier === 10 ? 'rgba(74,26,8,0.94)' : 'rgba(24,14,48,0.94)';
-    const ex = R * 0.3, ey = -R * 0.05;
-    const erx = R * 0.082, ery = R * 0.105;
-    for (let s = -1; s <= 1; s += 2) {
-      g.fillStyle = ink;
-      g.beginPath(); g.ellipse(s * ex, ey, erx, ery, 0, 0, TAU); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.95)';
-      g.beginPath(); g.arc(s * ex - erx * 0.32, ey - ery * 0.38, Math.max(0.7, erx * 0.42), 0, TAU); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.62)';
-      g.beginPath(); g.arc(s * ex + erx * 0.3, ey + ery * 0.36, Math.max(0.5, erx * 0.2), 0, TAU); g.fill();
-      g.fillStyle = tier === 10 ? 'rgba(255,105,105,0.5)' : 'rgba(255,120,165,0.42)';
-      g.beginPath(); g.ellipse(s * R * 0.5, ey + R * 0.19, R * 0.105, R * 0.06, 0, 0, TAU); g.fill();
+  /* =====================================================================
+     v4.8: 행성 10종 고유 시그니처 기본 표정 (Signature Idle Faces)
+     평상시(idle)에 각 행성이 자기 성격 표정을 띤다. 스프라이트에 구워 넣는
+     아이콘(진화 바·NEXT·아바타·랭킹)과 게임 본체의 실시간 표정이 같은 함수를
+     쓴다. 상황별 리액티브(happy/hurt/danger/near/fall)는 drawLiveFace에서 우선.
+     ===================================================================== */
+  const SIG_FACE_NAMES = [null,
+    'asteroid-curious', 'moon-shy-smile', 'mercury-wink', 'venus-sassy', 'earth-laugh',
+    'mars-confident', 'neptune-cold-shiver', 'saturn-sleepy', 'jupiter-big-laugh', 'sun-angry'];
+
+  function drawFace(g, R, tier) { drawSigFace(g, R, tier, undefined, 0, false); }
+
+  function drawZLetter(g, x, y, sz, fill, rot) {
+    g.save();
+    g.translate(x, y); g.rotate(rot || 0);
+    g.font = '900 ' + Math.max(4, sz).toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    g.lineWidth = Math.max(1.2, sz * 0.34);
+    g.strokeStyle = 'rgba(27,16,53,0.96)';
+    g.strokeText('z', 0, 0);
+    g.fillStyle = fill || '#fff6cf';
+    g.fillText('z', 0, 0);
+    g.restore();
+  }
+
+  /* 토성 Zzz — 구워 넣는 아이콘은 정적인 z 두 개, 게임 중에는 꾸벅꾸벅 떠오르는 애니메이션 */
+  function drawSigSaturnZzz(g, R, now, id) {
+    if (now === undefined) {
+      drawZLetter(g, R * 0.6, -R * 0.64, R * 0.36, '#fff6cf', -0.14);
+      drawZLetter(g, R * 0.88, -R * 0.92, R * 0.3, '#fff6cf', -0.08);
+      drawZLetter(g, R * 1.1, -R * 1.16, R * 0.22, '#fff6cf', -0.02);
+      return;
     }
-    if (tier === 10) {
-      g.fillStyle = 'rgba(120,24,10,0.88)';
-      g.beginPath(); g.ellipse(0, ey + R * 0.27, R * 0.125, R * 0.088, 0, 0, TAU); g.fill();
-      g.fillStyle = 'rgba(255,130,145,0.85)';
-      g.beginPath(); g.ellipse(0, ey + R * 0.3, R * 0.072, R * 0.035, 0, 0, TAU); g.fill();
-    } else {
-      g.strokeStyle = ink;
-      g.lineWidth = Math.max(1, R * 0.046);
-      g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const t = ((now * 0.62 + i / 3 + ((id || 0) * 0.137)) % 1 + 1) % 1;
+      const x = R * (0.4 + 0.56 * t);
+      const y = -R * (0.56 + 0.66 * t);
+      const sz = R * (0.26 + 0.22 * t);
+      g.save();
+      g.globalAlpha = (0.4 + 0.56 * Math.sin(Math.PI * Math.min(1, t * 1.22))) * 0.98;
+      drawZLetter(g, x, y, sz, '#fff6cf', -0.2 + 0.34 * t);
+      g.restore();
+    }
+  }
+
+  /* 1 소행성 — 호기심 초롱초롱 (큰 동그란 눈 + 작은 o 입) */
+  function sigAsteroid(g, R, ink, blink) {
+    drawFaceBlush(g, R, 1);
+    const ex = R * 0.28, ey = -R * 0.06;
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      if (blink) {
+        g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.05);
+        g.beginPath(); g.arc(s * ex, ey + R * 0.02, R * 0.09, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      } else {
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.ellipse(s * ex, ey, R * 0.135, R * 0.155, 0, 0, TAU); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.038); g.stroke();
+        g.fillStyle = ink;
+        g.beginPath(); g.arc(s * ex + s * R * 0.015, ey - R * 0.015, R * 0.082, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.96)';
+        g.beginPath(); g.arc(s * ex - R * 0.02, ey - R * 0.055, Math.max(0.8, R * 0.038), 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.72)';
+        g.beginPath(); g.arc(s * ex + R * 0.05, ey + R * 0.045, Math.max(0.6, R * 0.02), 0, TAU); g.fill();
+      }
+      g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.046);
       g.beginPath();
-      g.arc(0, ey + R * 0.1, R * 0.14, Math.PI * 0.16, Math.PI * 0.84);
+      g.moveTo(s * (ex - R * 0.1), ey - R * 0.2);
+      g.quadraticCurveTo(s * ex, ey - R * 0.32, s * (ex + R * 0.1), ey - R * 0.21);
       g.stroke();
     }
+    g.fillStyle = ink;
+    g.beginPath(); g.ellipse(0, R * 0.27, R * 0.072, R * 0.09, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,150,170,0.85)';
+    g.beginPath(); g.ellipse(0, R * 0.3, R * 0.036, R * 0.042, 0, 0, TAU); g.fill();
+  }
+
+  /* 2 달 — 수줍은 미소 (온화한 반달눈 + 조그만 미소 + 진한 분홍 볼터치) */
+  function sigMoon(g, R, ink, blink) {
+    g.fillStyle = 'rgba(255,128,168,0.55)';
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath(); g.ellipse(s * R * 0.5, R * 0.15, R * 0.135, R * 0.08, 0, 0, TAU); g.fill();
+    }
+    const ex = R * 0.3, ey = -R * 0.05;
+    g.strokeStyle = ink; g.lineCap = 'round';
+    g.lineWidth = Math.max(1.2, R * 0.052);
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath(); g.arc(s * ex, ey + R * 0.045, R * 0.105, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+    }
+    g.lineWidth = Math.max(1.1, R * 0.046);
+    g.beginPath(); g.arc(0, R * 0.19, R * 0.105, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
+    g.strokeStyle = 'rgba(255,110,155,0.72)'; g.lineWidth = Math.max(0.8, R * 0.026);
+    for (let s = -1; s <= 1; s += 2) {
+      for (let k = -1; k <= 1; k++) {
+        const bx = s * R * 0.5 + k * R * 0.06;
+        g.beginPath(); g.moveTo(bx - R * 0.02, R * 0.12); g.lineTo(bx + R * 0.02, R * 0.2); g.stroke();
+      }
+    }
+  }
+
+  /* 3 수성 — 장난꾸러기 (한쪽 윙크 + 씩 올라간 장난 미소 + 살짝 낸 혀) */
+  function sigMercury(g, R, ink, blink) {
+    drawFaceBlush(g, R, 3);
+    const ex = R * 0.3, ey = -R * 0.05;
+    g.lineCap = 'round';
+    if (blink) {
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.1, R * 0.05);
+      g.beginPath(); g.arc(-ex, ey + R * 0.02, R * 0.09, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    } else {
+      g.fillStyle = ink;
+      g.beginPath(); g.ellipse(-ex, ey, R * 0.092, R * 0.118, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      g.beginPath(); g.arc(-ex - R * 0.028, ey - R * 0.04, Math.max(0.8, R * 0.036), 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.72)';
+      g.beginPath(); g.arc(-ex + R * 0.03, ey + R * 0.04, Math.max(0.6, R * 0.02), 0, TAU); g.fill();
+    }
+    g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.048);
+    g.beginPath();
+    g.moveTo(-ex - R * 0.11, ey - R * 0.19);
+    g.quadraticCurveTo(-ex + R * 0.01, ey - R * 0.33, -ex + R * 0.11, ey - R * 0.22);
+    g.stroke();
+    // 오른쪽 눈: 윙크
+    g.lineWidth = Math.max(1.2, R * 0.058);
+    g.beginPath(); g.arc(ex, ey + R * 0.035, R * 0.1, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    g.lineWidth = Math.max(1, R * 0.04);
+    g.beginPath(); g.moveTo(ex + R * 0.095, ey - R * 0.01); g.lineTo(ex + R * 0.15, ey - R * 0.055); g.stroke();
+    // 씩 올라간 장난 미소 + 살짝 낸 혀
+    g.strokeStyle = ink; g.lineWidth = Math.max(1.2, R * 0.05);
+    g.beginPath();
+    g.moveTo(-R * 0.18, R * 0.24);
+    g.quadraticCurveTo(-R * 0.02, R * 0.36, R * 0.21, R * 0.19);
+    g.stroke();
+    g.fillStyle = 'rgba(255,120,150,0.95)';
+    g.beginPath();
+    g.ellipse(R * 0.12, R * 0.285, R * 0.06, R * 0.05, 0.35, 0, TAU);
+    g.fill();
+    g.strokeStyle = 'rgba(200,60,90,0.55)'; g.lineWidth = Math.max(0.7, R * 0.02);
+    g.beginPath(); g.moveTo(R * 0.12, R * 0.25); g.lineTo(R * 0.12, R * 0.3); g.stroke();
+  }
+
+  /* 4 금성 — 새침/도도 (반쯤 감은 시크한 눈 + 작은 ω 입) */
+  function sigVenus(g, R, ink, blink) {
+    drawFaceBlush(g, R, 4);
+    const ex = R * 0.3, ey = -R * 0.03;
+    for (let s = -1; s <= 1; s += 2) {
+      g.strokeStyle = ink; g.lineJoin = 'round'; g.lineCap = 'round';
+      if (blink) {
+        g.lineWidth = Math.max(1.3, R * 0.05);
+        g.beginPath(); g.moveTo(s * (ex - R * 0.115), ey + R * 0.01); g.lineTo(s * (ex + R * 0.115), ey + R * 0.01); g.stroke();
+      } else {
+        g.fillStyle = ink;
+        g.beginPath(); g.ellipse(s * ex, ey + R * 0.005, R * 0.095, R * 0.088, 0, 0, Math.PI); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        g.beginPath(); g.arc(s * ex - s * R * 0.03, ey + R * 0.045, Math.max(0.7, R * 0.024), 0, TAU); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(1.3, R * 0.055);
+        g.beginPath(); g.moveTo(s * (ex - R * 0.13), ey + R * 0.01); g.lineTo(s * (ex + R * 0.13), ey); g.stroke();
+      }
+      g.lineWidth = Math.max(1, R * 0.04);
+      g.beginPath(); g.moveTo(s * (ex + R * 0.12), ey); g.lineTo(s * (ex + R * 0.175), ey - R * 0.055); g.stroke();
+    }
+    // 도도한 작은 ω 입
+    g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = Math.max(1.2, R * 0.046);
+    g.beginPath(); g.arc(-R * 0.065, R * 0.225, R * 0.066, Math.PI * 0.02, Math.PI * 0.98); g.stroke();
+    g.beginPath(); g.arc(R * 0.065, R * 0.225, R * 0.066, Math.PI * 0.02, Math.PI * 0.98); g.stroke();
+  }
+
+  /* 5 지구 — 활짝 웃는 얼굴 (반짝이는 밝은 눈 + 환한 큰 웃음 + 볼터치) */
+  function sigEarth(g, R, ink, blink) {
+    drawFaceBlush(g, R, 5);
+    const ex = R * 0.3, ey = -R * 0.08;
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      if (blink) {
+        g.strokeStyle = ink; g.lineWidth = Math.max(1.3, R * 0.056);
+        g.beginPath(); g.arc(s * ex, ey + R * 0.05, R * 0.105, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+      } else {
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.ellipse(s * ex, ey, R * 0.128, R * 0.15, 0, 0, TAU); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.036); g.stroke();
+        g.fillStyle = ink;
+        g.beginPath(); g.arc(s * ex + s * R * 0.012, ey - R * 0.01, R * 0.078, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.98)';
+        g.beginPath(); g.arc(s * ex - R * 0.025, ey - R * 0.055, Math.max(0.9, R * 0.042), 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.75)';
+        g.beginPath(); g.arc(s * ex + R * 0.045, ey + R * 0.045, Math.max(0.6, R * 0.022), 0, TAU); g.fill();
+      }
+      g.strokeStyle = 'rgba(24,14,48,0.5)'; g.lineWidth = Math.max(0.8, R * 0.028);
+      g.beginPath(); g.arc(s * R * 0.47, R * 0.02, R * 0.075, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    }
+    // 환하게 벌린 큰 웃음 입 (흰 이 + 분홍 혀)
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(-R * 0.21, R * 0.115);
+    g.quadraticCurveTo(0, R * 0.175, R * 0.21, R * 0.115);
+    g.quadraticCurveTo(R * 0.165, R * 0.44, 0, R * 0.44);
+    g.quadraticCurveTo(-R * 0.165, R * 0.44, -R * 0.21, R * 0.115);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.96)';
+    g.beginPath();
+    g.moveTo(-R * 0.17, R * 0.15);
+    g.quadraticCurveTo(0, R * 0.2, R * 0.17, R * 0.15);
+    g.quadraticCurveTo(R * 0.1, R * 0.245, 0, R * 0.25);
+    g.quadraticCurveTo(-R * 0.1, R * 0.245, -R * 0.17, R * 0.15);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,120,150,0.95)';
+    g.beginPath(); g.ellipse(0, R * 0.37, R * 0.082, R * 0.055, 0, 0, TAU); g.fill();
+    drawSparkle(g, R * 0.8, -R * 0.62, R * 0.12);
+    drawSparkle(g, -R * 0.84, -R * 0.2, R * 0.075);
+  }
+
+  /* 6 화성 — 열정/씩씩 (살짝 힘준 눈썹 + 자신만만한 미소) */
+  function sigMars(g, R, ink, blink) {
+    drawFaceBlush(g, R, 6);
+    const ex = R * 0.3, ey = -R * 0.05;
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.4, R * 0.062);
+      g.beginPath();
+      g.moveTo(s * (ex + R * 0.115), ey - R * 0.29);
+      g.lineTo(s * (ex - R * 0.105), ey - R * 0.175);
+      g.stroke();
+      if (blink) {
+        g.lineWidth = Math.max(1.2, R * 0.05);
+        g.beginPath(); g.arc(s * ex, ey + R * 0.02, R * 0.09, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      } else {
+        g.fillStyle = ink;
+        g.beginPath(); g.ellipse(s * ex, ey, R * 0.095, R * 0.112, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.beginPath(); g.arc(s * ex - R * 0.028, ey - R * 0.04, Math.max(0.8, R * 0.036), 0, TAU); g.fill();
+      }
+    }
+    g.strokeStyle = ink; g.lineWidth = Math.max(1.3, R * 0.052);
+    g.beginPath();
+    g.moveTo(-R * 0.17, R * 0.19);
+    g.quadraticCurveTo(0, R * 0.38, R * 0.2, R * 0.155);
+    g.stroke();
+    g.fillStyle = '#fffdf4';
+    g.beginPath();
+    g.moveTo(R * 0.055, R * 0.245); g.lineTo(R * 0.1, R * 0.3); g.lineTo(R * 0.135, R * 0.215);
+    g.closePath(); g.fill();
+    g.strokeStyle = ink; g.lineWidth = Math.max(0.8, R * 0.024); g.stroke();
+  }
+
+  /* 7 해왕성 — 추운 얼음별 (오들오들 물결 입 〰 + 살짝 처진 눈썹 + 얼음 볼터치) */
+  function sigNeptune(g, R, ink, blink) {
+    g.fillStyle = 'rgba(150,220,255,0.5)';
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath(); g.ellipse(s * R * 0.5, R * 0.13, R * 0.115, R * 0.068, 0, 0, TAU); g.fill();
+    }
+    const ex = R * 0.3, ey = -R * 0.04;
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.1, R * 0.048);
+      g.beginPath();
+      g.moveTo(s * (ex - R * 0.1), ey - R * 0.275);
+      g.quadraticCurveTo(s * ex, ey - R * 0.235, s * (ex + R * 0.11), ey - R * 0.155);
+      g.stroke();
+      if (blink) {
+        g.lineWidth = Math.max(1.1, R * 0.05);
+        g.beginPath(); g.arc(s * ex, ey + R * 0.02, R * 0.09, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      } else {
+        g.fillStyle = ink;
+        g.beginPath(); g.ellipse(s * ex, ey, R * 0.09, R * 0.108, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.beginPath(); g.arc(s * ex - R * 0.025, ey - R * 0.04, Math.max(0.8, R * 0.034), 0, TAU); g.fill();
+      }
+    }
+    g.strokeStyle = ink; g.lineWidth = Math.max(1.2, R * 0.05);
+    g.beginPath();
+    g.moveTo(-R * 0.18, R * 0.25);
+    g.quadraticCurveTo(-R * 0.135, R * 0.14, -R * 0.09, R * 0.25);
+    g.quadraticCurveTo(-R * 0.045, R * 0.36, 0, R * 0.25);
+    g.quadraticCurveTo(R * 0.045, R * 0.14, R * 0.09, R * 0.25);
+    g.quadraticCurveTo(R * 0.135, R * 0.36, R * 0.18, R * 0.25);
+    g.stroke();
+    drawSparkle(g, -R * 0.82, -R * 0.58, R * 0.105);
+    drawSparkle(g, R * 0.86, R * 0.44, R * 0.07);
+    g.strokeStyle = 'rgba(200,240,255,0.85)'; g.lineWidth = Math.max(0.8, R * 0.024);
+    for (let i = 0; i < 3; i++) {
+      const a = Math.PI * (1.05 + i * 0.12);
+      g.beginPath(); g.moveTo(Math.cos(a) * R * 0.82, -R * 0.58 + Math.sin(a) * R * 0.105);
+      g.lineTo(Math.cos(a) * R * 0.9, -R * 0.58 + Math.sin(a) * R * 0.16); g.stroke();
+    }
+  }
+
+  /* 8 토성 — 꾸벅꾸벅 조는 표정 (감긴 졸린 눈 – – + 작은 o 입 + Zzz) */
+  function sigSaturn(g, R, ink, blink) {
+    drawFaceBlush(g, R, 8);
+    const ex = R * 0.3, ey = -R * 0.04;
+    g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = Math.max(1.3, R * 0.056);
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath();
+      g.moveTo(s * ex - R * 0.095, ey - R * 0.01);
+      g.quadraticCurveTo(s * ex, ey + R * 0.045, s * ex + R * 0.095, ey - R * 0.01);
+      g.stroke();
+    }
+    g.fillStyle = ink;
+    g.beginPath(); g.ellipse(0, R * 0.26, R * 0.062, R * 0.078, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,150,170,0.85)';
+    g.beginPath(); g.ellipse(0, R * 0.287, R * 0.031, R * 0.036, 0, 0, TAU); g.fill();
+  }
+
+  /* 9 목성 — 듬직한 대장 (굵은 눈썹 + 호탕한 큰 웃음) */
+  function sigJupiter(g, R, ink, blink) {
+    drawFaceBlush(g, R, 9);
+    const ex = R * 0.3, ey = -R * 0.05;
+    g.lineCap = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.8, R * 0.08);
+      g.beginPath();
+      g.moveTo(s * (ex - R * 0.135), ey - R * 0.205);
+      g.quadraticCurveTo(s * ex, ey - R * 0.31, s * (ex + R * 0.125), ey - R * 0.19);
+      g.stroke();
+      if (blink) {
+        g.lineWidth = Math.max(1.3, R * 0.055);
+        g.beginPath(); g.arc(s * ex, ey + R * 0.03, R * 0.1, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+      } else {
+        g.fillStyle = ink;
+        g.beginPath(); g.ellipse(s * ex, ey, R * 0.1, R * 0.115, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        g.beginPath(); g.arc(s * ex - R * 0.03, ey - R * 0.04, Math.max(0.8, R * 0.038), 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.7)';
+        g.beginPath(); g.arc(s * ex + R * 0.035, ey + R * 0.045, Math.max(0.6, R * 0.022), 0, TAU); g.fill();
+      }
+    }
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(-R * 0.23, R * 0.1);
+    g.quadraticCurveTo(0, R * 0.19, R * 0.23, R * 0.1);
+    g.quadraticCurveTo(R * 0.185, R * 0.47, 0, R * 0.47);
+    g.quadraticCurveTo(-R * 0.185, R * 0.47, -R * 0.23, R * 0.1);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.96)';
+    g.beginPath();
+    g.moveTo(-R * 0.185, R * 0.14);
+    g.quadraticCurveTo(0, R * 0.215, R * 0.185, R * 0.14);
+    g.quadraticCurveTo(R * 0.1, R * 0.255, 0, R * 0.26);
+    g.quadraticCurveTo(-R * 0.1, R * 0.255, -R * 0.185, R * 0.14);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,120,150,0.95)';
+    g.beginPath(); g.ellipse(0, R * 0.395, R * 0.095, R * 0.06, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(24,14,48,0.55)'; g.lineWidth = Math.max(0.9, R * 0.03);
+    for (let s = -1; s <= 1; s += 2) {
+      g.beginPath(); g.arc(s * R * 0.33, R * 0.09, R * 0.075, s > 0 ? Math.PI * 1.15 : -Math.PI * 0.15, s > 0 ? Math.PI * 1.85 : Math.PI * 0.15); g.stroke();
+    }
+  }
+
+  /* 10 태양 — 불타는 화난 얼굴 (날카로운 V자 눈썹 + 매서운 눈 + 으르렁 이빨 입) */
+  function sigSun(g, R, ink, blink) {
+    const ex = R * 0.3, ey = -R * 0.03;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let s = -1; s <= 1; s += 2) {
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.8, R * 0.078);
+      g.beginPath();
+      g.moveTo(s * (ex + R * 0.155), ey - R * 0.31);
+      g.lineTo(s * (ex - R * 0.105), ey - R * 0.125);
+      g.stroke();
+      if (blink) {
+        g.lineWidth = Math.max(1.4, R * 0.056);
+        g.beginPath(); g.moveTo(s * (ex + R * 0.1), ey + R * 0.02); g.lineTo(s * (ex - R * 0.1), ey + R * 0.02); g.stroke();
+      } else {
+        g.save();
+        g.translate(s * ex, ey);
+        g.rotate(s * -0.2);
+        g.fillStyle = '#fff8e8';
+        g.beginPath(); g.ellipse(0, 0, R * 0.115, R * 0.078, 0, 0, TAU); g.fill();
+        g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.042); g.stroke();
+        g.fillStyle = ink;
+        g.beginPath(); g.arc(-s * R * 0.02, R * 0.008, R * 0.046, 0, TAU); g.fill();
+        g.restore();
+      }
+    }
+    // 으르렁대는 벌린 입 + 뾰족한 이빨
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(-R * 0.2, R * 0.2);
+    g.lineTo(R * 0.2, R * 0.2);
+    g.lineTo(R * 0.1, R * 0.4);
+    g.lineTo(0, R * 0.32);
+    g.lineTo(-R * 0.1, R * 0.4);
+    g.closePath(); g.fill();
+    g.fillStyle = '#fff6e8';
+    g.beginPath();
+    g.moveTo(-R * 0.165, R * 0.208);
+    g.lineTo(-R * 0.105, R * 0.305); g.lineTo(-R * 0.045, R * 0.208);
+    g.lineTo(R * 0.015, R * 0.305); g.lineTo(R * 0.075, R * 0.208);
+    g.lineTo(R * 0.13, R * 0.305); g.lineTo(R * 0.17, R * 0.208);
+    g.closePath(); g.fill();
+    // 화난 핏대 (만화식)
+    g.save();
+    g.translate(R * 0.66, -R * 0.66);
+    g.strokeStyle = 'rgba(186,34,10,0.9)'; g.lineWidth = Math.max(1.1, R * 0.04);
+    for (let i = 0; i < 4; i++) {
+      g.rotate(Math.PI / 2);
+      g.beginPath();
+      g.moveTo(R * 0.02, R * 0.02);
+      g.quadraticCurveTo(R * 0.1, R * 0.02, R * 0.12, R * 0.05);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawSigFace(g, R, tier, now, id, blink) {
+    const ink = faceInk(tier);
+    g.save();
+    switch (tier) {
+      case 1: sigAsteroid(g, R, ink, blink); break;
+      case 2: sigMoon(g, R, ink, blink); break;
+      case 3: sigMercury(g, R, ink, blink); break;
+      case 4: sigVenus(g, R, ink, blink); break;
+      case 5: sigEarth(g, R, ink, blink); break;
+      case 6: sigMars(g, R, ink, blink); break;
+      case 7: sigNeptune(g, R, ink, blink); break;
+      case 8: sigSaturn(g, R, ink, blink); drawSigSaturnZzz(g, R, now, id); break;
+      case 9: sigJupiter(g, R, ink, blink); break;
+      case 10: sigSun(g, R, ink, blink); break;
+      default: sigMoon(g, R, ink, blink);
+    }
+    g.restore();
   }
 
   /* v4.1: 패닉 표정 — 데드라인 근처 행성(과 주변 행성) 위에 덮어 그리는 밈 표정.
@@ -3482,21 +3877,8 @@
     }
   }
 
-  /* 기본 깜빡임: 감은 눈 두 줄 + 잔잔한 미소 */
-  function drawFaceBlink(g, R, tier) {
-    const ink = faceInk(tier);
-    const ex = R * 0.3, ey = -R * 0.05;
-    drawFaceBlush(g, R, tier);
-    g.strokeStyle = ink; g.lineCap = 'round';
-    g.lineWidth = Math.max(1, R * 0.052);
-    for (let s = -1; s <= 1; s += 2) {
-      g.beginPath();
-      g.arc(s * ex, ey - R * 0.06, R * 0.1, Math.PI * 0.2, Math.PI * 0.8);
-      g.stroke();
-    }
-    g.lineWidth = Math.max(1, R * 0.046);
-    g.beginPath(); g.arc(0, ey + R * 0.1, R * 0.14, Math.PI * 0.16, Math.PI * 0.84); g.stroke();
-  }
+  /* 깜빡임 — 각 행성 시그니처 표정을 눈만 감은 상태로 (v4.8) */
+  function drawFaceBlink(g, R, tier, now, id) { drawSigFace(g, R, tier, now, id, true); }
 
   /* 낙하 중: 가벼운 O 입 + 또렷한 눈 + 살짝 올라간 눈썹 */
   function drawFaceFall(g, R, tier) {
@@ -3624,8 +4006,8 @@
       case 'hurt': drawFaceHurt(g, R, tier); return;
       case 'near': drawFaceNear(g, R, tier, now, b.id); return;
       case 'fall': drawFaceFall(g, R, tier); return;
-      case 'blink': drawFaceBlink(g, R, tier); return;
-      default: drawFace(g, R, tier);
+      case 'blink': drawSigFace(g, R, tier, now, b.id, true); return;
+      default: drawSigFace(g, R, tier, now, b.id, false);
     }
   }
 
@@ -5880,7 +6262,7 @@
     updateVsBar(true);
     const who = vsWhoText(vsMatch);
     toast(tf('vsToastStart', who, fmt(vsMatch.target)));
-    showBanner('VS ' + who, '#ff9be6', 1.5, 24);
+    showBanner('VS ' + who, '#ff9be6', 1.5, 24, { kind: 'vs' });
     sfxVsStart();
   }
   function startVsFromPicker() {
@@ -5948,7 +6330,7 @@
     LS.set('cosmo_vs_wins', vsWins);
     addCoins(VS_BONUS, true);
     updateVsBar(true);
-    showBanner(t('vsVictoryBanner'), '#ffd166', 1.9, 30);
+    showBanner(t('vsVictoryBanner'), '#ffd166', 1.9, 30, { kind: 'victory', tier: 9 });
     addPopup(WORLD_W / 2, 190, '👑 VICTORY!', '#ffe08a', 22, 1.4);
     spawnRing(WORLD_W / 2, 108, 70, '#ffd166', 5, 0.8);
     spawnRing(WORLD_W / 2, 108, 36, '#ff9be6', 3, 0.6);
@@ -6404,8 +6786,8 @@
     const obstacles = [];
     for (const p of popups) obstacles.push({ x: p.x, y: p.y, hw: p.w / 2, hh: p.h / 2 });
     if (banner) {
-      const bm = measurePopup(banner.text, banner.size);
-      obstacles.push({ x: WORLD_W / 2, y: BANNER_Y, hw: bm.w / 2, hh: bm.h / 2 });
+      /* v4.8: 만화 스타버스트 배너 크기(피크 1.42배)로 자리 확보 */
+      obstacles.push({ x: WORLD_W / 2, y: BANNER_Y, hw: (banner.rx || 40) * COMIC_PEAK, hh: (banner.ry || 24) * COMIC_PEAK });
     }
     return obstacles;
   }
@@ -6419,10 +6801,19 @@
     size = size || 18;
     const burst = !!(opts && opts.burst);
     const m = measurePopup(text, size);
-    // burst popups overshoot ~1.4x for a moment: reserve a box sized for that peak
-    // (so the elastic pop can never be clipped by the screen edge)
-    const inflX = burst ? 1.36 : 1, inflY = burst ? 1.42 : 1;
-    const hw = (m.w * inflX) / 2, hh = (m.h * inflY) / 2;
+    /* v4.8: 만화 폭발 말풍선(스타버스트) 치수 — 텍스트보다 좌우 size*0.72,
+       위아래 size*0.6 더 크게. 화면(월드) 밖으로 잘리지 않게 최대 반폭을
+       안전 클램프하고 비율을 유지한 채 줄인다. 피크 스케일 1.42 + 랜덤 틸트(±8°)
+       여유까지 포함해(inflate 1.5) 슬롯을 예약한다. */
+    let rx = 0, ry = 0;
+    const inflX = burst ? 1.5 : 1, inflY = burst ? 1.5 : 1;
+    if (burst) {
+      rx = m.w / 2 + size * 0.72;
+      ry = m.h / 2 + size * 0.6;
+      const rxMax = (WORLD_W / 2 - 7) / COMIC_PEAK;
+      if (rx > rxMax) { const kx = rxMax / rx; rx *= kx; ry *= kx; }
+    }
+    const hw = burst ? rx * inflX : m.w / 2, hh = burst ? ry * inflY : m.h / 2;
     const padY = burst ? 18 : 15; // burst popups float a little further up
     let slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
     // no room anywhere on screen: retire the oldest popup and try again
@@ -6430,22 +6821,30 @@
       popups.shift();
       slot = findPopupSlot(x, y, hw, hh, popupObstacles(), padY);
     }
-    const px = slot ? slot.x : clamp(x, hw + 4, WORLD_W - hw - 4);
-    const py = slot ? slot.y : clamp(y, hh + 8, WORLD_H - hh - 6);
+    const px = slot ? slot.x : clamp(x, hw + 4, Math.max(hw + 4, WORLD_W - hw - 4));
+    const py = slot ? slot.y : clamp(y, hh + 8, Math.max(hh + 8, WORLD_H - hh - 6));
+    const kind = (opts && opts.kind) || 'plain';
+    const ti = opts && opts.tier !== undefined ? opts.tier : -1;
+    const comboN = (opts && opts.comboN) || 0;
+    const comicPal = opts && opts.comicPal !== undefined ? opts.comicPal : comicPaletteFor(kind, ti, comboN);
+    const exclaim = opts && opts.exclaim !== undefined ? opts.exclaim : (burst ? comicExclaim(kind, ti, comboN) : '');
+    const spikes = burst ? comicSpikeCount(ti, comboN) : 0;
     popups.push({
       x: px, y: py, vy: burst ? -78 : -48, life: 0, max: dur || 0.9, text: text, color: color, size: size,
-      w: m.w * inflX, h: m.h * inflY,
+      w: burst ? rx * 2 * inflX : m.w, h: burst ? ry * 2 * inflY : m.h,
+      rx: rx, ry: ry, spikes: spikes, comicPal: comicPal, exclaim: exclaim, comboN: comboN,
       /* v4.2 burst fields */
       burst: burst,
-      kind: (opts && opts.kind) || 'plain',
-      tier: opts && opts.tier !== undefined ? opts.tier : -1,
+      kind: kind,
+      tier: ti,
       glow: (opts && opts.glow) || color,
       deep: (opts && opts.deep) || '#0a0428',
       sparks: opts && opts.sparks ? opts.sparks : 0,
       ring: !!(opts && opts.ring),
       rainbow: !!(opts && opts.rainbow),
       fever: !!(opts && opts.fever),
-      rot: (Math.random() * 2 - 1) * (burst ? 0.13 : 0),
+      /* v4.8: ±8° 랜덤 만화 틸트 (만화 폭발만) */
+      rot: burst ? (Math.random() * 2 - 1) * 0.14 : 0,
       seed: Math.random() * TAU
     });
     if (popups.length > 24) popups.shift();
@@ -6506,17 +6905,32 @@
     addPopup(x, y, 'x' + cb + '!', '#FFE9A8', size || (17 + cb * 1.6), 1.0, {
       burst: true, kind: 'combo', tier: Math.min(4, Math.max(0, cb - 2)),
       glow: cb >= 5 ? '#FF2E63' : '#FF9F1C', deep: '#4A1A00',
-      sparks: Math.min(6, 2 + cb), ring: cb >= 5, rainbow: false, fever: false
+      sparks: Math.min(6, 2 + cb), ring: cb >= 5, rainbow: false, fever: false, comboN: cb
     });
   }
 
-  /* one fixed slot for the "XX 등장!" banner: a newer planet cleanly replaces it */
-  function showBanner(text, color, dur, size) {
+  /* one fixed slot for the "XX 등장!" banner: a newer planet cleanly replaces it.
+     v4.8: 만화 스타버스트 배너 — 스타버스트 치수·팔레트·감탄사를 함께 들고 있다. */
+  function showBanner(text, color, dur, size, opts) {
+    opts = opts || {};
     size = size || 20;
-    banner = { text: text, color: color, size: size, life: 0, max: dur || 1.15 };
-    // the fixed banner slot wins: re-slot any live popup that sits on it
     const bm = measurePopup(text, size);
-    const bx = WORLD_W / 2, by = BANNER_Y, bhw = bm.w / 2, bhh = bm.h / 2, padX = 3, padY = 15;
+    let bxr = bm.w / 2 + size * 0.72, byr = bm.h / 2 + size * 0.6;
+    const rxMax = (WORLD_W / 2 - 6) / COMIC_PEAK;
+    if (bxr > rxMax) { const kx = rxMax / bxr; bxr *= kx; byr *= kx; }
+    const kind = opts.kind || 'appear';
+    const ti = opts.tier !== undefined ? opts.tier : -1;
+    banner = {
+      text: text, color: color, size: size, life: 0, max: dur || 1.15,
+      rx: bxr, ry: byr, kind: kind, tier: ti,
+      comicPal: opts.comicPal !== undefined ? opts.comicPal : comicPaletteFor(kind, ti, 0),
+      exclaim: opts.exclaim !== undefined ? opts.exclaim : comicExclaim(kind, ti, 0),
+      spikes: comicSpikeCount(ti, 0),
+      rot: (Math.random() * 2 - 1) * 0.11,
+      seed: Math.random() * TAU
+    };
+    // the fixed banner slot wins: re-slot any live popup that sits on it
+    const bx = WORLD_W / 2, by = BANNER_Y, bhw = bxr * COMIC_PEAK, bhh = byr * COMIC_PEAK, padX = 3, padY = 15;
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
       const phw = p.w / 2, phh = p.h / 2;
@@ -6610,7 +7024,7 @@
     lastFeverSec = '';
     if (stage) stage.classList.add('fever');
     updateFeverUi();
-    showBanner(t('feverBanner'), '#ff9be6', 1.5, 32);
+    showBanner(t('feverBanner'), '#ff9be6', 1.5, 32, { kind: 'fever' });
     sfxFever();
     haptic([30, 40, 30, 40, 60]);
   }
@@ -6800,7 +7214,7 @@
       gainMeta = { kind: 'nova', tier: 10 };
       addScore(gain);
       addCoins(15 * fm, true);
-      showBanner(t('supernova'), '#ffe08a', 1.7, 34);
+      showBanner(t('supernova'), '#ffe08a', 1.7, 34, { kind: 'supernova', tier: 10 });
       addScorePopup(mx, my + 10, gain, 26, 1.35, { boost: 1 });
       if (combo >= 2) addComboPopup(mx, my + 46, combo, 22);
       spawnBurst(mx, my, 10, 58);
@@ -6861,7 +7275,7 @@
         LS.set('cosmo_max_tier', nt);
       }
       updateEvo();
-      showBanner(tf('bannerAppear', tierName(nt)), TIERS[nt].glow, 1.15);
+      showBanner(tf('bannerAppear', tierName(nt)), TIERS[nt].glow, 1.15, 20, { kind: 'appear', tier: nt });
     }
 
     spawnBurst(mx, my, nt, 12 + nt * 2);
@@ -7120,7 +7534,11 @@
     spawnRing(h.x, h.y, R * 0.9, '#d6b8ff', 5, 0.55);
     spawnRing(h.x, h.y, R * 1.5, '#7df9ff', 3.5, 0.72);
     spawnBurst(h.x, h.y, 6, h.kind === 'nova' ? 34 : 20);
-    addPopup(h.x, h.y - R * 0.9, h.kind === 'nova' ? t('holeDone') : t('absorbDone'), '#e6d4ff', h.kind === 'nova' ? 23 : 19, 1.15);
+    /* v4.8: 소멸/블랙홀 정리 팝업도 만화풍 "뻥!" 폭발로 */
+    addPopup(h.x, h.y - R * 0.9, h.kind === 'nova' ? t('holeDone') : t('absorbDone'), '#e6d4ff', h.kind === 'nova' ? 23 : 19, 1.15, {
+      burst: true, kind: 'hole', tier: 4, glow: '#b388ff', deep: '#2a0a4a',
+      sparks: h.kind === 'nova' ? 6 : 4, ring: h.kind === 'nova', comboN: combo
+    });
     if (h.gainTotal > 0) addBurstPopup(h.x, h.y - R * 0.9 - 26, tf('absorbSum', fmt(h.gainTotal)), h.gainTotal, 19, 1.15, { boost: h.kind === 'nova' ? 0.4 : 0 });
     flash = Math.max(flash, h.kind === 'nova' ? 0.4 : 0.16);
     shakeMag = Math.max(shakeMag, h.kind === 'nova' ? 8 : 4);
@@ -7785,7 +8203,72 @@
     if (b.tier === 10 && !b.absorbed) drawSunFlares(b, now, sc);
   }
 
-  /* ---- v4.2: kinetic burst popup — elastic pop, spin, radial sparks, glow & tier colour ---- */
+  /* =====================================================================
+     v4.8: 만화풍 "뻥!" 폭발 팝업 (Comic-Book Action Burst!)
+     뾰족 스타버스트(12~16꼭지) + 두꺼운 잉크 테두리(#1b1035) + 오프셋 만화
+     그림자 + 안쪽 하이라이트 림 → 두꺼운 외곽선·3D 하단 그림자 글자, ±8° 틸트,
+     POP!/BOOM!/팡! 감탄사, 만화 속도선과 4각 별 조각이 주변으로 튄다.
+     ===================================================================== */
+  const COMIC_INK = '#1b1035';
+  const COMIC_PEAK = 1.42;
+  const COMIC_PALETTES = [
+    { a: '#9BF7FF', b: '#22B8FF', c: '#0B4E96', rim: '#EAFFFF' }, // 0 시안-민트
+    { a: '#96FFCB', b: '#00C98A', c: '#04513A', rim: '#ECFFF5' }, // 1 민트
+    { a: '#FFEE5C', b: '#FF8A1C', c: '#8A3A00', rim: '#FFF8C4' }, // 2 노랑-오렌지
+    { a: '#FFB05A', b: '#FF3D6E', c: '#7A0F32', rim: '#FFE6CC' }, // 3 오렌지-핑크
+    { a: '#FF86EE', b: '#A23DFF', c: '#37086B', rim: '#FFE2FB' }, // 4 핑크-마젠타
+    { a: '#FFF37E', b: '#FF4FA8', c: '#7C1450', rim: '#FFFCD8' }  // 5 플라즈마 골드-핑크
+  ];
+  function comicPalette(i) { return COMIC_PALETTES[clamp(i | 0, 0, COMIC_PALETTES.length - 1)]; }
+  function comicPaletteFor(kind, ti, comboN) {
+    if (kind === 'combo') return comboN >= 5 ? 4 : 2;
+    if (kind === 'nova' || kind === 'supernova' || kind === 'victory') return 5;
+    if (kind === 'hole' || kind === 'fever' || kind === 'vs') return 4;
+    if (kind === 'appear') {
+      if (ti >= 10) return 5;
+      if (ti >= 9) return 3;
+      if (ti >= 7) return 0;
+      if (ti >= 5) return 1;
+      return 2;
+    }
+    return clamp(ti < 0 ? 2 : ti, 0, 5); // score
+  }
+  function comicSpikeCount(ti, comboN) {
+    let n = 12 + Math.round(clamp(ti, 0, 5) * 0.8);
+    if (comboN >= 2) n += Math.min(2, comboN - 2);
+    return clamp(n, 12, 16);
+  }
+  function comicExclaim(kind, ti, comboN) {
+    const ko = (typeof lang === 'undefined') || lang !== 'en';
+    if (kind === 'combo') return comboN >= 5 ? 'BOOM!' : 'POP!';
+    if (kind === 'nova' || kind === 'supernova' || kind === 'victory') return 'BOOM!';
+    if (kind === 'appear') return ti >= 8 ? 'BOOM!' : 'POP!';
+    if (kind === 'hole') return ko ? '팡!' : 'BOOM!';
+    if (kind === 'fever' || kind === 'vs') return 'BOOM!';
+    if (ti >= 4) return 'BOOM!';
+    if (ti >= 2) return ko ? '팡!' : 'POP!';
+    return '';
+  }
+
+  /* v4.8: 스케일 탄성 0.30 → 1.42 → 0.92 → 1.00 ("뻥!" 하고 터진 뒤 가볍게 정착) */
+  function comicPopScale(t) {
+    if (t <= 0) return 0.30;
+    if (t < 0.16) {
+      const u = t / 0.16;
+      return 0.30 + (COMIC_PEAK - 0.30) * (1 - Math.pow(1 - u, 2.6));
+    }
+    if (t < 0.32) {
+      const u = (t - 0.16) / 0.16;
+      return COMIC_PEAK + (0.92 - COMIC_PEAK) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    }
+    if (t < 0.46) {
+      const u = (t - 0.32) / 0.14;
+      return 0.92 + (1.0 - 0.92) * (1 - Math.pow(1 - u, 2));
+    }
+    const d = t - 0.46;
+    return 1.0 + 0.035 * Math.exp(-d * 9) * Math.sin(d * 34);
+  }
+
   function roundRectPath(c, x, y, w, h, r) {
     r = Math.min(r, w / 2, h / 2);
     c.beginPath();
@@ -7797,141 +8280,265 @@
     c.closePath();
   }
 
+  /* 뾰족한 만화 폭발 말풍선 경로 — 꼭지 수 12~16, 안쪽 계곡 0.68 + 약간의 손그림 흔들림 */
+  function comicStarburstPath(c, rx, ry, spikes, seed, inner) {
+    const n = spikes * 2;
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU - Math.PI / 2 + (i % 2 ? 0.05 : 0);
+      const outer = (i % 2 === 0);
+      const jig = Math.sin(seed * 9.1 + i * 2.7);
+      const rr = outer ? (1.0 + 0.08 * jig) : (inner + 0.035 * Math.sin(seed * 3.3 + i * 1.9));
+      const x = Math.cos(a) * rx * rr, y = Math.sin(a) * ry * rr;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  /* 4각 별 조각 */
+  function drawComicStar4(c, x, y, r, rot, fill, alpha) {
+    if (r <= 0.4 || alpha <= 0.01) return;
+    c.save();
+    c.translate(x, y); c.rotate(rot);
+    c.globalAlpha = alpha;
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU - Math.PI / 2;
+      const rr = (i % 2 === 0) ? r : r * 0.36;
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fillStyle = fill; c.fill();
+    c.lineJoin = 'round';
+    c.lineWidth = Math.max(0.8, r * 0.22);
+    c.strokeStyle = COMIC_INK; c.stroke();
+    c.restore();
+  }
+
+  /* 만화 속도선 — 말풍선 바깥 둘레에서 짧게 튀어나가는 잉크+크림 대시 */
+  function drawComicSpeedLines(c, rx, ry, spikes, seed, size, prog) {
+    c.save();
+    c.lineCap = 'round';
+    const grow = 1 - Math.pow(1 - prog, 2.2);
+    const fade = 1 - prog;
+    const n = Math.min(12, spikes);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + ((i + 0.5) / n) * TAU + 0.07 * Math.sin(seed * 5 + i * 2.3);
+      const r0 = 1.14 + 0.3 * grow + 0.03 * Math.sin(seed * 3 + i);
+      const len = 0.14 + 0.12 * ((Math.sin(seed * 7 + i * 1.3) + 1) / 2);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const x0 = ca * rx * r0, y0 = sa * ry * r0;
+      const x1 = ca * rx * (r0 + len), y1 = sa * ry * (r0 + len);
+      c.globalAlpha = fade * (0.55 + 0.25 * (i % 2));
+      c.strokeStyle = COMIC_INK;
+      c.lineWidth = Math.max(2.2, size * 0.1);
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      c.strokeStyle = '#fff4cf';
+      c.lineWidth = Math.max(0.9, size * 0.035);
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    }
+    c.restore();
+  }
+
+  /* 주변으로 튀는 4각 별 조각 6개 */
+  function drawComicStarChips(c, rx, ry, seed, size, prog, pal) {
+    const n = 6;
+    const fly = 1 - Math.pow(1 - prog, 2.2);
+    for (let i = 0; i < n; i++) {
+      const a = seed + (i / n) * TAU + 0.5;
+      const d = 1.0 + (0.5 + 0.22 * Math.sin(seed * 5 + i * 1.7)) * fly;
+      const x = Math.cos(a) * rx * d;
+      const y = Math.sin(a) * ry * d;
+      const sz = size * (0.22 + 0.1 * (((i * 37) % 5) / 5)) * (1 - prog * 0.5);
+      const rot = a * 2 + prog * 5 + i;
+      const fill = i % 2 ? '#fff6c8' : pal.a;
+      drawComicStar4(c, x, y, sz, rot, fill, clamp(1 - prog * 0.85, 0, 1));
+    }
+  }
+
+  /* 만화 폭발 말풍선 — 하드 오프셋 그림자 + 고대비 그라데이션 + 잉크 테두리 + 안쪽 림 */
+  function drawComicBubble(c, rx, ry, spikes, seed, pal, size) {
+    c.save();
+    c.lineJoin = 'miter';
+    c.miterLimit = 2.2;
+    const inner = 0.68;
+    // 1) 오프셋 만화 그림자 (블러 없는 하드 엣지)
+    const ox = Math.max(1.8, size * 0.14), oy = Math.max(2.4, size * 0.19);
+    c.save();
+    c.translate(ox, oy);
+    comicStarburstPath(c, rx, ry, spikes, seed, inner);
+    c.fillStyle = 'rgba(27,16,53,0.94)';
+    c.fill();
+    c.restore();
+    // 2) 고대비 본체 그라데이션
+    const g = c.createLinearGradient(-rx * 0.65, -ry, rx * 0.65, ry);
+    g.addColorStop(0, pal.a);
+    g.addColorStop(0.52, pal.b);
+    g.addColorStop(1, pal.c);
+    comicStarburstPath(c, rx, ry, spikes, seed, inner);
+    c.fillStyle = g;
+    c.fill();
+    // 3) 두꺼운 잉크 테두리
+    c.strokeStyle = COMIC_INK;
+    c.lineWidth = Math.max(3, size * 0.165);
+    c.stroke();
+    // 4) 안쪽 하이라이트 림
+    c.save();
+    c.scale(0.85, 0.85);
+    comicStarburstPath(c, rx, ry, spikes, seed, inner);
+    c.strokeStyle = hexA(pal.rim, 0.85);
+    c.lineWidth = Math.max(1, size * 0.055) / 0.85;
+    c.stroke();
+    c.restore();
+    // 5) 상단 유리 광택 아크
+    c.save();
+    c.globalAlpha = 0.5;
+    c.strokeStyle = '#ffffff';
+    c.lineCap = 'round';
+    c.lineWidth = Math.max(1.2, size * 0.07);
+    c.beginPath();
+    c.ellipse(-rx * 0.12, -ry * 0.1, rx * 0.5, ry * 0.55, 0.12, Math.PI * 1.08, Math.PI * 1.42);
+    c.stroke();
+    c.restore();
+    c.restore();
+  }
+
+  /* 공용 코어 — translate/rotate/scale 된 상태에서 로컬 좌표(rx, ry, size)로 그린다 */
+  function drawComicCore(c, rx, ry, spikes, seed, pal, text, size, color, exclaim, prog, rainbow, ring, glow, ti) {
+    if (ring) {
+      const rk = clamp(prog, 0, 1);
+      const ease = 1 - Math.pow(1 - rk, 2.4);
+      const r0 = Math.max(rx, ry) * 0.55, r1 = Math.max(rx, ry) * (1.5 + ti * 0.22);
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = (1 - rk) * 0.85;
+      c.strokeStyle = glow || pal.a;
+      c.lineWidth = Math.max(1.4, (3.4 + ti * 0.5) * (1 - rk));
+      c.beginPath(); c.arc(0, 0, lerp(r0, r1, ease), 0, TAU); c.stroke();
+      if (ti >= 4) {
+        c.globalAlpha = (1 - rk) * 0.7;
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = Math.max(1, 2.2 * (1 - rk));
+        c.beginPath(); c.arc(0, 0, lerp(r0, r1 * 0.78, ease), 0, TAU); c.stroke();
+      }
+      c.restore();
+    }
+    // 주변 속도선 + 4각 별 조각 (말풍선 뒤)
+    drawComicSpeedLines(c, rx, ry, spikes, seed, size, prog);
+    drawComicStarChips(c, rx, ry, seed, size, prog, pal);
+    // 뾰족 폭발 말풍선
+    drawComicBubble(c, rx, ry, spikes, seed, pal, size);
+    // 글자 — 두꺼운 외곽선 + 3D 하단 그림자 + 밝은 그라데이션
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    c.font = size.toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+    const lw = Math.max(3.4, size * 0.26);
+    const ext = Math.max(2.2, size * 0.125);
+    c.strokeStyle = COMIC_INK;
+    c.lineWidth = lw;
+    for (let j = 3; j >= 1; j--) c.strokeText(text, 0, ext * j / 3);
+    c.strokeText(text, 0, 0);
+    if (rainbow) {
+      const half = Math.max(12, rx * 0.72);
+      const rg = c.createLinearGradient(-half, -size * 0.35, half, size * 0.35);
+      rg.addColorStop(0, '#FFF7D6');
+      rg.addColorStop(0.2, '#FFE14D');
+      rg.addColorStop(0.42, '#FF7A4A');
+      rg.addColorStop(0.62, '#F97BFF');
+      rg.addColorStop(0.82, '#5CE1FF');
+      rg.addColorStop(1, '#FFF7D6');
+      c.fillStyle = rg;
+    } else {
+      const tg = c.createLinearGradient(0, -size * 0.55, 0, size * 0.42);
+      tg.addColorStop(0, '#FFFFFF');
+      tg.addColorStop(0.5, pal.rim);
+      tg.addColorStop(1, color);
+      c.fillStyle = tg;
+    }
+    c.fillText(text, 0, 0);
+    // 짧은 만화 감탄사 (POP! / BOOM! / 팡!)
+    if (exclaim) {
+      const ex = clamp((prog - 0.08) / 0.4, 0, 1);
+      const esc = 0.25 + 0.95 * (1 - Math.pow(1 - ex, 3)) + (ex > 0 && ex < 1 ? 0.12 * Math.sin(ex * 14) : 0);
+      const esz = Math.max(10, size * 0.5);
+      c.save();
+      c.translate(rx * 0.7, -ry * 0.86);
+      c.rotate(0.18);
+      c.scale(esc, esc);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = esz.toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+      c.lineJoin = 'round';
+      c.strokeStyle = COMIC_INK;
+      c.lineWidth = Math.max(3, esz * 0.3);
+      c.strokeText(exclaim, 0, 0);
+      c.fillStyle = '#FFFBD0';
+      c.fillText(exclaim, 0, 0);
+      c.restore();
+      drawComicStar4(c, rx * 0.94, -ry * 0.6, Math.max(3, size * 0.16), 0.5, '#fff8c9', clamp(1 - prog * 0.6, 0, 1));
+    }
+  }
+
   function drawBurstPopup(p, k, alpha) {
     const ti = p.tier < 0 ? 0 : p.tier;
     const pop = p.life;
-    // elastic pop: 0.35 → 1.42 overshoot → 1.0 with a fading settle wobble
-    let sc;
-    if (pop < 0.20) {
-      const u = pop / 0.20;
-      sc = 0.35 + 1.07 * (1 - Math.pow(1 - u, 2.4));
-    } else {
-      const u = clamp((pop - 0.20) / 0.18, 0, 1);
-      sc = 1.42 - 0.42 * (1 - Math.pow(1 - u, 2)) + 0.04 * Math.sin(u * Math.PI);
-      sc += 0.04 * Math.exp(-(pop - 0.20) * 9) * Math.sin((pop - 0.20) * 34);
-    }
-    const rot = p.rot * Math.exp(-pop * 7) + 0.028 * Math.exp(-pop * 5) * Math.sin(pop * 26 + p.seed);
-    const size = p.size * sc;
-
+    const sc = comicPopScale(pop);
+    const rot = p.rot * (0.55 + 0.45 * Math.exp(-pop * 4)) + 0.03 * Math.exp(-pop * 5) * Math.sin(pop * 26 + p.seed);
+    const pal = comicPalette(p.comicPal);
+    const rx = p.rx, ry = p.ry, spikes = p.spikes || 12;
+    const prog = clamp(pop / (p.max * 0.62), 0, 1);
+    // 화면 경계 안으로 안전 클램프
+    const cx = clamp(p.x, rx * COMIC_PEAK + 2, Math.max(rx * COMIC_PEAK + 2, WORLD_W - rx * COMIC_PEAK - 2));
+    const cy = clamp(p.y, ry * COMIC_PEAK + 2, Math.max(ry * COMIC_PEAK + 2, WORLD_H - ry * COMIC_PEAK - 2));
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(rot);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-
-    // 1) shockwave ring(s) — 100+ point hits
-    if (p.ring) {
-      const rk = clamp(pop / (p.max * 0.42), 0, 1);
-      const ease = 1 - Math.pow(1 - rk, 2.4);
-      const r0 = p.size * 0.55, r1 = p.size * (1.9 + ti * 0.34);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = alpha * (1 - rk) * 0.9;
-      ctx.strokeStyle = p.glow;
-      ctx.lineWidth = Math.max(1.4, (3.4 + ti * 0.5) * (1 - rk));
-      ctx.beginPath(); ctx.arc(0, 0, lerp(r0, r1, ease), 0, TAU); ctx.stroke();
-      if (p.rainbow || ti >= 4) {
-        ctx.globalAlpha = alpha * (1 - rk) * 0.7;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(1, 2.2 * (1 - rk));
-        ctx.beginPath(); ctx.arc(0, 0, lerp(r0, r1 * 0.78, ease), 0, TAU); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // 2) radial sparkle rays (4–10) shooting out from behind the number
-    const n = p.sparks || 0;
-    if (n > 0) {
-      const rk = clamp(pop / (p.max * 0.6), 0, 1);
-      const rayOut = 1 - Math.pow(1 - rk, 2);
-      const rIn = p.size * (0.52 + 0.5 * rayOut);
-      const rOut = p.size * (0.98 + 0.78 * rayOut) * (1 + ti * 0.04);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.lineCap = 'round';
-      for (let i = 0; i < n; i++) {
-        const a = p.seed + (i / n) * TAU + 0.45 * rk;
-        const jitter = 0.82 + 0.36 * ((Math.sin(p.seed * 7.1 + i * 3.7) + 1) / 2);
-        const x0 = Math.cos(a) * rIn, y0 = Math.sin(a) * rIn * 0.86;
-        const x1 = Math.cos(a) * rOut * jitter, y1 = Math.sin(a) * rOut * jitter * 0.86;
-        ctx.globalAlpha = alpha * (1 - rk) * (0.95 - 0.03 * i);
-        ctx.strokeStyle = i % 3 === 0 ? '#ffffff' : p.glow;
-        ctx.lineWidth = Math.max(1.2, p.size * 0.075 * (1 - rk * 0.6));
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        ctx.fillStyle = i % 2 ? p.glow : '#ffffff';
-        ctx.beginPath(); ctx.arc(x1, y1, Math.max(0.9, p.size * 0.055 * (1 - rk)), 0, TAU); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // 3) lettering: soft dark backing (keeps light tiers readable over bright
-    //    planets) → one glow pass → dark outline → neon rim → tier fill
     ctx.globalAlpha = alpha;
-    const br = Math.max(p.w * 0.52, p.size * 0.95);
-    const backG = ctx.createRadialGradient(0, 0, br * 0.22, 0, 0, br);
-    backG.addColorStop(0, 'rgba(5,2,24,0.44)');
-    backG.addColorStop(0.68, 'rgba(5,2,24,0.2)');
-    backG.addColorStop(1, 'rgba(5,2,24,0)');
-    ctx.fillStyle = backG;
-    ctx.beginPath(); ctx.arc(0, 0, br, 0, TAU); ctx.fill();
-    ctx.font = size.toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
-    ctx.shadowColor = p.glow;
-    // skip the blur pass when the screen is very busy or the popup is already fading
-    ctx.shadowBlur = (popups.length > 12 || k > 0.7) ? 0 : Math.min(12, 2 + ti * 1.5 + p.size * 0.08) * SU;
-    ctx.fillStyle = p.glow;
-    ctx.fillText(p.text, 0, 0);
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = hexA(p.deep, 0.96);
-    ctx.lineWidth = Math.max(3.4, size * 0.3);
-    ctx.strokeText(p.text, 0, 0);
-    ctx.strokeStyle = hexA(p.glow, 0.92);
-    ctx.lineWidth = Math.max(1.2, size * 0.1);
-    ctx.strokeText(p.text, 0, 0);
-    if (p.rainbow) {
-      const half = Math.max(12, p.w * 0.42);
-      const g = ctx.createLinearGradient(-half, -size * 0.35, half, size * 0.35);
-      g.addColorStop(0, '#FFF7D6');
-      g.addColorStop(0.2, '#FFE14D');
-      g.addColorStop(0.42, '#FF7A4A');
-      g.addColorStop(0.62, '#F97BFF');
-      g.addColorStop(0.82, '#5CE1FF');
-      g.addColorStop(1, '#FFF7D6');
-      ctx.fillStyle = g;
-    } else {
-      ctx.fillStyle = p.color;
-    }
-    ctx.fillText(p.text, 0, 0);
-
-    // 4) fever ×2 badge popping beside the number
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+    drawComicCore(ctx, rx, ry, spikes, p.seed, pal, p.text, p.size, p.color, p.exclaim, prog, p.rainbow, p.ring, p.glow, ti);
+    // fever ×2 배지
     if (p.fever) {
       const bt = clamp(pop / 0.24, 0, 1);
       const bsc = 0.3 + 0.9 * (1 - Math.pow(1 - bt, 3)) + 0.06 * Math.sin(pop * 16) * (1 - bt * 0.4);
       const bw = p.size * 0.78, bh = p.size * 0.48;
-      const realHalf = (p.w / 1.36) / 2;
-      // sit inside the text width so the pill never pokes past the screen edge
-      const bx = realHalf - bw * 0.62, by = -p.size * 0.62;
+      const bx = rx * 0.74 - bw * 0.25, by = ry * 0.72;
       ctx.save();
-      ctx.translate(bx + bw / 2, by);
-      ctx.rotate(0.16);
+      ctx.translate(bx - bw / 2, by);
+      ctx.rotate(-0.16);
       ctx.scale(bsc, bsc);
-      ctx.shadowColor = '#FF3D9A';
-      ctx.shadowBlur = 10 * SU;
       const fg = ctx.createLinearGradient(-bw / 2, -bh / 2, bw / 2, bh / 2);
       fg.addColorStop(0, '#FF4FA8');
       fg.addColorStop(1, '#FFB02E');
       ctx.fillStyle = fg;
       roundRectPath(ctx, -bw / 2, -bh / 2, bw, bh, bh * 0.42);
       ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-      ctx.lineWidth = Math.max(1, p.size * 0.055);
+      ctx.strokeStyle = COMIC_INK;
+      ctx.lineWidth = Math.max(1.4, p.size * 0.07);
       roundRectPath(ctx, -bw / 2, -bh / 2, bw, bh, bh * 0.42);
       ctx.stroke();
-      ctx.fillStyle = '#2A0430';
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 ' + (bh * 0.72).toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('×2', 0, bh * 0.03);
       ctx.restore();
     }
+    ctx.restore();
+  }
+
+  /* v4.8: "XX 등장!" · FEVER · SUPERNOVA 배너도 같은 만화 폭발 말풍선으로 */
+  function drawComicBanner(b, alpha) {
+    const pop = b.life;
+    const sc = comicPopScale(pop);
+    const rot = b.rot * (0.55 + 0.45 * Math.exp(-pop * 4)) + 0.025 * Math.exp(-pop * 5) * Math.sin(pop * 26 + b.seed);
+    const pal = comicPalette(b.comicPal);
+    const ti = b.tier < 0 ? 2 : b.tier;
+    const prog = clamp(pop / (b.max * 0.62), 0, 1);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(WORLD_W / 2, BANNER_Y);
+    ctx.rotate(rot);
+    ctx.scale(sc, sc);
+    drawComicCore(ctx, b.rx, b.ry, b.spikes || 12, b.seed, pal, b.text, b.size, b.color, b.exclaim, prog, false, b.kind === 'supernova' || b.kind === 'fever', b.color, ti);
     ctx.restore();
   }
 
@@ -7962,19 +8569,11 @@
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    // "XX 등장!" banner: one fixed slot, replaced cleanly by newer planets
+    // v4.8: "XX 등장!" 만화 폭발 배너: one fixed slot, replaced cleanly by newer planets
     if (banner) {
       const bk = clamp(banner.life / banner.max, 0, 1);
-      const ba = clamp(banner.life / 0.16, 0, 1);
-      const bsc = 1 + 0.22 * Math.sin(ba * Math.PI) - 0.5 * (1 - ba);
       const balpha = bk > 0.7 ? (1 - bk) / 0.3 : 1;
-      ctx.globalAlpha = clamp(balpha, 0, 1);
-      ctx.font = (banner.size * bsc).toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
-      ctx.lineWidth = Math.max(3, banner.size * 0.26);
-      ctx.strokeStyle = 'rgba(8,3,36,0.95)';
-      ctx.strokeText(banner.text, WORLD_W / 2, BANNER_Y);
-      ctx.fillStyle = banner.color;
-      ctx.fillText(banner.text, WORLD_W / 2, BANNER_Y);
+      drawComicBanner(banner, clamp(balpha, 0, 1));
     }
     for (const p of popups) {
       const k = clamp(p.life / p.max, 0, 1);
@@ -8520,11 +9119,13 @@
             selected: h.selected, list: h.list.length, scored: h.list.filter(function (e) { return e.scored; }).length,
             gainTotal: h.gainTotal };
         }),
-        popups: popups.map(function (p) { return { x: p.x, y: p.y, w: p.w, h: p.h, text: p.text, life: p.life, max: p.max, color: p.color, size: p.size, burst: !!p.burst, kind: p.kind || 'plain', tier: p.tier, glow: p.glow, sparks: p.sparks, ring: !!p.ring, rainbow: !!p.rainbow, fever: !!p.fever }; }),
-        banner: banner ? (function () { const bm = measurePopup(banner.text, banner.size); return { text: banner.text, life: banner.life, max: banner.max, size: banner.size, x: WORLD_W / 2, y: BANNER_Y, w: bm.w, h: bm.h }; })() : null,
+        popups: popups.map(function (p) { return { x: p.x, y: p.y, w: p.w, h: p.h, rx: p.rx || 0, ry: p.ry || 0, spikes: p.spikes || 0, comicPal: p.comicPal === undefined ? -1 : p.comicPal, exclaim: p.exclaim || '', tilt: p.rot || 0, text: p.text, life: p.life, max: p.max, color: p.color, size: p.size, burst: !!p.burst, kind: p.kind || 'plain', tier: p.tier, glow: p.glow, sparks: p.sparks, ring: !!p.ring, rainbow: !!p.rainbow, fever: !!p.fever }; }),
+        banner: banner ? { text: banner.text, life: banner.life, max: banner.max, size: banner.size, x: WORLD_W / 2, y: BANNER_Y, w: banner.rx * 2, h: banner.ry * 2, rx: banner.rx, ry: banner.ry, kind: banner.kind, tier: banner.tier, comicPal: banner.comicPal, exclaim: banner.exclaim, spikes: banner.spikes, tilt: banner.rot } : null,
+        signatures: SIG_FACE_NAMES.slice(),
+        comicPeak: COMIC_PEAK,
         bodies: bodies.map(function (b) {
           return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
-            face: b.face || 'idle', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0 };
+            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0 };
         }),
         particles: particles.length, popupCount: popups.length
       };
