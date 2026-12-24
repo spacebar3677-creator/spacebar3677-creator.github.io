@@ -2275,9 +2275,9 @@
   const NOVA_PULL_R = 240;
   const NOVA_MAX_ABSORB = 8;
   const NOVA_ABSORB_SCORE = 250;  // × planet tier × combo
-  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 5% 확률, 블랙홀 아이템의 정확히 2배 파워 */
+  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 1.2% 확률, 블랙홀 아이템의 정확히 2배 파워 */
   const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
-  const NEUTRON_CHANCE = 0.05;      // 5% 등장 확률
+  const NEUTRON_CHANCE = 0.012;     // 1.2% 등장 확률
   const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
   const NEUTRON_PULL_R = ITEM_PULL_R * 2;            // 330 = 블랙홀 아이템(165)의 2배
   const NEUTRON_MAX_ABSORB = ITEM_MAX_ABSORB * 2;    // 8개 = 2×4, 두 파도(4+4) 연쇄 흡입
@@ -2535,7 +2535,7 @@
       tripleJump: '트리플 점프!',
       triplePlus: '+2',
       bigbang: '빅뱅! 올클리어!',
-      neutronTag: '5%! 중성자별',
+      neutronTag: '1.2%! 중성자별',
       neutronPop: '중성자별! x2 파워!',
       timerUnit: '초',
       secDaily: '📅 오늘의 미션',
@@ -2742,7 +2742,7 @@
       tripleJump: 'TRIPLE JUMP!',
       triplePlus: '+2',
       bigbang: 'BIG BANG! ALL CLEAR!',
-      neutronTag: '5%! Neutron Star',
+      neutronTag: '1.2%! Neutron Star',
       neutronPop: 'NEUTRON STAR! 2x!',
       timerUnit: 's',
       secDaily: "📅 Today's Missions",
@@ -7079,7 +7079,7 @@
   }
 
   function pickDropTier() {
-    /* v4.8: 약 5% 확률로 중성자별 특수 드롭 (일반 드롭 큐·NEXT 에 포함) */
+    /* v4.8: 약 1.2% 확률로 중성자별 특수 드롭 (일반 드롭 큐·NEXT 에 포함) */
     if (Math.random() < NEUTRON_CHANCE) return NEUTRON_STAR;
     const s = score;
     const w = [Math.max(18, 38 - s / 300), 28, 20 + Math.min(6, s / 2000), 10 + Math.min(12, s / 700)];
@@ -8045,7 +8045,7 @@
   }
 
   /* =====================================================================
-     v4.8: 중성자별(Neutron Star) — 약 5% 확률 특수 드롭, 블랙홀 2배 파워
+     v4.8: 중성자별(Neutron Star) — 약 1.2% 확률 특수 드롭, 블랙홀 2배 파워
      ===================================================================== */
   /* 만화풍 펄사 비주얼: 시안-화이트 코어 + 회전 양방향 제트 + 빠른 링 파동 + 굵은 잉크 외곽선 */
   function paintNeutronStar(g, R, now) {
@@ -8782,7 +8782,7 @@
       return;
     }
 
-    /* v4.8: 중성자별 대기 — 시안 가이드 점선 + 회전 펄사 제트 + "5%! 중성자별" 스티커 */
+    /* v4.8: 중성자별 대기 — 시안 가이드 점선 + 회전 펄사 제트 + "1.2%! 중성자별" 스티커 */
     if (tier === NEUTRON_STAR) {
       drawGuide(x, r, now, false);
       ctx.save();
@@ -8797,7 +8797,7 @@
       ctx.translate(x, DROP_Y + bob);
       paintNeutronStar(ctx, r, now);
       ctx.restore();
-      /* "5%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
+      /* "1.2%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
       ctx.save();
       const tag = t('neutronTag');
       ctx.font = '800 12px Fredoka, Jua, Pretendard, sans-serif';
