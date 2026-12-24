@@ -428,6 +428,13 @@
   .tool-btn:active:not(.empty) { transform: scale(.95); filter: brightness(1.1); }
   .tool-btn.empty { opacity: .46; filter: saturate(.4); }
   .tool-btn.pulse { animation: toolPulse .55s ease-out; }
+  /* v4.8: 블랙홀 +1 획득 때 하단 버튼 카운트 배지가 톡 튀는 팝 */
+  .tool-btn .charge.bump { animation: chargeBump .55s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes chargeBump {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.55); background: rgba(255,240,150,.92); color: #2a1258; border-color: #fff; }
+    100% { transform: scale(1); }
+  }
   @keyframes toolPulse {
     0% { box-shadow: 0 0 0 0 rgba(255,255,255,.85), 0 6px 16px rgba(6,3,40,.55); }
     100% { box-shadow: 0 0 0 14px rgba(125,249,255,0), 0 6px 16px rgba(6,3,40,.55); }
@@ -1644,6 +1651,270 @@
     .ad-btn { min-height: 40px; font-size: 12px; }
     .share-btn { min-height: 40px; font-size: 12px; }
   }
+  /* =====================================================================
+     v4.8: 카툰 스티커 UI — 상단·하단 바 + 설정 모달
+     두꺼운 잉크 외곽선(#1b1035) + 3D 아래 턱(0 4px 0 #1b1035) + 볼록 유리 광택 +
+     통통한 카툰 SVG. 레이아웃 높이는 기존과 동일(게임판 축소 없음).
+     ===================================================================== */
+  .top-btn, .tool-btn, #evo, .best-pill, .coin-chip, #evoTag, .mode-chip { border: 3px solid #1b1035; }
+
+  /* ---- top bar buttons ---- */
+  .top-btn {
+    border-radius: 18px;
+    box-shadow: 0 4px 0 #1b1035, 0 7px 12px rgba(6,3,40,.42), inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 9px rgba(8,2,50,.26);
+    transition: transform .08s ease, filter .15s ease, box-shadow .08s ease;
+  }
+  .top-btn::before {
+    left: 5px; right: 5px; top: 3px; height: 46%;
+    border-radius: 50% 50% 46% 46% / 68% 68% 42% 42%;
+    background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.14) 60%, rgba(255,255,255,0));
+  }
+  .top-btn .svg-ico { width: 27px; height: 27px; filter: drop-shadow(0 2px 0 rgba(27,16,53,.45)); }
+  .top-btn.rank-btn .svg-ico { width: 32px; height: 32px; filter: drop-shadow(0 2px 0 rgba(27,16,53,.45)); }
+  .top-btn.rank-btn {
+    border-color: #1b1035;
+    box-shadow: 0 4px 0 #1b1035, 0 7px 14px rgba(6,3,40,.45), 0 0 16px rgba(255,190,70,.4), inset 0 3px 0 rgba(255,240,180,.5), inset 0 -5px 9px rgba(8,2,50,.26);
+  }
+  .top-btn.vs-btn { background: linear-gradient(160deg, #6aa0ff 0%, #3f5cf0 52%, #2b1fae 100%); padding: 0; gap: 0; }
+  .top-btn.vs-btn .vs-ico { width: 31px; height: 31px; }
+  .top-btn.vs-btn.active { animation: vsBtnGlow 1.1s ease-in-out infinite; }
+  @keyframes vsBtnGlow {
+    0%, 100% { box-shadow: 0 4px 0 #1b1035, 0 0 10px rgba(255,224,120,.55), inset 0 3px 0 rgba(255,255,255,.55); }
+    50% { box-shadow: 0 4px 0 #1b1035, 0 0 24px rgba(255,224,120,.95), inset 0 3px 0 rgba(255,255,255,.6); }
+  }
+  .top-btn .vs-flag {
+    position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; line-height: 1;
+    background: linear-gradient(180deg, #fffbe0, #ffd84d);
+    border: 2px solid #1b1035; box-shadow: 0 2px 0 #1b1035;
+  }
+  .top-btn .vs-flag[hidden] { display: none; }
+  .top-btn:active { transform: translateY(3px) scale(.97); filter: brightness(1.1); box-shadow: 0 1px 0 #1b1035, 0 3px 6px rgba(6,3,40,.4), inset 0 3px 0 rgba(255,255,255,.5); }
+  .top-btn .dot-badge { border: 2px solid #1b1035; box-shadow: 0 0 8px rgba(255,60,90,.9); }
+
+  /* ---- score / best / coin / mode chip / next ---- */
+  #scoreVal {
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
+    font-size: clamp(28px, 8.7vw, 37px); letter-spacing: 0; color: #fff07a;
+    text-shadow:
+      -2px -2px 0 #1b1035, 2px -2px 0 #1b1035, -2px 2px 0 #1b1035, 2px 2px 0 #1b1035,
+      -3px 0 0 #1b1035, 3px 0 0 #1b1035, 0 -3px 0 #1b1035, 0 3px 0 #1b1035,
+      0 6px 0 #1b1035, 0 8px 10px rgba(4,2,24,.55);
+  }
+  .best-pill {
+    padding: 3px 10px 4px 5px; gap: 4px;
+    background: linear-gradient(180deg, #fff3b0 0%, #ffd24d 48%, #ff9f1c 100%);
+    color: #fff; font-weight: 700;
+    box-shadow: 0 3px 0 #1b1035, 0 5px 8px rgba(6,3,40,.35), inset 0 2px 0 rgba(255,255,255,.8);
+    text-shadow: -1.5px -1.5px 0 #1b1035, 1.5px -1.5px 0 #1b1035, -1.5px 1.5px 0 #1b1035, 1.5px 1.5px 0 #1b1035, 0 2px 0 #1b1035;
+  }
+  .best-pill .crown { width: 19px; height: 16px; filter: drop-shadow(0 1.5px 0 rgba(27,16,53,.4)); }
+  .best-pill #bestVal { font-size: 14.5px; font-weight: 700; }
+  .coin-chip {
+    height: 30px; padding: 0 11px 0 6px; gap: 4px;
+    background: linear-gradient(180deg, #fff6c4 0%, #ffd54d 55%, #ffab1c 100%);
+    color: #4a2200; font-weight: 700; font-size: 14px;
+    box-shadow: 0 3px 0 #1b1035, 0 5px 8px rgba(6,3,40,.35), inset 0 2px 0 rgba(255,255,255,.85);
+  }
+  .coin-chip .star { display: inline-flex; width: 19px; height: 19px; }
+  .coin-chip .star svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1.5px 0 rgba(27,16,53,.35)); }
+  #subbar { gap: 6px; }
+  .sub-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .mode-chip {
+    display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 9px 0 6px; cursor: pointer;
+    border-radius: 999px; background: linear-gradient(180deg, #7ad9ff 0%, #4a8bff 55%, #5a44d8 100%);
+    color: #fff; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 13px; line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 #1b1035, 0 5px 8px rgba(6,3,40,.35), inset 0 2px 0 rgba(255,255,255,.6);
+    text-shadow: -1.5px -1.5px 0 #1b1035, 1.5px -1.5px 0 #1b1035, -1.5px 1.5px 0 #1b1035, 1.5px 1.5px 0 #1b1035, 0 2px 0 #1b1035;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .mode-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.5); }
+  .mode-chip .chip-ico { width: 15px; height: 15px; display: block; filter: drop-shadow(0 1.5px 0 rgba(27,16,53,.4)); }
+  .next-wrap { gap: 6px; }
+  .next-lbl {
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
+    font-size: 14px; letter-spacing: .06em; color: #ffffff;
+    text-shadow: -1.5px -1.5px 0 #1b1035, 1.5px -1.5px 0 #1b1035, -1.5px 1.5px 0 #1b1035, 1.5px 1.5px 0 #1b1035, 0 3px 0 #1b1035;
+  }
+  #nextCv {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid #1b1035;
+    background: radial-gradient(circle at 35% 30%, #5a44c8, #2a1a78 55%, #150b46);
+    box-shadow: 0 3px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.28);
+  }
+
+  /* ---- evo strip ---- */
+  #evo {
+    box-shadow: 0 4px 0 #1b1035, 0 7px 12px rgba(6,3,40,.42), 0 0 18px rgba(120,100,255,.2), inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 9px rgba(8,2,50,.3);
+  }
+  #evo::before {
+    left: 14px; right: 14px; top: 3px; height: 44%;
+    border-radius: 50% 50% 46% 46% / 70% 70% 40% 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.04));
+  }
+  #evoTag {
+    top: -13px; font-weight: 700; font-size: 12.5px; padding: 4px 11px 5px;
+    background: linear-gradient(180deg, #fff7cf 0%, #ffd84d 55%, #ff9f1c 100%);
+    border: 2.5px solid #1b1035; color: #3a1600;
+    text-shadow: none;
+    box-shadow: 0 3px 0 #1b1035, 0 0 12px var(--evo-glow, rgba(255,255,255,.25)), inset 0 2px 0 rgba(255,255,255,.85);
+  }
+  #evoTag::after {
+    content: ''; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px;
+    transform: translateX(-50%) rotate(45deg);
+    background: #ff9f1c; border-right: 2.5px solid #1b1035; border-bottom: 2.5px solid #1b1035;
+    border-bottom-right-radius: 3px;
+  }
+
+  /* ---- bottom tool buttons ---- */
+  .tool-btn {
+    border-radius: 20px; font-weight: 700;
+    box-shadow: 0 4px 0 #1b1035, 0 7px 12px rgba(6,3,40,.42), inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 9px rgba(8,2,50,.26);
+    text-shadow: -1.1px -1.1px 0 #1b1035, 1.1px -1.1px 0 #1b1035, -1.1px 1.1px 0 #1b1035, 1.1px 1.1px 0 #1b1035, 0 2px 0 #1b1035;
+    transition: transform .08s ease, opacity .2s ease, filter .2s ease, box-shadow .08s ease;
+  }
+  .tool-btn::before {
+    left: 6px; right: 6px; top: 3px; height: 45%;
+    border-radius: 50% 50% 46% 46% / 68% 68% 42% 42%;
+    background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,.12) 60%, rgba(255,255,255,0));
+  }
+  .tool-btn .svg-ico { width: 25px; height: 25px; filter: drop-shadow(0 1.5px 0 rgba(27,16,53,.45)); }
+  .tool-btn:active:not(.empty) { transform: translateY(3px) scale(.98); filter: brightness(1.08); box-shadow: 0 1px 0 #1b1035, 0 3px 6px rgba(6,3,40,.35), inset 0 3px 0 rgba(255,255,255,.5); }
+  .tool-btn .charge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 26px; padding: 0 6px 1px; border-radius: 999px;
+    font-weight: 700; font-size: 13px; line-height: 1;
+    background: linear-gradient(180deg, #fffbe0 0%, #ffd84d 58%, #ffab1c 100%);
+    border: 3px solid #1b1035; color: #2a1258;
+    text-shadow: none;
+    box-shadow: 0 2px 0 #1b1035, inset 0 1.5px 0 rgba(255,255,255,.85);
+  }
+  @keyframes toolPulse {
+    0% { box-shadow: 0 4px 0 #1b1035, 0 0 0 0 rgba(255,255,255,.85); }
+    100% { box-shadow: 0 4px 0 #1b1035, 0 0 0 14px rgba(125,249,255,0); }
+  }
+  @keyframes armedGlow {
+    0%, 100% { box-shadow: 0 4px 0 #1b1035, 0 0 10px rgba(255,150,230,.45), inset 0 3px 0 rgba(255,255,255,.5); }
+    50% { box-shadow: 0 4px 0 #1b1035, 0 0 24px rgba(255,190,255,.85), inset 0 3px 0 rgba(255,255,255,.55); }
+  }
+
+  /* ---- settings modal: cartoon sticker set ---- */
+  .menu-panel {
+    position: relative; border-radius: 28px; border: 3px solid #1b1035;
+    background:
+      radial-gradient(110% 60% at 100% 0%, rgba(158, 234, 255, .55), rgba(158,234,255,0) 60%),
+      radial-gradient(90% 50% at 0% 100%, rgba(255, 204, 244, .45), rgba(255,204,244,0) 60%),
+      linear-gradient(170deg, #fffaf0 0%, #f6efff 42%, #e9e4ff 72%, #e3f0ff 100%);
+    box-shadow: 0 7px 0 #1b1035, 0 18px 36px rgba(18, 9, 66, .42), 0 0 30px rgba(150, 180, 255, .35), inset 0 3px 0 rgba(255,255,255,.95), inset 0 -5px 0 rgba(120,100,220,.18);
+  }
+  .menu-panel::before {
+    content: ''; position: absolute; left: 16px; right: 16px; top: 4px; height: 20px;
+    border-radius: 18px 18px 50% 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .menu-head { gap: 8px; margin-bottom: 10px; }
+  .menu-head-ico {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(180deg, #b6ffdc 0%, #4ce8a8 55%, #12c07c 100%);
+    border: 2.5px solid #1b1035; box-shadow: 0 3px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.7);
+  }
+  .menu-head-ico .svg-ico { width: 28px; height: 28px; display: block; }
+  .menu-panel .sheet-title {
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 25px; color: #fff7d6;
+    text-shadow: -2px -2px 0 #1b1035, 2px -2px 0 #1b1035, -2px 2px 0 #1b1035, 2px 2px 0 #1b1035, -2.5px 0 0 #1b1035, 2.5px 0 0 #1b1035, 0 -2.5px 0 #1b1035, 0 2.5px 0 #1b1035, 0 5px 0 #1b1035;
+    letter-spacing: .01em; padding-left: 2px;
+  }
+  .close-btn {
+    width: 46px; height: 46px; border-radius: 16px; border: 3px solid #1b1035;
+    background: linear-gradient(180deg, #ff9a8a 0%, #ff5a6e 50%, #e02a52 100%);
+    color: #fff; font-weight: 800;
+    box-shadow: 0 4px 0 #1b1035, 0 6px 10px rgba(60, 10, 30, .35), inset 0 3px 0 rgba(255,255,255,.6);
+    text-shadow: 0 2px 0 #7a0f26;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .close-btn .x-ico { width: 20px; height: 20px; display: block; filter: drop-shadow(0 2px 0 rgba(90,10,30,.45)); }
+  .close-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.5); background: linear-gradient(180deg, #ffb0a0 0%, #ff6f82 50%, #ee3c62 100%); }
+  .menu-row, .menu-block {
+    border-radius: 18px; border: 2.5px solid #1b1035; color: #2a1d66;
+    background: linear-gradient(180deg, #ffffff 0%, #fbf6ff 60%, #f0eaff 100%);
+    box-shadow: 0 3px 0 #1b1035, 0 5px 8px rgba(60, 40, 140, .16), inset 0 2px 0 #fff;
+  }
+  .menu-row { min-height: 54px; font-weight: 800; font-size: 16px; }
+  .menu-row:active { transform: translateY(2px); background: linear-gradient(180deg, #f6f0ff, #ebe2ff); box-shadow: 0 1px 0 #1b1035, inset 0 2px 0 #fff; }
+  .menu-row.static:active { transform: none; background: linear-gradient(180deg, #ffffff 0%, #fbf6ff 60%, #f0eaff 100%); box-shadow: 0 3px 0 #1b1035, 0 5px 8px rgba(60, 40, 140, .16), inset 0 2px 0 #fff; }
+  .menu-row .menu-ico, .menu-block-head .menu-ico {
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px;
+    border: 2px solid #1b1035; color: #1b1035;
+    background: linear-gradient(180deg, #c6f3ff 0%, #63c9ff 100%);
+    box-shadow: 0 2px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.55);
+  }
+  .menu-row .menu-ico .svg-ico, .menu-block-head .menu-ico .svg-ico { width: 22px; height: 22px; stroke-width: 2.3; filter: none; }
+  #btnBgm .menu-ico { background: linear-gradient(180deg, #c6f0ff 0%, #5cb8ff 100%); }
+  #btnSound .menu-ico { background: linear-gradient(180deg, #fff0a8 0%, #ffb02e 100%); }
+  .menu-row.static .menu-ico { background: linear-gradient(180deg, #ffd3f2 0%, #ff8fd0 100%); }
+  .menu-block .menu-ico { background: linear-gradient(180deg, #c8ffd8 0%, #4be08f 100%); }
+  #btnRestart .menu-ico, #btnVsExit .menu-ico { background: linear-gradient(180deg, #ffc9c9 0%, #ff6b81 100%); color: #1b1035; }
+  .menu-row .menu-state {
+    border: 2.5px solid #1b1035; padding: 5px 12px 6px; font-weight: 700; font-size: 13.5px; border-radius: 999px;
+    background: linear-gradient(180deg, #ece8f6 0%, #d4cee6 100%); color: #6a6485;
+    box-shadow: 0 2px 0 #1b1035, inset 0 1.5px 0 rgba(255,255,255,.7);
+  }
+  /* v4.8 버그 수정: ON 은 선명한 민트/그린 3D 알약, OFF 일 때만 차분한 회색 */
+  .menu-row.on .menu-state {
+    color: #053a28; border-color: #1b1035;
+    background: linear-gradient(180deg, #b6ffdc 0%, #4ce8a8 55%, #12c07c 100%);
+    box-shadow: 0 2px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.85);
+  }
+  .menu-row.off .menu-state {
+    color: #6a6485; border-color: #1b1035;
+    background: linear-gradient(180deg, #ece8f6 0%, #d4cee6 100%);
+    box-shadow: 0 2px 0 #1b1035, inset 0 1.5px 0 rgba(255,255,255,.7);
+  }
+  .menu-seg { border-radius: 16px; border: 3px solid #1b1035; background: #e7e0ff; padding: 4px; box-shadow: inset 0 2px 4px rgba(70, 40, 160, .18); gap: 5px; }
+  .menu-seg-btn { border-radius: 12px; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 14.5px; color: #5a4aa8; min-height: 38px; }
+  .menu-seg-btn.on {
+    color: #fff; border: 2px solid #1b1035;
+    background: linear-gradient(180deg, #7ae6ff 0%, #3d9bff 55%, #6a5cf0 100%);
+    box-shadow: 0 3px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.7);
+    text-shadow: -1.5px -1.5px 0 #1b1035, 1.5px -1.5px 0 #1b1035, -1.5px 1.5px 0 #1b1035, 1.5px 1.5px 0 #1b1035, 0 2px 0 #1b1035;
+  }
+  .menu-seg-btn:active { transform: scale(.97); }
+  .lang-pill {
+    min-height: 38px; padding: 0 14px; border-radius: 14px; border: 3px solid #1b1035;
+    background: linear-gradient(180deg, #fff0a8 0%, #ffc14d 60%, #ff9f1c 100%);
+    color: #3a1600; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 15px;
+    box-shadow: 0 3px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.8);
+  }
+  .lang-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b1035, inset 0 2px 0 rgba(255,255,255,.7); }
+
+  @media (max-width: 360px) {
+    .top-btn .svg-ico { width: 24px; height: 24px; }
+    .top-btn.rank-btn .svg-ico { width: 28px; height: 28px; }
+    .top-btn.vs-btn .vs-ico { width: 27px; height: 27px; }
+    #scoreVal { font-size: clamp(25px, 8.4vw, 31px); }
+    .best-pill { font-size: 12px; padding: 2px 7px 3px 4px; gap: 3px; }
+    .best-pill .crown { width: 16px; height: 14px; }
+    .best-pill #bestVal { font-size: 13px; }
+    #subbar { height: 32px; }
+    .coin-chip { height: 28px; padding: 0 8px 0 5px; font-size: 12.5px; }
+    .coin-chip .star { width: 16px; height: 16px; }
+    .mode-chip { height: 28px; padding: 0 7px 0 5px; font-size: 12px; }
+    #nextCv { width: 30px; height: 30px; }
+    .next-lbl { font-size: 12.5px; }
+    .tool-btn { gap: 4px; padding: 6px 4px; font-size: 13.5px; }
+    .tool-btn .svg-ico { width: 22px; height: 22px; }
+    .tool-btn .charge { min-width: 25px; height: 23px; padding: 0 5px 1px; font-size: 12px; }
+    #evoTag { font-size: 11.5px; padding: 3px 9px 4px; }
+  }
+  @media (max-height: 600px) {
+    #topbar { height: 60px; }
+    #evo { height: 38px; }
+    .tool-btn { min-height: 46px; }
+    #nextCv { width: 30px; height: 30px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1663,39 +1934,56 @@
 <div id="app">
 
   <div id="topbar">
-    <button class="top-btn mode-btn" id="btnMode" type="button" aria-label="모드 전환: 클래식 ↔ 3초 챌린지" title="Classic ↔ 3s Rush" aria-pressed="false">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5h13"/><path d="M13.5 5 17 8.5 13.5 12"/><path d="M20 15.5H7"/><path d="M10.5 12 7 15.5 10.5 19"/></svg>
-      <span class="top-badge" id="modeBadge">클래식</span>
+    <!-- v4.8: 국가 1:1 VS 카툰 스티커 버튼 — 탭하면 국가 지정 VS 대결 모달 -->
+    <button class="top-btn vs-btn" id="btnVs" type="button" aria-label="국가 1:1 VS" title="국가 1:1 VS">
+      <svg class="svg-ico vs-ico" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="14.4" cy="17.6" r="10.6" fill="#7fe0ff" stroke="#1b1035" stroke-width="2.8"/>
+        <path d="M7.6 12.6c2.1-1.8 4.5-1.4 5.5.3 1 1.7-.7 3.1-2.4 2.6-1.8-.5-3.4.5-3.9 1.8" fill="#49d883" stroke="#1b1035" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M15.4 21.2c1.7-1.7 4.4-1.4 5.4.5.9 1.8-.8 3.5-2.8 3.1-1.7-.3-3.2.5-4 1.7" fill="#49d883" stroke="#1b1035" stroke-width="1.7" stroke-linejoin="round"/>
+        <circle cx="11" cy="19.6" r="1.2" fill="#1b1035"/><circle cx="17.9" cy="15.4" r="1.2" fill="#1b1035"/>
+        <path d="M14.8 18.4c.9.9 2.1.9 3 0" stroke="#1b1035" stroke-width="1.7"/>
+        <circle cx="24.4" cy="9.2" r="6.4" fill="#ffd84d" stroke="#1b1035" stroke-width="2.3"/>
+        <text x="24.4" y="12" text-anchor="middle" font-family="Fredoka, Jua, Pretendard, sans-serif" font-weight="800" font-size="7.6" fill="#1b1035">VS</text>
+      </svg>
+      <span class="vs-flag" id="vsBtnFlag" hidden></span>
     </button>
     <button class="top-btn rank-btn" id="btnRank" type="button" aria-label="글로벌 랭킹" title="글로벌 랭킹">
-      <svg class="svg-ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <path d="M18 6h28v15c0 8.6-6.2 14.6-14 14.6S18 29.6 18 21V6Z" fill="url(#trGradGold)" stroke="#fff3c4" stroke-width="2"/>
-        <path d="M18 10H8.5c0 7.8 4.2 12.8 11.2 13.8" fill="none" stroke="url(#trGradGold)" stroke-width="4.6" stroke-linecap="round"/>
-        <path d="M46 10h9.5c0 7.8-4.2 12.8-11.2 13.8" fill="none" stroke="url(#trGradGold)" stroke-width="4.6" stroke-linecap="round"/>
-        <path d="M28.5 35.6h7v7.8h-7z" fill="url(#trGradGold)" stroke="#8a4b00" stroke-width="1.4"/>
-        <path d="M21.5 43.4h21l2.3 9H19.2l2.3-9Z" fill="url(#trGradGold)" stroke="#8a4b00" stroke-width="1.6"/>
-        <rect x="18.5" y="52.4" width="27" height="6.6" rx="2.4" fill="url(#trGradGold)" stroke="#8a4b00" stroke-width="1.6"/>
+      <svg class="svg-ico" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M16.5 13.5c0-2 1.6-3.5 3.5-3.5h24c1.9 0 3.5 1.5 3.5 3.5v10c0 8.8-6 15.3-13.2 16.1v4.4h5.4c1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4H24.3c-1.9 0-3.4-1.5-3.4-3.4s1.5-3.4 3.4-3.4h5.4v-4.4C22.5 38.8 16.5 32.3 16.5 23.5v-10Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="3.6"/>
+        <path d="M16.5 16.5h-6c-1.8 0-3.2 1.6-3 3.4.6 7.5 4.6 12.1 10.6 13.3" stroke="#1b1035" stroke-width="7.2"/>
+        <path d="M16.5 16.5h-6c-1.8 0-3.2 1.6-3 3.4.6 7.5 4.6 12.1 10.6 13.3" stroke="url(#trGradGold)" stroke-width="3.4"/>
+        <path d="M47.5 16.5h6c1.8 0 3.2 1.6 3 3.4-.6 7.5-4.6 12.1-10.6 13.3" stroke="#1b1035" stroke-width="7.2"/>
+        <path d="M47.5 16.5h6c1.8 0 3.2 1.6 3 3.4-.6 7.5-4.6 12.1-10.6 13.3" stroke="url(#trGradGold)" stroke-width="3.4"/>
+        <rect x="17.5" y="50" width="29" height="9" rx="4.5" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="3.6"/>
+        <path d="M24 16.5c.6 6.4 2 11.9 4 16.2" stroke="rgba(255,255,255,.75)" stroke-width="2.8"/>
+        <circle cx="32" cy="22" r="4.4" fill="#fff8cf" stroke="#1b1035" stroke-width="2.4"/>
       </svg>
     </button>
     <div id="scoreBox">
       <div id="scoreVal">0</div>
       <span class="best-pill">
-        <svg class="crown" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.5l4.6 3.6L12 5l4.4 7.1L21 8.5l-1.8 9.2H4.8L3 8.5Z" fill="url(#trGradGold)" stroke="#fff3c4" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        <svg class="crown" viewBox="0 0 32 26" aria-hidden="true" focusable="false"><path d="M5.6 22.4 4.1 10.6c-.2-1.2 1.2-2 2.2-1.2l4.2 3.1 3.6-6.4c.6-1 2-1 2.6 0l3.6 6.4 4.2-3.1c1-.8 2.4 0 2.2 1.2l-1.5 11.8c-.1 1-1 1.8-2 1.8H7.6c-1 0-1.9-.8-2-1.8Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="2.6" stroke-linejoin="round"/><circle cx="11.2" cy="18.2" r="1.5" fill="#ff4fa8" stroke="#1b1035" stroke-width="1"/><circle cx="16" cy="18.2" r="1.5" fill="#5ce1ff" stroke="#1b1035" stroke-width="1"/><circle cx="20.8" cy="18.2" r="1.5" fill="#ff4fa8" stroke="#1b1035" stroke-width="1"/></svg>
         <span>BEST</span><span id="bestVal">0</span>
       </span>
     </div>
     <button class="top-btn shop-btn" id="btnShop" type="button" aria-label="상점" title="상점">
-      <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.6 8.4h12.8l-1 11.1a1.7 1.7 0 0 1-1.7 1.5H8.3a1.7 1.7 0 0 1-1.7-1.5l-1-11.1Z"/><path d="M9 8.4V6.9a3 3 0 0 1 6 0v1.5"/></svg>
+      <svg class="svg-ico" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.6 11.6c-.1-1.2.8-2.2 2-2.2h12.8c1.2 0 2.1 1 2 2.2l-1.2 12.6c-.1 1.5-1.4 2.6-2.9 2.6H11.7c-1.5 0-2.8-1.1-2.9-2.6L7.6 11.6Z" fill="#fff6e0" stroke="#1b1035" stroke-width="2.8"/><path d="M12 11.4V9.2a4 4 0 0 1 8 0v2.2" stroke="#1b1035" stroke-width="2.8"/><circle cx="13.2" cy="17.6" r="1.25" fill="#1b1035"/><circle cx="18.8" cy="17.6" r="1.25" fill="#1b1035"/><path d="M14.1 20.9c1.1 1.3 2.7 1.3 3.8 0" stroke="#1b1035" stroke-width="2"/><path d="M10.4 13c.8-1 1.9-1.4 3-1.5" stroke="rgba(255,255,255,.85)" stroke-width="1.8"/></svg>
       <span class="dot-badge" id="shopDot" hidden></span>
     </button>
-    <!-- v4.7: 메뉴 → 설정 — 상단 우측 버튼은 깔끔한 인라인 톱니바퀴(gear) SVG 아이콘 -->
+    <!-- v4.7: 메뉴 → 설정 — 상단 우측 버튼은 깔끔한 인라인 톱니바퀴(gear) SVG 아이콘 (v4.8: 통통 카툰 톱니) -->
     <button class="top-btn menu-btn" id="btnMenu" type="button" aria-label="설정" title="설정">
-      <svg class="svg-ico gear-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg class="svg-ico gear-ico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="#fff6e0" stroke="#1b1035" stroke-width="2.1"/><circle cx="12" cy="12" r="3.1" fill="#ffb02e" stroke="#1b1035" stroke-width="1.9"/></svg>
     </button>
   </div>
 
   <div id="subbar">
-    <span class="coin-chip" id="coinChip" title="스타 코인"><span class="star" aria-hidden="true">⭐</span><span id="coinVal">0</span></span>
+    <div class="sub-left">
+      <span class="coin-chip" id="coinChip" title="스타 코인"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4c.6 0 1.1.3 1.3.9l2.3 4.7 5.2.7c1.3.2 1.8 1.8.9 2.7l-3.8 3.6.9 5.2c.2 1.3-1.1 2.3-2.3 1.6L12 19.2l-4.5 2.6c-1.2.7-2.5-.3-2.3-1.6l.9-5.2-3.8-3.6c-.9-.9-.4-2.5.9-2.7l5.2-.7 2.3-4.7c.2-.6.7-.9 1.3-.9Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.9 8.6c.7-1.4 1.7-2.4 3-3" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="coinVal">0</span></span>
+      <button class="mode-chip" id="btnMode" type="button" aria-label="모드 전환: 클래식 ↔ 3초 챌린지" title="Classic ↔ 3s Rush" aria-pressed="false">
+        <svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="#fffbe0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.2 8.6h13.2"/><path d="M13.4 4.9 17.6 8.6l-4.2 3.7"/><path d="M19.8 15.4H6.6"/><path d="M10.6 11.7 6.4 15.4l4.2 3.7"/></svg>
+        <span class="mode-lbl" id="modeBadge">클래식</span>
+      </button>
+    </div>
     <div class="vs-bar" id="vsBar" aria-hidden="true">
       <div class="vs-head">
         <span class="vs-tag">VS</span>
@@ -1756,13 +2044,13 @@
   <footer id="tools">
     <button class="tool-btn" id="btnShake" type="button">
       <span class="ico" aria-hidden="true">
-        <svg class="svg-ico ic-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20.5 4.5H3.5"/><path d="M17.5 8.3H6.5"/><path d="M18.5 12.1H9"/><path d="M15.6 15.9h-6"/><path d="M11.6 19.7H9.2"/></svg>
+        <svg class="svg-ico ic-shake" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7.4 10.4c-2.3 3.3-2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><path d="M24.6 10.4c2.3 3.3 2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><circle cx="16" cy="16" r="7.3" fill="#fff6e0" stroke="#1b1035" stroke-width="2.7"/><circle cx="13.4" cy="15.2" r="1.2" fill="#1b1035"/><circle cx="18.6" cy="15.2" r="1.2" fill="#1b1035"/><path d="M14 18.3c1.2 1.2 2.8 1.2 4 0" stroke="#1b1035" stroke-width="1.9"/><path d="M11.2 12.8c.9-1.4 2.3-2.4 3.9-2.8" stroke="rgba(255,255,255,.9)" stroke-width="1.7"/></svg>
       </span><span id="lblShake">중력 흔들기</span><span class="charge" id="chgShake">×1</span>
     </button>
     <button class="tool-btn" id="btnHole" type="button" aria-pressed="false" title="드롭형 블랙홀: 누른 뒤 원하는 위치에 떨어뜨리세요">
       <span class="ico" aria-hidden="true" id="icoHole">
-        <svg class="svg-ico ic-hole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4.1" fill="#0a0626"/><ellipse cx="12" cy="12" rx="9.4" ry="3.7" transform="rotate(-24 12 12)" stroke-width="1.7"/></svg>
-        <svg class="svg-ico ic-swirl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 12a2.4 2.4 0 0 1 2.4 2.4 4.4 4.4 0 0 1-4.4 4.4 6.4 6.4 0 0 1-6.4-6.4A8.4 8.4 0 0 1 12 4a8.4 8.4 0 0 1 8.4 8.4"/></svg>
+        <svg class="svg-ico ic-hole" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="16" cy="16" rx="12.2" ry="5.4" transform="rotate(-24 16 16)" fill="#ffd84d" stroke="#1b1035" stroke-width="2.7"/><circle cx="16" cy="16" r="6.4" fill="#1b1035" stroke="#1b1035" stroke-width="1.6"/><circle cx="13.7" cy="13.7" r="1.5" fill="#fff6e0"/><circle cx="18.2" cy="18.4" r="0.9" fill="#fff6e0" opacity=".8"/><path d="M25.4 7.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#fff6e0" stroke="#1b1035" stroke-width="1.2"/></svg>
+        <svg class="svg-ico ic-swirl" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#1b1035" stroke-width="3.4"/><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#fff6e0" stroke-width="1.6"/></svg>
       </span><span id="lblHole">블랙홀 드롭</span><span class="charge" id="chgHole">×1</span>
     </button>
   </footer>
@@ -1772,13 +2060,14 @@
   <div class="modal menu-modal" id="menuModal" aria-hidden="true">
     <div class="menu-panel" role="dialog" aria-label="설정">
       <div class="menu-head">
+        <span class="menu-head-ico" aria-hidden="true"><svg class="svg-ico gear-ico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" fill="#fff6e0" stroke="#1b1035" stroke-width="2.1"/><circle cx="12" cy="12" r="3.1" fill="#ffb02e" stroke="#1b1035" stroke-width="1.9"/></svg></span>
         <div class="sheet-title" data-i18n="menuTitle">설정</div>
-        <button class="close-btn" id="btnMenuClose" type="button" aria-label="닫기">✕</button>
+        <button class="close-btn" id="btnMenuClose" type="button" aria-label="닫기"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" focusable="false"><path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/></svg></button>
       </div>
       <div class="menu-list">
         <button class="menu-row" id="btnBgm" type="button" aria-label="우주 로파이 BGM 켜기/끄기" aria-pressed="false">
           <span class="menu-ico" aria-hidden="true">
-            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 17.6V5.9l10-2v11.3"/><circle cx="6.4" cy="17.6" r="2.6"/><circle cx="16.4" cy="15.2" r="2.6"/></svg>
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 17.6V5.9l10-2v11.3"/><circle cx="6.4" cy="17.6" r="2.6" fill="currentColor"/><circle cx="16.4" cy="15.2" r="2.6" fill="currentColor"/></svg>
           </span>
           <span class="menu-txt" data-i18n="menuBgm">배경음악</span>
           <span class="menu-state" id="bgmState">OFF</span>
@@ -1800,7 +2089,7 @@
         <div class="menu-block">
           <div class="menu-block-head">
             <span class="menu-ico" aria-hidden="true">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8.5h13"/><path d="M13.5 5 17 8.5 13.5 12"/><path d="M20 15.5H7"/><path d="M10.5 12 7 15.5 10.5 19"/></svg>
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.2 8.6h13.2"/><path d="M13.4 4.9 17.6 8.6l-4.2 3.7"/><path d="M19.8 15.4H6.6"/><path d="M10.6 11.7 6.4 15.4l4.2 3.7"/></svg>
             </span>
             <span class="menu-txt" data-i18n="menuMode">게임 모드</span>
           </div>
@@ -1947,24 +2236,29 @@
      Planet tiers (10 stages)
      ===================================================================== */
   /* v4.6.1: 1~10단계 색온도·채도·표면 특징 전면 구분 — 인접 단계는 색온도가 정반대
-     1 차콜-보라 바위 / 2 진주 크림 달 / 3 실버-스틸 블루 수성 / 4 레몬-허니 금성 /
-     5 오션블루+에메랄드 지구 / 6 벽돌 레드-코랄 화성 / 7 딥 코발트-시안 해왕성 /
-     8 크림-카라멜 토성 / 9 테라코타-버건디 목성 / 10 백열 황금 태양 */
+     v4.8: 실제 천문학 지름 순서로 재정렬 —
+     0/1 소행성(차콜-보라 바위) → 2 달(진주 크림, 3,474km) → 3 수성(실버-스틸 블루, 4,879km)
+     → 4 화성(벽돌 레드-코랄, 6,779km) → 5 금성(레몬-허니, 12,104km) → 6 지구(오션블루+에메랄드, 12,742km)
+     → 7 해왕성(딥 코발트-시안, 49,244km) → 8 토성(크림-카라멜, 116,460km)
+     → 9 목성(테라코타-버건디, 139,820km) → 10 태양(백열 황금, 1,392,700km).
+     물리 반지름 r 슬롯(32 < 40 < 48)은 단계와 함께 커지도록 그대로 맞춘다. */
   const TIERS = [null,
-    { name: '소행성', r: 15, glow: '#9d8cff', c1: '#8f92ba', c2: '#444368', c3: '#1d1b30', dust: '#b3aaff' },
-    { name: '달',     r: 20, glow: '#fff6dc', c1: '#fffef6', c2: '#ebe4d2', c3: '#a59b88', dust: '#fff6e0' },
-    { name: '수성',   r: 26, glow: '#8cc8ff', c1: '#c2d7f2', c2: '#7a95bf', c3: '#43577e', dust: '#b5d5ff' },
-    { name: '금성',   r: 32, glow: '#ffd84a', c1: '#fffbb0', c2: '#ffbe2a', c3: '#e6820e', dust: '#ffee8e' },
-    { name: '지구',   r: 40, glow: '#5fd8ff', c1: '#9ee8ff', c2: '#2478e6', c3: '#0a2a74', dust: '#8fe3ff' },
-    { name: '화성',   r: 48, glow: '#ff7e5c', c1: '#ffab8c', c2: '#e64832', c3: '#7e1c14', dust: '#ffa07f' },
+    { name: '소행성', r: 15, glow: '#9d8cff', c1: '#8f92ba', c2: '#444368', c3: '#1d1b30', dust: '#b3aaff' }, // 1
+    { name: '달',     r: 20, glow: '#fff6dc', c1: '#fffef6', c2: '#ebe4d2', c3: '#a59b88', dust: '#fff6e0' }, // 2 3,474km
+    { name: '수성',   r: 26, glow: '#8cc8ff', c1: '#c2d7f2', c2: '#7a95bf', c3: '#43577e', dust: '#b5d5ff' }, // 3 4,879km
+    { name: '화성',   r: 32, glow: '#ff7e5c', c1: '#ffab8c', c2: '#e64832', c3: '#7e1c14', dust: '#ffa07f' }, // 4 6,779km
+    { name: '금성',   r: 40, glow: '#ffd84a', c1: '#fffbb0', c2: '#ffbe2a', c3: '#e6820e', dust: '#ffee8e' }, // 5 12,104km
+    { name: '지구',   r: 48, glow: '#5fd8ff', c1: '#9ee8ff', c2: '#2478e6', c3: '#0a2a74', dust: '#8fe3ff' }, // 6 12,742km
     { name: '해왕성', r: 56, glow: '#3fe8ff', c1: '#7aa2ff', c2: '#1d47d6', c3: '#0b1472', dust: '#7be8ff' },
     { name: '토성',   r: 65, glow: '#ffd07a', c1: '#f4dca4', c2: '#ae7835', c3: '#5e3a12', dust: '#ffe3a8' },
     { name: '목성',   r: 74, glow: '#ff9c78', c1: '#ffe0d2', c2: '#c46e66', c3: '#7a2c3a', dust: '#ffc09e' },
     { name: '태양',   r: 85, glow: '#ffb02e', c1: '#fffde6', c2: '#ffc01c', c3: '#e05400', dust: '#ffd166' }
   ];
   const SPR_K = 1.75;
-  const MERGE_SCORE = [0, 0, 10, 25, 50, 100, 200, 350, 550, 800, 1200];
-  const SUPERNOVA_SCORE = 3000;
+  /* v4.8: 실제 크기 순서에 맞춘 합체 점수 상승 곡선 — 결과 행성 단계(2=달 … 10=태양):
+     10 → 25 → 60 → 120 → 240 → 480 → 900 → 1,600 → 2,800 (콤보·피버 배율은 그대로 곱한다) */
+  const MERGE_SCORE = [0, 0, 10, 25, 60, 120, 240, 480, 900, 1600, 2800];
+  const SUPERNOVA_SCORE = 4000;
   /* ---- black hole (super-nova & dropped item) ---- */
   const ORB_R = 21;               // dropped black-hole marble radius
   const HOLE_ITEM_R = 26;         // item black hole core radius
@@ -1981,6 +2275,13 @@
   const NOVA_PULL_R = 240;
   const NOVA_MAX_ABSORB = 8;
   const NOVA_ABSORB_SCORE = 250;  // × planet tier × combo
+  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 5% 확률, 블랙홀 아이템의 정확히 2배 파워 */
+  const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
+  const NEUTRON_CHANCE = 0.05;      // 5% 등장 확률
+  const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
+  const NEUTRON_PULL_R = ITEM_PULL_R * 2;            // 330 = 블랙홀 아이템(165)의 2배
+  const NEUTRON_MAX_ABSORB = ITEM_MAX_ABSORB * 2;    // 8개 = 2×4, 두 파도(4+4) 연쇄 흡입
+  const NEUTRON_ABSORB_SCORE = ITEM_ABSORB_SCORE * 2;  // 행성당 240 × tier × combo × 피버
 
   /* =====================================================================
      DOM
@@ -2087,6 +2388,8 @@
   const avatarGrid = document.getElementById('avatarGrid');
   // v4.5 refs: country 1:1 VS
   const vsBar = document.getElementById('vsBar');
+  const btnVs = document.getElementById('btnVs');   // v4.8: 상단 VS 카툰 버튼
+  const vsBtnFlag = document.getElementById('vsBtnFlag');
   const vsWho = document.getElementById('vsWho');
   const vsNum = document.getElementById('vsNum');
   const vsFill = document.getElementById('vsFill');
@@ -2228,12 +2531,18 @@
       danger: function (s) { return '위험! 데드라인 초과 ' + s + '초'; },
       revivePop: '이어하기!',
       chargePop: '충전 완료!',
+      holePlus: function (n) { return '블랙홀 +' + n + '!'; },
+      tripleJump: '트리플 점프!',
+      triplePlus: '+2',
+      bigbang: '빅뱅! 올클리어!',
+      neutronTag: '5%! 중성자별',
+      neutronPop: '중성자별! x2 파워!',
       timerUnit: '초',
       secDaily: '📅 오늘의 미션',
       msn1: '머지 15회',
       msn1Sub: function (v) { return '진행 ' + v + ' / 15'; },
       msn2: '지구 만들기',
-      msn2Sub: '지구(5단계)를 한 번 만들기',
+      msn2Sub: '지구(6단계)를 한 번 만들기',
       msn3: '3초 챌린지 1판',
       msn3Sub: '3초 챌린지 모드에서 한 판 완료',
       msnDone: '완료!',
@@ -2379,6 +2688,7 @@
       avatar_comet: '혜성',
       toastAvatar: function (name) { return name + ' 아바타 적용!' },
       /* ---- v4.5: 국가 지정 1:1 VS 대결 ---- */
+      vsBtn: '국가 1:1 VS 대결',
       vsCardTitle: '⚔️ 국가 1:1 대결',
       vsCardSub: '원하는 나라 유저와 1:1!',
       vsSelectAria: '대결할 나라 선택',
@@ -2428,12 +2738,18 @@
       danger: function (s) { return 'Danger! Over line ' + s + 's'; },
       revivePop: 'Continue!',
       chargePop: 'Charged!',
+      holePlus: function (n) { return 'BLACK HOLE +' + n + '!'; },
+      tripleJump: 'TRIPLE JUMP!',
+      triplePlus: '+2',
+      bigbang: 'BIG BANG! ALL CLEAR!',
+      neutronTag: '5%! Neutron Star',
+      neutronPop: 'NEUTRON STAR! 2x!',
       timerUnit: 's',
       secDaily: "📅 Today's Missions",
       msn1: 'Merge 15 times',
       msn1Sub: function (v) { return v + ' / 15 done'; },
       msn2: 'Make Earth',
-      msn2Sub: 'Create Earth (tier 5) once',
+      msn2Sub: 'Create Earth (tier 6) once',
       msn3: 'Play 1 3s Rush round',
       msn3Sub: 'Finish one 3s Rush round',
       msnDone: 'Done!',
@@ -2579,6 +2895,7 @@
       avatar_comet: 'Comet',
       toastAvatar: function (name) { return name + ' avatar applied!' },
       /* ---- v4.5: country 1:1 VS ---- */
+      vsBtn: 'Country 1:1 VS',
       vsCardTitle: '⚔️ Country 1:1 VS',
       vsCardSub: 'Duel a player from any country',
       vsSelectAria: 'Choose a country to duel',
@@ -2615,9 +2932,10 @@
     return v.apply(null, args);
   }
 
+  /* v4.8: 실제 크기순 인덱스 — 4 화성 · 5 금성 · 6 지구 */
   const TIER_NAMES = {
-    ko: [null, '소행성', '달', '수성', '금성', '지구', '화성', '해왕성', '토성', '목성', '태양'],
-    en: [null, 'Asteroid', 'Moon', 'Mercury', 'Venus', 'Earth', 'Mars', 'Neptune', 'Saturn', 'Jupiter', 'Sun']
+    ko: [null, '소행성', '달', '수성', '화성', '금성', '지구', '해왕성', '토성', '목성', '태양'],
+    en: [null, 'Asteroid', 'Moon', 'Mercury', 'Mars', 'Venus', 'Earth', 'Neptune', 'Saturn', 'Jupiter', 'Sun']
   };
   function tierName(tier) {
     const a = TIER_NAMES[lang] || TIER_NAMES.ko;
@@ -2834,6 +3152,9 @@
   let combo = 0, lastMergeTime = -10, mergesThisGame = 0, maxTierThisGame = 0;
   let nextChargeAt = 2000;
   let charges = { shake: 1, hole: 1 };
+  /* v4.8: 블랙홀 드롭 획득 규칙 — 게임 시작 1개. 2,000점 자동 충전 없음.
+     추가 획득은 오직 태양+태양 합체(초신성 소멸) 시 +1 (점수 마일스톤·목성 합체 지급 없음). 최대 9개. */
+  const HOLE_MAX = 9;
   let prevBest = storedBest;
 
   let ready = false, spawnTimer = 0.25, currentTier = 1, nextTier = 2;
@@ -2844,6 +3165,7 @@
   let shakeT = 0, shakeDur = 0.75, shakeDir = 1, gx = 0, shakeMag = 0, flash = 0;
   let holes = [];        // active black holes (super-nova & dropped item)
   let orbs = [];         // dropped black-hole marbles in flight
+  let neutronWaves = []; // v4.8: 중성자별 연쇄 흡입 파도 [{x,y,delay,idx}]
   let holeSeq = 1;
   let armed = false;     // next drop is armed as the black-hole item
   let banner = null;     // single fixed slot for the "XX 등장!" banner
@@ -2991,6 +3313,46 @@
     [1568, 1318.5, 1046.5].forEach((f, i) => tone(f, 0.2, { type: 'triangle', vol: 0.05, delay: 0.05 + 0.055 * i }));
     const arp = [659.25, 783.99, 1046.5, 1318.5, 1568, 2093];
     arp.forEach((f, i) => tone(f, 0.22, { type: 'sine', vol: 0.07, delay: 0.24 + 0.055 * i }));
+  }
+  /* v4.8: 트리플 점프 — 한 단계 건너뛰는 화려한 상승 차임 */
+  function sfxTriple(nt, cb) {
+    const base = 392 * Math.pow(2, clamp((nt - 2) * 1.4 + Math.min(4, (cb || 1) - 1), 0, 24) / 12);
+    tone(base * 1.5, 0.11, { type: 'sine', vol: 0.16, to: base * 0.7, attack: 0.006 });
+    tone(base, 0.15, { type: 'triangle', vol: 0.13, to: base * 0.88, delay: 0.006 });
+    noiseBurst(0.07, { vol: 0.055, type: 'bandpass', f0: 700 + nt * 70, f1: 240, q: 1.4 });
+    [0, 4, 7, 12, 16].forEach(function (st, i) {
+      tone(base * Math.pow(2, (1 + st) / 12), 0.2, { type: i % 2 ? 'triangle' : 'sine', vol: 0.085 - i * 0.006, delay: 0.05 + 0.052 * i });
+    });
+    tone(base * 4, 0.3, { type: 'sine', vol: 0.05, delay: 0.3 });
+    if (nt >= 6) tone(120 - nt * 4, 0.22, { type: 'sine', vol: 0.09, to: 44 });
+  }
+  /* v4.8: 빅뱅! 올클리어 — 웅장한 폭발 + 상승 차임 */
+  function sfxBigBang() {
+    noiseBurst(1.35, { vol: 0.42, type: 'lowpass', f0: 2400, f1: 50 });
+    noiseBurst(0.7, { vol: 0.24, type: 'highpass', f0: 2000, f1: 5600, delay: 0.02 });
+    tone(110, 1.2, { type: 'sawtooth', vol: 0.15, to: 32, attack: 0.004 });
+    tone(220, 1.0, { type: 'triangle', vol: 0.11, to: 44 });
+    [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach(function (f, i) {
+      tone(f, 0.9, { type: 'sine', vol: 0.08, delay: 0.03 * i });
+    });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093, 2637].forEach(function (f, i) {
+      tone(f, 0.24, { type: 'sine', vol: 0.075, delay: 0.3 + 0.05 * i });
+    });
+    tone(1046.5, 0.5, { type: 'triangle', vol: 0.06, delay: 0.34 });
+    tone(1568, 0.45, { type: 'sine', vol: 0.05, delay: 0.38 });
+  }
+  /* v4.8: 중성자별 — 묵직한 저음 폭발 + 펄사 전기 지지직, 파도마다 흡입음 */
+  function sfxNeutronBurst() {
+    noiseBurst(0.55, { vol: 0.3, type: 'lowpass', f0: 1500, f1: 70 });
+    noiseBurst(0.22, { vol: 0.14, type: 'highpass', f0: 2600, f1: 5200, delay: 0.015 });
+    tone(82, 0.5, { type: 'sawtooth', vol: 0.13, to: 36, attack: 0.004 });
+    tone(164, 0.4, { type: 'triangle', vol: 0.09, to: 52 });
+    tone(1320, 0.16, { type: 'square', vol: 0.045, to: 660, delay: 0.01 });
+    [880, 1174.7, 1568].forEach(function (f, i) { tone(f, 0.2, { type: 'sine', vol: 0.055, delay: 0.08 + i * 0.05 }); });
+  }
+  function sfxNeutronSuck(idx) {
+    noiseBurst(0.2, { vol: 0.1, type: 'bandpass', f0: 900 + idx * 400, f1: 240, q: 1.8 });
+    tone(520 + idx * 140, 0.18, { type: 'sine', vol: 0.07, to: 130 });
   }
   function sfxNovaCore() {
     // super-nova collapse: bright implosion opening the black hole
@@ -3372,9 +3734,10 @@
      아이콘(진화 바·NEXT·아바타·랭킹)과 게임 본체의 실시간 표정이 같은 함수를
      쓴다. 상황별 리액티브(happy/hurt/danger/near/fall)는 drawLiveFace에서 우선.
      ===================================================================== */
+  /* v4.8: 실제 크기순 인덱스(4 화성 · 5 금성 · 6 지구)에 맞춘 고유 표정 이름 */
   const SIG_FACE_NAMES = [null,
-    'asteroid-curious', 'moon-shy-smile', 'mercury-wink', 'venus-sassy', 'earth-laugh',
-    'mars-confident', 'neptune-cold-shiver', 'saturn-sleepy', 'jupiter-big-laugh', 'sun-angry'];
+    'asteroid-curious', 'moon-shy-smile', 'mercury-wink', 'mars-confident', 'venus-sassy',
+    'earth-laugh', 'neptune-cold-shiver', 'saturn-sleepy', 'jupiter-big-laugh', 'sun-angry'];
 
   function drawFace(g, R, tier) { drawSigFace(g, R, tier, undefined, 0, false); }
 
@@ -3507,7 +3870,7 @@
     g.beginPath(); g.moveTo(R * 0.12, R * 0.25); g.lineTo(R * 0.12, R * 0.3); g.stroke();
   }
 
-  /* 4 금성 — 새침/도도 (반쯤 감은 시크한 눈 + 작은 ω 입) */
+  /* 5 금성 — 새침/도도 (반쯤 감은 시크한 눈 + 작은 ω 입) */
   function sigVenus(g, R, ink, blink) {
     drawFaceBlush(g, R, 4);
     const ex = R * 0.3, ey = -R * 0.03;
@@ -3533,7 +3896,7 @@
     g.beginPath(); g.arc(R * 0.065, R * 0.225, R * 0.066, Math.PI * 0.02, Math.PI * 0.98); g.stroke();
   }
 
-  /* 5 지구 — 활짝 웃는 얼굴 (반짝이는 밝은 눈 + 환한 큰 웃음 + 볼터치) */
+  /* 6 지구 — 활짝 웃는 얼굴 (반짝이는 밝은 눈 + 환한 큰 웃음 + 볼터치) */
   function sigEarth(g, R, ink, blink) {
     drawFaceBlush(g, R, 5);
     const ex = R * 0.3, ey = -R * 0.08;
@@ -3577,7 +3940,7 @@
     drawSparkle(g, -R * 0.84, -R * 0.2, R * 0.075);
   }
 
-  /* 6 화성 — 열정/씩씩 (살짝 힘준 눈썹 + 자신만만한 미소) */
+  /* 4 화성 — 열정/씩씩 (살짝 힘준 눈썹 + 자신만만한 미소) */
   function sigMars(g, R, ink, blink) {
     drawFaceBlush(g, R, 6);
     const ex = R * 0.3, ey = -R * 0.05;
@@ -3776,9 +4139,9 @@
       case 1: sigAsteroid(g, R, ink, blink); break;
       case 2: sigMoon(g, R, ink, blink); break;
       case 3: sigMercury(g, R, ink, blink); break;
-      case 4: sigVenus(g, R, ink, blink); break;
-      case 5: sigEarth(g, R, ink, blink); break;
-      case 6: sigMars(g, R, ink, blink); break;
+      case 4: sigMars(g, R, ink, blink); break;
+      case 5: sigVenus(g, R, ink, blink); break;
+      case 6: sigEarth(g, R, ink, blink); break;
       case 7: sigNeptune(g, R, ink, blink); break;
       case 8: sigSaturn(g, R, ink, blink); drawSigSaturnZzz(g, R, now, id); break;
       case 9: sigJupiter(g, R, ink, blink); break;
@@ -4488,10 +4851,10 @@
         g.closePath(); g.fill();
       }
     }
-    // v4.6.1: 3(수성)·4(금성)·7(해왕성) 은은한 컬러 후광
-    if (tier === 3 || tier === 4 || tier === 7) {
-      const ar = tier === 3 ? R * 1.5 : (tier === 4 ? R * 1.52 : R * 1.48);
-      const ac = tier === 3 ? '150,205,255' : (tier === 4 ? '255,214,90' : '70,232,255');
+    // v4.6.1/v4.8: 3(수성)·5(금성)·7(해왕성) 은은한 컬러 후광
+    if (tier === 3 || tier === 5 || tier === 7) {
+      const ar = tier === 3 ? R * 1.5 : (tier === 5 ? R * 1.52 : R * 1.48);
+      const ac = tier === 3 ? '150,205,255' : (tier === 5 ? '255,214,90' : '70,232,255');
       const ag = g.createRadialGradient(0, 0, R * 0.9, 0, 0, ar);
       ag.addColorStop(0, 'rgba(' + ac + ',0.46)');
       ag.addColorStop(0.55, 'rgba(' + ac + ',0.16)');
@@ -4513,9 +4876,9 @@
       case 1: featAsteroid(g, R, rnd); break;
       case 2: featMoon(g, R, rnd); break;
       case 3: featMercury(g, R, rnd); break;
-      case 4: featVenus(g, R, rnd); break;
-      case 5: featEarth(g, R, rnd); break;
-      case 6: featMars(g, R, rnd); break;
+      case 4: featMars(g, R, rnd); break;   // v4.8: 실제 크기순 — 4 화성
+      case 5: featVenus(g, R, rnd); break;  // 5 금성
+      case 6: featEarth(g, R, rnd); break;  // 6 지구
       case 7: featNeptune(g, R, rnd); break;
       case 8: featSaturn(g, R, rnd); break;
       case 9: featJupiter(g, R, rnd); break;
@@ -4541,7 +4904,7 @@
 
     // atmosphere rim
     g.save();
-    const rimA = (tier === 3 || tier === 7) ? 0.88 : (tier === 4 ? 0.72 : 0.5);
+    const rimA = (tier === 3 || tier === 7) ? 0.88 : (tier === 5 ? 0.72 : 0.5);
     g.lineWidth = Math.max(1, R * ((tier === 3 || tier === 7) ? 0.06 : 0.045));
     g.strokeStyle = hexA(T.glow, rimA);
     g.beginPath(); g.arc(0, 0, R - g.lineWidth * 0.3, 0, TAU); g.stroke();
@@ -4824,8 +5187,8 @@
       const T = TIERS[cur];
       evoTag.textContent = tierName(cur);
       evoTag.style.display = 'block';
-      evoTag.style.borderColor = T.glow;
-      evoTag.style.color = T.glow;
+      /* v4.8: 카툰 스티커 말풍선 — 행성 글로우는 포인트 광택으로만, 글자는 잉크색 유지 */
+      evoTag.style.setProperty('--evo-glow', T.glow);
       const evoRect = evoEl.getBoundingClientRect();
       const r = el.getBoundingClientRect();
       let left = r.left + r.width / 2 - evoRect.left;
@@ -4879,6 +5242,12 @@
     g.clearRect(0, 0, s, s);
     g.save();
     g.translate(s / 2, s / 2);
+    if (nextTier === NEUTRON_STAR) {
+      /* v4.8: NEXT 미리보기 — 한눈에 알아보는 펄사 중성자별 */
+      paintNeutronStar(g, s * 0.34, performance.now() / 1000);
+      g.restore();
+      return;
+    }
     const f = 0.235 + 0.03 * (clamp(nextTier, 1, 4) - 1);
     paintPlanet(g, nextTier, s * f);
     applySpriteTint(g, s, nextTier);
@@ -4900,6 +5269,8 @@
 
   function updateSoundBtn() {
     // v4.4: 스피커 SVG 아이콘 — .off 클래스가 음소거 슬래시·파형을 전환 (메뉴 팝업 행)
+    /* v4.8 버그 수정: ON 일 때 .on 을 함께 토글해야 민트/그린 3D 알약이 표시된다 (예전엔 .off 만 토글 → ON 인데 회색) */
+    btnSound.classList.toggle('on', soundOn);
     btnSound.classList.toggle('off', !soundOn);
     btnSound.setAttribute('aria-pressed', String(soundOn));
     if (sndState) sndState.textContent = soundOn ? 'ON' : 'OFF';
@@ -5188,7 +5559,7 @@
       addPopup(WORLD_W / 2, BANNER_Y, t('chargePop'), '#9ff8ff', 20, 1.0);
       sfxCharge();
     } else if (purpose === 'hole') {
-      charges.hole = Math.min(3, charges.hole + 1);
+      charges.hole = Math.min(HOLE_MAX, charges.hole + 1);
       updateTools();
       addPopup(WORLD_W / 2, BANNER_Y, t('chargePop'), '#9ff8ff', 20, 1.0);
       sfxCharge();
@@ -5401,7 +5772,7 @@
   }
   /* ---- v4.4: cosmic avatars (8 original badges) + optional google avatar_url ---- */
   const AVATARS = [
-    { id: 'earth', bg: ['#7fe6ff', '#2575e8', '#0a1d5e'], glow: '#7fe6ff', tier: 5 },
+    { id: 'earth', bg: ['#7fe6ff', '#2575e8', '#0a1d5e'], glow: '#7fe6ff', tier: 6 }, // v4.8: 지구 = 6단계
     { id: 'moon', bg: ['#fff7df', '#9a96c8', '#2a2458'], glow: '#fff3d0', tier: 2 },
     { id: 'saturn', bg: ['#ffe9a8', '#e09a45', '#3c1c48'], glow: '#ffd98f', tier: 8 },
     { id: 'sun', bg: ['#fff07a', '#ff8a2a', '#5a1600'], glow: '#ffb02e', tier: 10 },
@@ -6069,6 +6440,12 @@
     renderRankUi();
     if (rankTab === 'country') { fetchCountries(true); ensureVsPreview(false); } else fetchRanking(rankTab, true);
   }
+  /* v4.8: 상단 VS 버튼 — 국가 지정 1:1 대결 모달(국가 대항전 탭) 바로 열기 */
+  function openVsCard() {
+    if (adDemo || shopOpen || menuOpen) return;
+    rankTab = 'country';
+    openRank();
+  }
   function closeRank() {
     if (!rankOpen) return;
     rankOpen = false;
@@ -6297,11 +6674,17 @@
         vsBar.setAttribute('aria-hidden', 'true');
       }
       lastVsWho = ''; lastVsTxt = ''; lastVsPct = -1;
+      /* v4.8: VS 버튼 활성 표시 해제 */
+      if (btnVs) btnVs.classList.remove('active');
+      if (vsBtnFlag) { vsBtnFlag.hidden = true; vsBtnFlag.textContent = ''; }
       return;
     }
     vsBar.classList.add('show');
     vsBar.setAttribute('aria-hidden', 'false');
     vsBar.classList.toggle('win', !!vsMatch.won);
+    /* v4.8: VS 진행 중 — 버튼 반짝임 + 상대 국기 뱃지 */
+    if (btnVs) btnVs.classList.add('active');
+    if (vsBtnFlag) { vsBtnFlag.hidden = false; vsBtnFlag.textContent = flagOf(vsMatch.country); }
     const who = vsWhoText(vsMatch);
     if (force || who !== lastVsWho) { vsWho.textContent = who; lastVsWho = who; }
     const cur = Math.max(0, Math.round(displayScore));
@@ -6573,6 +6956,7 @@
     btnLang.setAttribute('aria-label', lang === 'en' ? 'Switch language KO / EN' : '언어 전환 KO / EN');
     btnShop.setAttribute('aria-label', t('shopTitle'));
     if (btnMenu) { btnMenu.setAttribute('aria-label', t('menuLabel')); btnMenu.title = t('menuLabel'); }
+    if (btnVs) { btnVs.setAttribute('aria-label', t('vsBtn')); btnVs.title = t('vsBtn'); }
     /* v4.7: 설정 모달 다이얼로그 라벨도 언어에 맞춰 갱신 (설정 / Settings) */
     var menuPanelEl = menuModal ? menuModal.querySelector('.menu-panel') : null;
     if (menuPanelEl) menuPanelEl.setAttribute('aria-label', t('menuLabel'));
@@ -6695,6 +7079,8 @@
   }
 
   function pickDropTier() {
+    /* v4.8: 약 5% 확률로 중성자별 특수 드롭 (일반 드롭 큐·NEXT 에 포함) */
+    if (Math.random() < NEUTRON_CHANCE) return NEUTRON_STAR;
     const s = score;
     const w = [Math.max(18, 38 - s / 300), 28, 20 + Math.min(6, s / 2000), 10 + Math.min(12, s / 700)];
     const tot = w[0] + w[1] + w[2] + w[3];
@@ -6736,6 +7122,22 @@
       }
       return true;
     }
+    /* v4.8: 한 방향으로만 밀어내며 빈 y를 찾는다. dir=-1 위로, dir=+1 아래로. 화면 밖이면 null */
+    function cascadeY(cx, y0, dir) {
+      let cy = y0;
+      for (let tries = 0; tries < 24; tries++) {
+        let hit = null;
+        for (const o of obstacles) {
+          if (Math.abs(cx - o.x) < hw + o.hw + padX && Math.abs(cy - o.y) < hh + o.hh + padY) {
+            if (!hit || (dir < 0 ? o.y > hit.y : o.y < hit.y)) hit = o;
+          }
+        }
+        if (!hit) return cy;
+        cy = dir < 0 ? hit.y - hit.hh - hh - padY - 1 : hit.y + hit.hh + hh + padY + 1;
+        if (cy < ymin || cy > ymax) return null;
+      }
+      return cy;
+    }
     const colStep = Math.max(46, Math.min(120, hw * 1.12));
     const rowStep = Math.max(32, Math.min(72, hh * 1.35));
     const xCands = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5];
@@ -6745,21 +7147,11 @@
       for (let c = 0; c < xCands.length; c++) {
         const cx = clamp(ax + xCands[c] * colStep, xmin, xmax);
         if (c > 0 && Math.abs(cx - ax) < 10) continue;
-        let py = startY;
-        let good = true;
-        for (let tries = 0; tries < 24; tries++) {
-          let hit = null;
-          for (const o of obstacles) {
-            if (Math.abs(cx - o.x) < hw + o.hw + padX && Math.abs(py - o.y) < hh + o.hh + padY) {
-              if (!hit || o.y > hit.y) hit = o; // lowest clash → smallest upward move
-            }
-          }
-          if (!hit) break;
-          py = hit.y - hit.hh - hh - padY - 1;
-          if (py < ymin) { good = false; break; }
-        }
-        if (!good) continue;
-        if (free(cx, py)) return { x: cx, y: py };
+        // v4.8: 위쪽 cascade 한 번, 막히면 아래쪽 cascade 한 번 (두 장애물 사이 핑퐁 방지)
+        const py = cascadeY(cx, startY, -1);
+        const py2 = py === null ? cascadeY(cx, startY, 1) : py;
+        if (py2 === null) continue;
+        if (free(cx, py2)) return { x: cx, y: py2 };
       }
     }
     // fallback: systematic brick-pattern grid sweep so crowded moments still
@@ -6806,7 +7198,10 @@
        안전 클램프하고 비율을 유지한 채 줄인다. 피크 스케일 1.42 + 랜덤 틸트(±8°)
        여유까지 포함해(inflate 1.5) 슬롯을 예약한다. */
     let rx = 0, ry = 0;
-    const inflX = burst ? 1.5 : 1, inflY = burst ? 1.5 : 1;
+    /* v4.8: 슬롯 예약은 정착 말풍선 크기(1.08배) 기준 — 피크 1.42배 순간의 짧은 겹침(~0.16초)은
+       만화 연출로 허용하고, 대신 점수·콤보·블랙홀 팝업이 서로 밀려나지 않게 자리를 아낀다.
+       가장자리 안전 클램프는 drawBurstPopup의 cx/cy 클램프(피크 1.42배)가 보장한다. */
+    const inflX = burst ? 1.08 : 1, inflY = burst ? 1.08 : 1;
     if (burst) {
       rx = m.w / 2 + size * 0.72;
       ry = m.h / 2 + size * 0.6;
@@ -6832,7 +7227,7 @@
     popups.push({
       x: px, y: py, vy: burst ? -78 : -48, life: 0, max: dur || 0.9, text: text, color: color, size: size,
       w: burst ? rx * 2 * inflX : m.w, h: burst ? ry * 2 * inflY : m.h,
-      rx: rx, ry: ry, spikes: spikes, comicPal: comicPal, exclaim: exclaim, comboN: comboN,
+      rx: rx, ry: ry, spikes: spikes, comicPal: comicPal, exclaim: exclaim, comboN: comboN, jump: (opts && opts.jump) || '',
       /* v4.2 burst fields */
       burst: burst,
       kind: kind,
@@ -6988,9 +7383,8 @@
     let charged = false;
     while (score >= nextChargeAt) {
       nextChargeAt += 2000;
-      charges.shake = Math.min(3, charges.shake + 1);
-      charges.hole = Math.min(3, charges.hole + 1);
-      charged = true;
+      /* v4.8: 2,000점 자동 충전은 중력 흔들기 전용(최대 3) — 블랙홀은 태양+태양 합체(초신성)로만 +1 */
+      if (charges.shake < 3) { charges.shake += 1; charged = true; }
     }
     if (charged) {
       updateTools();
@@ -7000,6 +7394,39 @@
         sfxCharge();
         addPopup(WORLD_W / 2, 170, chargeTxt, '#7df9ff', 20, 1.05);
       }
+    }
+  }
+
+  /* v4.8: 블랙홀 드롭 +1 지급 — 오직 태양+태양 합체(초신성 소멸) 시.
+     만화 폭발 팝업(블랙홀 +1! / BLACK HOLE +1!) + 반짝 + 충전음 + 하단 버튼 카운트(×N) 증가·팝 */
+  function grantHoleBonus(n) {
+    n = Math.max(0, Math.round(n || 1));
+    const before = charges.hole;
+    charges.hole = Math.min(HOLE_MAX, charges.hole + n);
+    updateTools();
+    bumpHoleBadge();
+    if (charges.hole > before) {
+      const cx = WORLD_W / 2, cy = 205;
+      addPopup(cx, cy, tf('holePlus', n), '#e8d8ff', 22, 1.2, {
+        burst: true, kind: 'holeplus', tier: 4, glow: '#b388ff', deep: '#2a0a4a',
+        sparks: 8, ring: true, comboN: 0, comicPal: 5, exclaim: 'BOOM!'
+      });
+      spawnRing(cx, cy, 22, '#c9a8ff', 4, 0.55);
+      spawnScoreSparks(cx, cy, 10, '#c9a8ff', 4);
+      sfxCharge();
+      haptic([12, 20]);
+    }
+  }
+  function bumpHoleBadge() {
+    if (chgHole) {
+      chgHole.classList.remove('bump');
+      void chgHole.offsetWidth;
+      chgHole.classList.add('bump');
+    }
+    if (btnHole) {
+      btnHole.classList.remove('pulse');
+      void btnHole.offsetWidth;
+      btnHole.classList.add('pulse');
     }
   }
 
@@ -7122,13 +7549,62 @@
     }
   }
 
+  /* v4.8: 합체 처리 — 같은 tier 접촉 그래프에서 연결 요소(클러스터)를 먼저 찾는다.
+     · 크기 ≥ 3 → 3개씩 묶어 트리플 머지(+2단계 점프, 태양 3개는 '빅뱅! 올클리어')
+     · 남은 접촉 쌍 → 기존 2개 합체
+     소비된 몸체는 dead + mergedIds 집합으로 표시해 같은 프레임 중복 합체를 막는다. */
   function processMerges() {
     const list = pendingMerges;
     pendingMerges = [];
+    if (!list.length) return;
+    const adj = {}, byId = {};
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i][0], b = list[i][1];
+      if (a.dead || b.dead || a.absorbed || b.absorbed || a.tier !== b.tier) continue;
+      byId[a.id] = a; byId[b.id] = b;
+      (adj[a.id] || (adj[a.id] = [])).push(b.id);
+      (adj[b.id] || (adj[b.id] = [])).push(a.id);
+    }
+    const seen = {}, mergedIds = {};
+    const ids = Object.keys(byId);
+    for (let i = 0; i < ids.length; i++) {
+      const startId = ids[i];
+      if (seen[startId] || byId[startId].dead) continue;
+      // BFS — 같은 tier끼리만 이어진 터치 클러스터
+      const comp = [];
+      const stack = [startId];
+      seen[startId] = true;
+      while (stack.length) {
+        const cid = stack.pop();
+        const cur = byId[cid];
+        if (!cur || cur.dead) continue;
+        comp.push(cur);
+        const nb = adj[cid] || [];
+        for (let k = 0; k < nb.length; k++) {
+          if (!seen[nb[k]] && byId[nb[k]] && !byId[nb[k]].dead) { seen[nb[k]] = true; stack.push(nb[k]); }
+        }
+      }
+      if (comp.length < 3) continue;
+      // 3개 우선 소비 (크기 6이면 두 번, 4·5면 3개 소비 후 나머지는 아래 쌍 처리로)
+      let ptr = 0;
+      while (comp.length - ptr >= 3) {
+        const trio = [];
+        while (trio.length < 3 && ptr < comp.length) {
+          const b = comp[ptr++];
+          if (!b.dead && !mergedIds[b.id]) trio.push(b);
+        }
+        if (trio.length < 3) break;
+        mergedIds[trio[0].id] = mergedIds[trio[1].id] = mergedIds[trio[2].id] = 1;
+        mergeTriple(trio[0], trio[1], trio[2]);
+        if (pendingMerges.length) pendingMerges = [];   // 빅뱅 등으로 보드가 비었을 때 잔여 합체 무효
+      }
+    }
     for (let i = 0; i < list.length; i++) {
       const a = list[i][0], b = list[i][1];
       if (a.dead || b.dead || a.absorbed || b.absorbed) continue;
+      if (mergedIds[a.id] || mergedIds[b.id]) continue;
       if (a.tier !== b.tier) continue;
+      mergedIds[a.id] = mergedIds[b.id] = 1;
       mergeBodies(a, b);
     }
     bodies = bodies.filter(function (b) { return !b.dead; });
@@ -7217,6 +7693,8 @@
       showBanner(t('supernova'), '#ffe08a', 1.7, 34, { kind: 'supernova', tier: 10 });
       addScorePopup(mx, my + 10, gain, 26, 1.35, { boost: 1 });
       if (combo >= 2) addComboPopup(mx, my + 46, combo, 22);
+      /* v4.8: 태양+태양 → 초신성 소멸 시 블랙홀 드롭 +1 (유일한 추가 획득 조건) */
+      grantHoleBonus(1);
       spawnBurst(mx, my, 10, 58);
       spawnBurst(mx, my, 9, 28);
       spawnRing(mx, my, 42, '#fff7d0', 10, 0.55);
@@ -7258,7 +7736,7 @@
     gainMeta = { kind: 'merge', tier: nt };
     addScore(gain);
     addCoins((1 + Math.floor(nt / 3) + (combo >= 2 ? 1 : 0)) * fm, nt >= 5 || combo >= 2);
-    if (nt >= 5) progressDaily('e', 1);
+    if (nt >= 6) progressDaily('e', 1);   // v4.8: 지구 = 6단계
     /* v4.7: 토성(8) 이상 고단계 합체는 22ms(≤25ms) 마이크로 임팩트 + 미세 별가루.
        히트스톱은 스텝 루프만 잠시 멈추고 고정 STEP 물리는 그대로라 물리 깨짐 0건. */
     if (nt >= 8) {
@@ -7286,6 +7764,106 @@
     sfxMerge(nt, combo);
     /* v4.7: 햅틱 — 일반 합체 [10], 3연쇄+/고단계 [16] (태양·초신성은 [25,20,35]) · 음소거 시 OFF */
     haptic((combo >= 3 || nt >= 7) ? [16] : [10]);
+  }
+
+  /* =====================================================================
+     v4.8: 트리플 머지 — 같은 tier 3개(터치 클러스터 ≥ 3)를 한꺼번에 소비해
+     min(tier + 2, 10) 행성 생성(+2단계 점프). 기본 2개 합체 점수의 2.5배 보너스.
+     태양(10) 3개는 '빅뱅! 올클리어' — 보드의 모든 행성 삭제 + 블랙홀 +1 (1회).
+     ===================================================================== */
+  function mergeTriple(a, b, c) {
+    const tier = a.tier;
+    if (tier === 10) { bigBang(a, b, c); return; }
+    a.dead = true; b.dead = true; c.dead = true;
+    const im = a.m + b.m + c.m;
+    const mx = (a.x * a.m + b.x * b.m + c.x * c.m) / im;
+    const my = (a.y * a.m + b.y * b.m + c.y * c.m) / im;
+    const vx = (a.vx * a.m + b.vx * b.m + c.vx * c.m) / im;
+    const vy = (a.vy * a.m + b.vy * b.m + c.vy * c.m) / im;
+    bumpCombo();
+    mergesThisGame += 3;
+    totalMerges += 3;
+    LS.set('cosmo_merges', totalMerges);
+    progressDaily('m', 3);
+    const nt = Math.min(tier + 2, 10);
+    const nb = makeBody(nt, mx, my);
+    nb.vx = vx; nb.vy = vy - 44; nb.omega = (a.omega + b.omega + c.omega) / 3;
+    nb.popT = 0.0001;            // 뻥! 팝 곡선
+    nb.happyT = 0.6;             // 트리플 점프 직후 행복 별눈
+    nb.sx = 0.9; nb.sy = 1.14;   // 한 단계 더 큰 젤리 킥
+    bodies.push(nb);
+    const fm = feverMul();
+    /* 기본 2개 합체 점수의 2.5배 보너스 × 콤보 × 피버 */
+    const gain = Math.round(MERGE_SCORE[nt] * 2.5 * combo * fm);
+    gainMeta = { kind: 'triple', tier: nt };
+    addScore(gain);
+    addCoins((2 + Math.floor(nt / 3) + (combo >= 2 ? 1 : 0)) * fm, true);
+    if (nt >= 6) progressDaily('e', 1);
+    if (nt >= 8) spawnStardust(mx, my, nt);
+    triggerHitstop(0.022, mx, my);   // 22ms 마이크로 임팩트
+    if (nt > maxTierThisGame) {
+      maxTierThisGame = nt;
+      if (nt > savedMaxTier) { savedMaxTier = nt; LS.set('cosmo_max_tier', nt); }
+      updateEvo();
+      showBanner(tf('bannerAppear', tierName(nt)), TIERS[nt].glow, 1.15, 20, { kind: 'appear', tier: nt });
+    }
+    spawnBurst(mx, my, nt, 16 + nt * 3);
+    spawnRing(mx, my, TIERS[nt].r * 0.7, TIERS[nt].glow, 3, 0.5);
+    spawnRing(mx, my, TIERS[nt].r * 0.95, '#fff3a8', 2.6, 0.72);
+    /* 만화 폭발 팝업: 트리플 점프! + '+2' 단계 배지 + 점수 팝업 */
+    addPopup(mx, my - TIERS[nt].r * 0.55, t('tripleJump'), '#fff3a8', 24, 1.3, {
+      burst: true, kind: 'triple', tier: 5, glow: '#ff9f1c', deep: '#4a1a00',
+      sparks: 10, ring: true, rainbow: false, comboN: combo, comicPal: 3, exclaim: 'BOOM!', jump: t('triplePlus')
+    });
+    addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: nt >= 8 ? 0.6 : 0 });
+    if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.55 - 26, combo, 17 + combo * 1.6);
+    shakeMag = Math.min(16, Math.max(shakeMag, 2.5 + nt * 0.8 + combo * 0.5));
+    sfxTriple(nt, combo);
+    haptic([20, 15, 25]);
+  }
+
+  /* v4.8: 빅뱅! 올클리어 — 태양 3개 동시 합체. 보드의 모든 행성을 삭제(대기 행성 cur/NEXT는 유지),
+     블랙홀 +1 (1회), 초신성 점수 + 삭제된 행성당 800점 보너스. */
+  function bigBang(a, b, c) {
+    bumpCombo();
+    mergesThisGame += 3;
+    totalMerges += 3;
+    LS.set('cosmo_merges', totalMerges);
+    progressDaily('m', 3);
+    const im = a.m + b.m + c.m;
+    const mx = (a.x * a.m + b.x * b.m + c.x * c.m) / im;
+    const my = (a.y * a.m + b.y * b.m + c.y * c.m) / im;
+    let cleared = 0;
+    for (const o of bodies) {
+      if (o.dead || o.absorbed) continue;
+      o.dead = true; cleared++;
+      if (o !== a && o !== b && o !== c) spawnBurst(o.x, o.y, Math.min(o.tier, 8), 6 + o.tier);
+    }
+    pendingMerges = [];   // 같은 프레임 잔여 합체 제거 — 보드에 남는 행성 0
+    const fm = feverMul();
+    /* 태양 2개 초신성 점수 + 삭제된 행성당 추가 보너스(800점) × 콤보 × 피버 */
+    const gain = Math.round((SUPERNOVA_SCORE + 800 * cleared) * combo * fm);
+    gainMeta = { kind: 'bigbang', tier: 10 };
+    addScore(gain);
+    addCoins(20 * fm, true);
+    grantHoleBonus(1);                  // 블랙홀 드롭 +1 — 클러스터당 정확히 1회
+    showBanner(t('bigbang'), '#ffe08a', 2.0, 30, { kind: 'bigbang', tier: 10 });
+    addScorePopup(mx, my, gain, 30, 1.5, { boost: 1 });
+    if (combo >= 2) addComboPopup(mx, my + 46, combo, 22);
+    spawnStardust(mx, my, 10);
+    spawnBurst(mx, my, 10, 64);
+    spawnBurst(mx, my, 9, 32);
+    spawnRing(mx, my, 46, '#fff7d0', 10, 0.6);
+    spawnRing(mx, my, 62, '#ffd166', 8, 1.0);
+    spawnRing(mx, my, 40, '#ff7be0', 6, 1.15);
+    spawnRing(mx, my, 26, '#ffffff', 5, 0.55);
+    spawnRing(mx, my, 32, '#b388ff', 5, 1.6);
+    flash = Math.max(flash, 0.62);      // 0.25초 안에 잦아드는 짧은 플래시
+    shakeMag = Math.max(shakeMag, 26);
+    triggerHitstop(0.03, mx, my);       // ≤ 30ms
+    sfxBigBang();
+    haptic([30, 20, 40, 20, 60]);
+    if (!ready) spawnTimer = Math.min(spawnTimer, 0.18);   // 다음 대기 행성을 곧바로
   }
 
   /* =====================================================================
@@ -7448,7 +8026,7 @@
       }
       if (hit || o.t > 3.5) {
         orbs.splice(i, 1);
-        detonateItemHole(o.x, o.y);
+        if (o.k === 'neutron') detonateNeutron(o.x, o.y); else detonateItemHole(o.x, o.y);
       }
     }
   }
@@ -7465,6 +8043,141 @@
     sfxBlackHoleBurst();
     haptic([40, 30, 60]);
   }
+
+  /* =====================================================================
+     v4.8: 중성자별(Neutron Star) — 약 5% 확률 특수 드롭, 블랙홀 2배 파워
+     ===================================================================== */
+  /* 만화풍 펄사 비주얼: 시안-화이트 코어 + 회전 양방향 제트 + 빠른 링 파동 + 굵은 잉크 외곽선 */
+  function paintNeutronStar(g, R, now) {
+    const t = now || 0;
+    g.save();
+    // 회전하는 양방향 펄사 제트 빛줄기
+    g.save();
+    g.rotate(t * 5.2);
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 2; k++) {
+      g.save();
+      g.rotate(k * Math.PI);
+      const beam = g.createLinearGradient(0, 0, R * 2.15, 0);
+      beam.addColorStop(0, 'rgba(225,252,255,0.95)');
+      beam.addColorStop(0.42, 'rgba(110,228,255,0.6)');
+      beam.addColorStop(1, 'rgba(60,180,255,0)');
+      g.fillStyle = beam;
+      g.beginPath();
+      g.moveTo(0, -R * 0.42);
+      g.lineTo(R * 2.35, -R * 0.17);
+      g.lineTo(R * 2.35, R * 0.17);
+      g.lineTo(0, R * 0.42);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+    // 빠른 링 파동 2겹
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 2; i++) {
+      const ph = (t * 1.7 + i * 0.5) % 1;
+      g.globalAlpha = (1 - ph) * 0.8;
+      g.strokeStyle = '#8cf2ff';
+      g.lineWidth = Math.max(1.4, R * 0.1 * (1 - ph));
+      g.beginPath(); g.arc(0, 0, R * (1.05 + ph * 0.95), 0, TAU); g.stroke();
+    }
+    g.restore();
+    // 자력 글로우
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const gl = g.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 2.15);
+    gl.addColorStop(0, 'rgba(150,245,255,0.78)');
+    gl.addColorStop(0.5, 'rgba(60,190,255,0.3)');
+    gl.addColorStop(1, 'rgba(40,140,255,0)');
+    g.fillStyle = gl;
+    g.beginPath(); g.arc(0, 0, R * 2.15, 0, TAU); g.fill();
+    g.restore();
+    // 시안-화이트 코어
+    const core = g.createRadialGradient(-R * 0.28, -R * 0.3, R * 0.08, 0, 0, R);
+    core.addColorStop(0, '#ffffff');
+    core.addColorStop(0.42, '#c9f8ff');
+    core.addColorStop(0.8, '#4fd8ff');
+    core.addColorStop(1, '#1f8fe8');
+    g.fillStyle = core;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+    // 굵은 만화 외곽선
+    g.strokeStyle = COMIC_INK; g.lineWidth = Math.max(1.6, R * 0.17); g.lineJoin = 'round';
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    // 볼록 광택
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath(); g.ellipse(-R * 0.32, -R * 0.36, R * 0.3, R * 0.17, -0.5, 0, TAU); g.fill();
+    g.restore();
+  }
+
+  /* 중성자별 낙하 오브가 착지 → 2회 연쇄 흡입 파도 예약 + 만화 폭발 팝업/충격파/플래시/사운드/햅틱 */
+  function detonateNeutron(x, y) {
+    const nx = clamp(x, 24, WORLD_W - 24), ny = clamp(y, DEAD_Y, WORLD_H - 20);
+    neutronWaves.push({ x: nx, y: ny, delay: 0, idx: 1 });
+    neutronWaves.push({ x: nx, y: ny, delay: 0.22, idx: 2 });
+    addPopup(nx, ny - 34, t('neutronPop'), '#e8fbff', 21, 1.25, {
+      burst: true, kind: 'neutron', tier: 5, glow: '#7df9ff', deep: '#06304a',
+      sparks: 10, ring: true, comboN: combo, comicPal: 0, exclaim: 'BOOM!'
+    });
+    spawnRing(nx, ny, 28, '#7df9ff', 6, 0.55);
+    spawnRing(nx, ny, 46, '#c8fbff', 4.5, 0.8);
+    spawnRing(nx, ny, 70, '#4fd8ff', 3.5, 1.05);
+    spawnBurst(nx, ny, 8, 30);
+    flash = Math.max(flash, 0.34);
+    shakeMag = Math.max(shakeMag, 12);
+    triggerHitstop(0.02, nx, ny);
+    sfxNeutronBurst();
+    haptic([25, 15, 35, 15, 45]);
+  }
+
+  function updateNeutronWaves(dt) {
+    for (let i = neutronWaves.length - 1; i >= 0; i--) {
+      const w = neutronWaves[i];
+      w.delay -= dt;
+      if (w.delay > 0) continue;
+      neutronWaves.splice(i, 1);
+      neutronAbsorbWave(w.x, w.y, w.idx);
+    }
+  }
+
+  /* 한 파도 = 최대 4개(두 파도 합 8 = 블랙홀 아이템 4개의 2배), 반경 330 = 165의 2배 */
+  function neutronAbsorbWave(x, y, idx) {
+    const pullR = NEUTRON_PULL_R, maxN = Math.max(1, Math.round(NEUTRON_MAX_ABSORB / 2));
+    const arr = [];
+    for (const b of bodies) {
+      if (b.dead || b.absorbed) continue;
+      const d = Math.hypot(b.x - x, b.y - y);
+      if (d - b.r > pullR) continue;
+      arr.push({ b: b, key: d + b.tier * 12 });
+    }
+    arr.sort(function (p, q) { return p.key - q.key; });
+    const n = Math.min(maxN, arr.length);
+    let sum = 0;
+    const fm = feverMul();
+    for (let i = 0; i < n; i++) {
+      const b = arr[i].b;
+      b.dead = true;
+      bumpCombo();
+      /* 블랙홀 아이템의 2배 점수 × 단계 × 콤보 × 피버(×2) */
+      const gain = Math.round(NEUTRON_ABSORB_SCORE * b.tier * combo * fm);
+      sum += gain;
+      gainMeta = { kind: 'neutron', tier: b.tier };
+      addScore(gain);
+      addCoins(3 * fm, false);
+      spawnBurst(b.x, b.y, Math.min(b.tier, 8), 6 + b.tier);
+      spawnStardust(b.x, b.y, Math.min(b.tier, 8));
+    }
+    if (n > 0) {
+      addScorePopup(x + (idx === 2 ? 16 : -14), y - 18 - idx * 30, sum, 18 + Math.min(10, n * 2), 0.95, { boost: n >= 5 ? 0.5 : 0 });
+      spawnRing(x, y, 18 + idx * 12, '#9ff4ff', 3.5, 0.5);
+      flash = Math.max(flash, 0.22);
+      shakeMag = Math.max(shakeMag, 9);
+      sfxNeutronSuck(idx);
+    }
+    bodies = bodies.filter(function (b) { return !b.dead; });
+  }
+
 
   function selectHoleCandidates(h) {
     h.selected = true;
@@ -7614,6 +8327,20 @@
       haptic(8);
       return;
     }
+    /* v4.8: 중성자별 드롭 — 블랙홀처럼 아이템 오브로 낙하, 착지 시 2배 파워 폭발 */
+    if (currentTier === NEUTRON_STAR) {
+      const nr = NEUTRON_DROP_R;
+      const nx = clamp(aimX, nr + 1, WORLD_W - nr - 1);
+      orbs.push({ id: uidSeq++, x: nx, y: DROP_Y, vy: 50, r: nr, t: 0, spin: 0, k: 'neutron' });
+      ready = false;
+      spawnTimer = 0.34;
+      if (!hintHidden) { hintHidden = true; hintEl.classList.add('hide'); }
+      spawnRing(nx, DROP_Y, 14, '#7df9ff', 3, 0.42);
+      spawnBurst(nx, DROP_Y, 3, 8);
+      sfxDrop();
+      haptic(10);
+      return;
+    }
     const tier = currentTier;
     const r = TIERS[tier].r;
     const x = clamp(aimX, r + 1, WORLD_W - r - 1);
@@ -7662,6 +8389,7 @@
 
     if (orbs.length) updateOrbs(dt);
     if (holes.length) updateHoles(dt);
+    if (neutronWaves.length) updateNeutronWaves(dt);
 
     physics(dt);
     if (!ready) {
@@ -7963,6 +8691,13 @@
   }
 
   function drawOrb(o, now) {
+    if (o.k === 'neutron') {
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      paintNeutronStar(ctx, o.r, now || o.t || 0);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(o.x, o.y);
     ctx.save();
@@ -8029,7 +8764,7 @@
   function drawReady(now) {
     const isArm = armed && charges.hole > 0;
     const tier = currentTier;
-    const r = isArm ? ORB_R : TIERS[tier].r;
+    const r = isArm ? ORB_R : (tier === NEUTRON_STAR ? NEUTRON_DROP_R : TIERS[tier].r);
     const x = clamp(aimX, r + 1, WORLD_W - r - 1);
     const bob = Math.sin(now * 2.6) * 1.6;
     drawGuide(x, r, now, isArm);
@@ -8044,6 +8779,46 @@
       ctx.beginPath(); ctx.arc(0, 0, r + 8 + Math.sin(now * 3.4) * 2, 0, TAU); ctx.stroke();
       ctx.restore();
       drawOrb({ x: x, y: DROP_Y + bob, r: r, spin: now * 2.2 }, now);
+      return;
+    }
+
+    /* v4.8: 중성자별 대기 — 시안 가이드 점선 + 회전 펄사 제트 + "5%! 중성자별" 스티커 */
+    if (tier === NEUTRON_STAR) {
+      drawGuide(x, r, now, false);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125,249,255,' + (aiming ? 0.95 : 0.6) + ')';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([9, 6]);
+      ctx.lineDashOffset = -now * 40;
+      ctx.beginPath(); ctx.moveTo(x, DROP_Y + r + 6); ctx.lineTo(x, WORLD_H - 6); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(x, DROP_Y + bob);
+      paintNeutronStar(ctx, r, now);
+      ctx.restore();
+      /* "5%! 중성자별" 스티커 말풍선 — 화면 경계 안으로 클램프한 월드 좌표에 그림 */
+      ctx.save();
+      const tag = t('neutronTag');
+      ctx.font = '800 12px Fredoka, Jua, Pretendard, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(tag).width + 18, th = 21;
+      /* 별 오른쪽(자리가 없으면 왼쪽)에 붙는 스티커 — 캔버스 위/옆으로 잘리지 않게 */
+      let tx = x + r + 10 + tw / 2;
+      if (tx + tw / 2 > WORLD_W - 4) tx = clamp(x - r - 10 - tw / 2, tw / 2 + 4, WORLD_W - tw / 2 - 4);
+      const ty = DROP_Y + 4;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = COMIC_INK; ctx.lineWidth = 2.4;
+      /* 말풍선 꼬리 (별 쪽) */
+      const side = tx >= x ? -1 : 1;
+      ctx.beginPath(); ctx.moveTo(tx + side * (tw / 2 - 6), ty - 5); ctx.lineTo(tx + side * (tw / 2 + 7), ty); ctx.lineTo(tx + side * (tw / 2 - 6), ty + 5); ctx.closePath();
+      ctx.fillStyle = '#bff6ff'; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(tx - tw / 2, ty - th / 2, tw, th, 10); else ctx.rect(tx - tw / 2, ty - th / 2, tw, th);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = COMIC_INK;
+      ctx.fillText(tag, tx, ty + 1);
+      ctx.restore();
       return;
     }
 
@@ -8223,7 +8998,10 @@
   function comicPaletteFor(kind, ti, comboN) {
     if (kind === 'combo') return comboN >= 5 ? 4 : 2;
     if (kind === 'nova' || kind === 'supernova' || kind === 'victory') return 5;
-    if (kind === 'hole' || kind === 'fever' || kind === 'vs') return 4;
+    if (kind === 'triple') return 3;
+    if (kind === 'bigbang') return 5;
+    if (kind === 'neutron') return 0;
+    if (kind === 'hole' || kind === 'holeplus' || kind === 'fever' || kind === 'vs') return 4;
     if (kind === 'appear') {
       if (ti >= 10) return 5;
       if (ti >= 9) return 3;
@@ -8244,6 +9022,7 @@
     if (kind === 'nova' || kind === 'supernova' || kind === 'victory') return 'BOOM!';
     if (kind === 'appear') return ti >= 8 ? 'BOOM!' : 'POP!';
     if (kind === 'hole') return ko ? '팡!' : 'BOOM!';
+    if (kind === 'holeplus' || kind === 'triple' || kind === 'bigbang' || kind === 'neutron') return 'BOOM!';
     if (kind === 'fever' || kind === 'vs') return 'BOOM!';
     if (ti >= 4) return 'BOOM!';
     if (ti >= 2) return ko ? '팡!' : 'POP!';
@@ -8405,7 +9184,7 @@
   }
 
   /* 공용 코어 — translate/rotate/scale 된 상태에서 로컬 좌표(rx, ry, size)로 그린다 */
-  function drawComicCore(c, rx, ry, spikes, seed, pal, text, size, color, exclaim, prog, rainbow, ring, glow, ti) {
+  function drawComicCore(c, rx, ry, spikes, seed, pal, text, size, color, exclaim, prog, rainbow, ring, glow, ti, jump) {
     if (ring) {
       const rk = clamp(prog, 0, 1);
       const ease = 1 - Math.pow(1 - rk, 2.4);
@@ -8477,6 +9256,45 @@
       c.restore();
       drawComicStar4(c, rx * 0.94, -ry * 0.6, Math.max(3, size * 0.16), 0.5, '#fff8c9', clamp(1 - prog * 0.6, 0, 1));
     }
+    // v4.8: '+2' 단계 점프 배지 (트리플 점프 전용) — 왼쪽 아래 미니 스타버스트 스티커
+    if (jump) {
+      const jt = clamp((prog - 0.04) / 0.34, 0, 1);
+      const js = 0.3 + 0.95 * (1 - Math.pow(1 - jt, 3)) + (jt > 0 && jt < 1 ? 0.12 * Math.sin(jt * 14) : 0);
+      const jw = size * 1.06, jh = size * 0.72;
+      c.save();
+      c.translate(-rx * 0.7, ry * 0.8);
+      c.rotate(-0.16);
+      c.scale(js, js);
+      c.beginPath();
+      const jn = 12;
+      for (let i = 0; i < jn; i++) {
+        const a = (i / jn) * TAU - Math.PI / 2;
+        const rr = (i % 2 === 0) ? 1 : 0.72;
+        const px = Math.cos(a) * jw * 0.5 * rr, py = Math.sin(a) * jh * 0.5 * rr;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+      c.lineJoin = 'miter';
+      c.fillStyle = '#FFE14D';
+      c.fill();
+      c.strokeStyle = COMIC_INK;
+      c.lineWidth = Math.max(2.4, size * 0.1);
+      c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '900 ' + (jh * 0.78).toFixed(1) + 'px Fredoka, Jua, Pretendard, sans-serif';
+      c.fillStyle = COMIC_INK;
+      c.fillText(jump, 0, jh * 0.04);
+      c.restore();
+    }
+  }
+
+  /* v4.8: 팝업 말풍선이 피크 스케일 1.42배에서도 화면 밖으로 잘리지 않도록 그리기 위치를 클램프 */
+  function comicClampPos(p) {
+    const rx = p.rx || 0, ry = p.ry || 0;
+    return {
+      x: clamp(p.x, rx * COMIC_PEAK + 2, Math.max(rx * COMIC_PEAK + 2, WORLD_W - rx * COMIC_PEAK - 2)),
+      y: clamp(p.y, ry * COMIC_PEAK + 2, Math.max(ry * COMIC_PEAK + 2, WORLD_H - ry * COMIC_PEAK - 2))
+    };
   }
 
   function drawBurstPopup(p, k, alpha) {
@@ -8487,15 +9305,15 @@
     const pal = comicPalette(p.comicPal);
     const rx = p.rx, ry = p.ry, spikes = p.spikes || 12;
     const prog = clamp(pop / (p.max * 0.62), 0, 1);
-    // 화면 경계 안으로 안전 클램프
-    const cx = clamp(p.x, rx * COMIC_PEAK + 2, Math.max(rx * COMIC_PEAK + 2, WORLD_W - rx * COMIC_PEAK - 2));
-    const cy = clamp(p.y, ry * COMIC_PEAK + 2, Math.max(ry * COMIC_PEAK + 2, WORLD_H - ry * COMIC_PEAK - 2));
+    // 화면 경계 안으로 안전 클램프 (피크 1.42배 포함)
+    const cp = comicClampPos(p);
+    const cx = cp.x, cy = cp.y;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(cx, cy);
     ctx.rotate(rot);
     ctx.scale(sc, sc);
-    drawComicCore(ctx, rx, ry, spikes, p.seed, pal, p.text, p.size, p.color, p.exclaim, prog, p.rainbow, p.ring, p.glow, ti);
+    drawComicCore(ctx, rx, ry, spikes, p.seed, pal, p.text, p.size, p.color, p.exclaim, prog, p.rainbow, p.ring, p.glow, ti, p.jump || '');
     // fever ×2 배지
     if (p.fever) {
       const bt = clamp(pop / 0.24, 0, 1);
@@ -8538,7 +9356,7 @@
     ctx.translate(WORLD_W / 2, BANNER_Y);
     ctx.rotate(rot);
     ctx.scale(sc, sc);
-    drawComicCore(ctx, b.rx, b.ry, b.spikes || 12, b.seed, pal, b.text, b.size, b.color, b.exclaim, prog, false, b.kind === 'supernova' || b.kind === 'fever', b.color, ti);
+    drawComicCore(ctx, b.rx, b.ry, b.spikes || 12, b.seed, pal, b.text, b.size, b.color, b.exclaim, prog, false, b.kind === 'supernova' || b.kind === 'fever' || b.kind === 'bigbang', b.color, ti, '');
     ctx.restore();
   }
 
@@ -8723,7 +9541,7 @@
 
   function newGame() {
     flushBest();
-    bodies = []; particles = []; rings = []; popups = []; pendingMerges = [];
+    bodies = []; particles = []; rings = []; popups = []; pendingMerges = []; neutronWaves = [];
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -8736,7 +9554,7 @@
     hitstopT = 0; punchT = 0;
     dropTimer = RUSH_TIME; lastTickSec = RUSH_TIME + 1;
     continueUsed = false;
-    holes = []; orbs = []; armed = false; banner = null; holeSeq = 1;
+    holes = []; orbs = []; neutronWaves = []; armed = false; banner = null; holeSeq = 1;
     best = mode === 'challenge' ? timeBest : storedBest;
     prevBest = best;
     aiming = false; pointerId = null; aimX = WORLD_W / 2;
@@ -8766,7 +9584,7 @@
     return (clientX - rect.left) / rect.width * WORLD_W;
   }
   function setAimFromClient(clientX) {
-    const r = armed ? ORB_R : (ready ? TIERS[currentTier].r : 20);
+    const r = armed ? ORB_R : (ready ? (currentTier === NEUTRON_STAR ? NEUTRON_DROP_R : TIERS[currentTier].r) : 20);
     aimX = clamp(clientToWorldX(clientX), r + 1, WORLD_W - r - 1);
   }
 
@@ -8806,7 +9624,7 @@
     if (state !== 'playing' || !ready) return;
     if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      const r = armed ? ORB_R : TIERS[currentTier].r;
+      const r = armed ? ORB_R : (currentTier === NEUTRON_STAR ? NEUTRON_DROP_R : TIERS[currentTier].r);
       aimX = clamp(aimX + (e.key === 'ArrowLeft' ? -16 : 16), r + 1, WORLD_W - r - 1);
       e.preventDefault();
     } else if (e.key === ' ' || e.key === 'Enter') {
@@ -8861,6 +9679,7 @@
     LS.set('cosmo_lang', lang);
     applyLang();
   });
+  if (btnVs) btnVs.addEventListener('click', function () { audioReady(); openVsCard(); });
   btnShop.addEventListener('click', function () { audioReady(); openShop(); });
   btnShopClose.addEventListener('click', function () { closeShop(); });
   shopModal.addEventListener('click', function (e) { if (e.target === shopModal) closeShop(); });
@@ -9087,7 +9906,7 @@
         overT: overT, soundOn: soundOn, aimX: aimX, armed: armed,
         bannerY: BANNER_Y,
         mode: mode, lang: lang, skin: skinId, coins: coins, timeBest: timeBest,
-        hitstopT: hitstopT, punchT: punchT, dropTimer: dropTimer,
+        hitstopT: hitstopT, punchT: punchT, dropTimer: dropTimer, flash: flash, shakeMag: shakeMag,
         daily: { date: dailyDate, m: daily.m, e: daily.e, c: daily.c },
         continueUsed: continueUsed, noAdsDemo: noAdsDemo, noAdsOwned: noAdsOwned, iapEnabled: IAP_ENABLED, nativeBridge: !!NATIVE, nativeAdPaused: nativeAdPaused, ownedSkins: ownedSkins.slice(),
         shopOpen: shopOpen, adDemo: adDemo ? { purpose: adDemo.purpose, t: adDemo.t } : null,
@@ -9113,13 +9932,18 @@
         shareFallbackText: shareFallbackText ? shareFallbackText.textContent : '',
         gainLog: gainLog.slice(), coinLog: coinLog.slice(),
         playstore: !!PFG, version: GAME_VERSION, nearCount: Object.keys(nearMergeMap).length,
-        orbs: orbs.map(function (o) { return { x: o.x, y: o.y, r: o.r, vy: o.vy, t: o.t }; }),
+        tierNames: TIERS.slice(1).map(function (t) { return t.name; }),
+        tierRadii: TIERS.slice(1).map(function (t) { return t.r; }),
+        mergeScores: MERGE_SCORE.slice(), supernovaScore: SUPERNOVA_SCORE, holeMax: HOLE_MAX,
+        neutronChance: NEUTRON_CHANCE, neutronStar: NEUTRON_STAR, neutronPullR: NEUTRON_PULL_R,
+        neutronMaxAbsorb: NEUTRON_MAX_ABSORB, neutronAbsorbScore: NEUTRON_ABSORB_SCORE, neutronWaves: neutronWaves.length,
+        orbs: orbs.map(function (o) { return { x: o.x, y: o.y, r: o.r, vy: o.vy, t: o.t, k: o.k || '' }; }),
         holes: holes.map(function (h) {
           return { id: h.id, kind: h.kind, x: h.x, y: h.y, t: h.t, dur: h.dur, R: h.R, pullR: h.pullR,
             selected: h.selected, list: h.list.length, scored: h.list.filter(function (e) { return e.scored; }).length,
             gainTotal: h.gainTotal };
         }),
-        popups: popups.map(function (p) { return { x: p.x, y: p.y, w: p.w, h: p.h, rx: p.rx || 0, ry: p.ry || 0, spikes: p.spikes || 0, comicPal: p.comicPal === undefined ? -1 : p.comicPal, exclaim: p.exclaim || '', tilt: p.rot || 0, text: p.text, life: p.life, max: p.max, color: p.color, size: p.size, burst: !!p.burst, kind: p.kind || 'plain', tier: p.tier, glow: p.glow, sparks: p.sparks, ring: !!p.ring, rainbow: !!p.rainbow, fever: !!p.fever }; }),
+        popups: popups.map(function (p) { const cp = p.burst ? comicClampPos(p) : { x: p.x, y: p.y }; return { x: p.x, y: p.y, dx: cp.x, dy: cp.y, w: p.w, h: p.h, rx: p.rx || 0, ry: p.ry || 0, spikes: p.spikes || 0, comicPal: p.comicPal === undefined ? -1 : p.comicPal, exclaim: p.exclaim || '', jump: p.jump || '', tilt: p.rot || 0, text: p.text, life: p.life, max: p.max, color: p.color, size: p.size, burst: !!p.burst, kind: p.kind || 'plain', tier: p.tier, glow: p.glow, sparks: p.sparks, ring: !!p.ring, rainbow: !!p.rainbow, fever: !!p.fever }; }),
         banner: banner ? { text: banner.text, life: banner.life, max: banner.max, size: banner.size, x: WORLD_W / 2, y: BANNER_Y, w: banner.rx * 2, h: banner.ry * 2, rx: banner.rx, ry: banner.ry, kind: banner.kind, tier: banner.tier, comicPal: banner.comicPal, exclaim: banner.exclaim, spikes: banner.spikes, tilt: banner.rot } : null,
         signatures: SIG_FACE_NAMES.slice(),
         comicPeak: COMIC_PEAK,
