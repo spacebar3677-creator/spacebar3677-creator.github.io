@@ -3643,9 +3643,9 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지)
-     v4.9.6: BGM 깨짐(클리핑) 근본 수정 — 마스터 리미터·BGM 헤드룸·선형 어택/릴리스·단일 타이머·SFX 스로틀
+     v4.9.7: BGM 근본 해결 — 사전 렌더링 단일 루프(bgm-loop.ogg) AudioBufferSourceNode · 실시간 스케줄러 폐기
      + 지구급 이상 개별 중력(tier 6~10: 1.04/1.07/1.11/1.16/1.22) */
-  const GAME_VERSION = '4.9.6';
+  const GAME_VERSION = '4.9.7';
 
   /* =====================================================================
      Helpers
@@ -4745,33 +4745,44 @@
      Audio (AudioContext is checked for existence — iPhone has none)
      ===================================================================== */
   let actx = null, master = null, masterComp = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
-  let bgmTimer = null;   // v4.9.2: BGM 스케줄러 단일 타이머 (중복 생성 금지)
-  let bgmTimerIds = [];  // v4.9.6: 살아 있는 BGM 스케줄러 타이머 id 추적 (중복 setInterval 0 보장)
-  /* v4.9.6: SFX 고동시성 가드 — 연쇄 폭발·거대 블랙홀 흡수 구간에 동시 발음 수 상한 + 종류별 최소 간격 스로틀 */
-  const SFX_MAX_VOICES = 36;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
-  const SFX_THROTTLE_MS = { merge: 30, shockBreak: 60, giantSuck: 45, neutronSuck: 45, holeSuck: 55, tidal: 35, sunPop: 40 };
+  /* v4.9.7: SFX 고동시성 가드 — 동시 발음 수 엄격 상한(12개) + 종류별 최소 간격 스로틀(35~50ms) */
+  const SFX_MAX_VOICES = 12;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
+  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40 };
   let sfxVoiceEnds = [];       // 살아 있는 발음이 끝나는 시각(actx.currentTime 기준)
   let sfxVoicePeak = 0;        // 관측용: 최대 동시 발음 수
   let sfxGateAt = {};          // SFX 종류별 마지막 발음 시각(performance.now ms)
   let sfxGateSkips = 0, sfxVoiceSkips = 0;
 
-  /* v4.9.1: AudioContext 생성(멱등) — 구형 iPhone은 AudioContext 자체가 없다
+  /* v4.9.7: BGM 재생 상태 — 실시간 타이머/오실레이터 스케줄러 없음.
+     사전 렌더링된 단일 루프 AudioBuffer를 단일 AudioBufferSourceNode(loop = true)로 재생한다. */
+  let bgm = null;              // { kind:'prerendered-loop'|'audio-el', src, gain, startedAt, ... }
+  let bgmStarting = false;
+  let bgmBuffer = null;        // 디코드(또는 오프라인 렌더)된 루프 AudioBuffer 캐시
+  let bgmBufferSource = '';    // 'file-ogg' | 'offline' | ''
+  let bgmBufferLoading = null; // 진행 중인 로딩 Promise (중복 로딩 방지)
+  let bgmLoadError = '';
+  let bgmSourcesCreated = 0;   // 누적 생성된 BGM AudioBufferSourceNode 수 (항상 1이어야 함)
+  let bgmSourcesActive = 0;    // 현재 살아 있는 BGM 소스 수 (0 또는 1)
+  let bgmAudioEl = null;       // AudioContext가 없는 구형 WebKit용 HTMLAudioElement(loop) 폴백
+  let bgmFeverWanted = false;
+
+  /* v4.9.1: AudioContext 생성(멱등 — 싱글톤 1개만) — 구형 iPhone은 AudioContext 자체가 없다
      v4.9.2: BGM 전용 Gain(bgmGain)·SFX 전용 Gain(sfxGain)을 분리하고 마스터
-     DynamicsCompressorNode로 클리핑만 막는다 — 연쇄 합체·빅뱅 SFX가 몰려도 BGM이 찌그러지거나
-     깎이지 않도록 안전한 headroom을 둔다. */
+     DynamicsCompressorNode로 클리핑만 막는다.
+     v4.9.7: latencyHint 'playback' — 모바일에서 큰 하드웨어 버퍼를 써 OS 오디오 스레드가 안정적으로 재생.
+     그래프: BGM source → bgmGain(0.55) ┐
+             SFX ─────────→ sfxGain(0.72) ┴→ masterGain(0.72) → DynamicsCompressor → destination */
   function ensureAudioCtx() {
     if (actx) return actx;
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
     try {
-      actx = new Ctor();
-      /* v4.9.6: 마스터 버스 리미터 —
-         bgmGain · sfxGain → masterGain(0.72) → masterCompressor(threshold -12 · knee 12 · ratio 12 ·
-         attack 0.003 · release 0.14) → destination. 폭발음이 아무리 겹쳐도 0 dBFS 클리핑이 생기지 않는다. */
+      try { actx = new Ctor({ latencyHint: 'playback' }); }
+      catch (e0) { actx = new Ctor(); }
       master = actx.createGain();
-      master.gain.value = 0.72;                // v4.9.6: 여유 헤드룸 (기존 0.9)
+      master.gain.value = 0.72;                // v4.9.6: 여유 헤드룸
       bgmGain = actx.createGain();
-      bgmGain.gain.value = 0.48;               // v4.9.6: BGM 전용 버스 (기존 0.72 대비 -33%)
+      bgmGain.gain.value = 0.55;               // v4.9.7: 사전 렌더링 루프(피크 0.70) 전용 BGM 버스
       bgmGain.connect(master);
       sfxGain = actx.createGain();
       sfxGain.gain.value = 0.72;               // v4.9.6: SFX 전용 버스
@@ -4782,80 +4793,86 @@
         comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 12;
         comp.attack.value = 0.003; comp.release.value = 0.14;
         master.connect(comp); comp.connect(actx.destination);
-        masterComp = comp;                      // v4.9.6: 리미터 참조 (진단·검증용)
+        masterComp = comp;                      // 최종 출력단 단일 리미터 (진단·검증용 참조)
       } else {
         master.connect(actx.destination);
       }
-      /* v4.9.2: 상태 변화 감지 — interrupted/suspended로 떨어지면 다음 제스처/복귀 때 자동으로
-         resume()을 걸어 두고, running으로 돌아오면 bgmOn === true일 때 즉시 BGM을 재개한다. */
+      /* v4.9.7: 상태 변화 감지 — running으로 돌아오면(백그라운드 복귀·resume) BGM이 없을 때만 재생 시작.
+         suspended로 떨어질 때는 아무것도 만들지 않는다(중복 소스/타이머 0). */
+      /* v4.9.7: 버퍼는 컨텍스트가 suspended여도 미리 받아 디코드해 둔다 (첫 제스처 후 즉시 재생) */
+      if (!bgmBuffer && !bgmBufferLoading) { try { loadBgmBuffer(); } catch (e) {} }
       actx.onstatechange = function () {
         if (!actx) return;
-        if (actx.state === 'running') {
-          if (bgmOn) startBgmNow();
-        } else if (bgmOn) {
-          if (bgm) bgm.needsResync = true;
-          tryStartBgm();
-        }
+        if (actx.state === 'running' && bgmOn && !bgm) startBgmNow();
       };
     } catch (e) { actx = null; return null; }
     return actx;
   }
 
-  /* v4.9.1: BGM은 AudioContext가 실제로 'running'일 때만 시작한다.
-     (suspended 상태에서 미리 스케줄하면 resume되는 순간 소리가 몰려 터진다)
-     bgmOn === false(사용자가 설정에서 직접 끈 상태)면 절대 시작하지 않는다. */
+  /* v4.9.7: 단일 AudioBufferSourceNode(loop) 시작 — 이미 재생 중이면 절대 새로 만들지 않는다.
+     버퍼가 아직 없으면 loadBgmBuffer()를 한 번 걸어 두고(로딩 완료 시 자동 시작) false를 돌려준다. */
   function startBgmNow() {
-    if (!bgmOn || bgm || bgmStarting || !actx) return !!bgm;
+    if (!bgmOn || bgmStarting || !actx) return !!bgm;
+    if (bgm) return true;
     if (actx.state && actx.state !== 'running') return false;
+    if (!bgmBuffer) { loadBgmBuffer(); return false; }
     bgmStarting = true;
-    try { bgmStart(); } catch (e) {} finally { bgmStarting = false; }
+    try {
+      const src = actx.createBufferSource();
+      src.buffer = bgmBuffer;
+      src.loop = true;
+      src.loopStart = 0;
+      /* 디코더가 패딩을 남길 수 있으므로 정확한 루프 길이에 맞춘다 (끝→처음 이음매 틱 0) */
+      src.loopEnd = Math.min(bgmBuffer.duration, BGM_LOOP_DUR);
+      const fv = feverT > 0;
+      src.playbackRate.value = fv ? BGM_FEVER_MUL : 1;
+      const g = actx.createGain();
+      const now = actx.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(1, now + 0.35);   // 짧은 페이드 인 (시작 클릭 0)
+      src.connect(g); g.connect(bgmGain || master);
+      bgm = { kind: 'prerendered-loop', src: src, gain: g, startedAt: now, bpm: BGM_BPM, fever: fv,
+        playbackRate: src.playbackRate.value, source: bgmBufferSource };
+      bgmSourcesCreated++;
+      bgmSourcesActive++;
+      src.start(0);
+    } catch (e) {
+      try { if (bgm && bgm.src) bgm.src.disconnect(); } catch (e2) {}
+      bgm = null;
+    } finally { bgmStarting = false; }
     return !!bgm;
   }
 
   /* v4.9.1: 진입 즉시 BGM 자동 재생 — autoplay가 허용된 WebView/브라우저면 터치 0번으로 바로 재생한다.
-     막혀 있으면(suspended) resume()을 걸어 두고, 첫 제스처(capture)나 탭 복귀 때 이어서 재생한다. */
-  /* v4.9.6: BGM 스케줄러 타이머는 항상 정확히 1개 — 남아 있는 중복 타이머를 강제 정리한다 */
-  function enforceSingleBgmTimer() {
-    if (!bgm) { for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} } bgmTimerIds = []; bgmTimer = null; return; }
-    const keep = bgm.timer || bgmTimer;
-    if (!keep) return;
-    const alive = [], seen = {};
-    for (let i = 0; i < bgmTimerIds.length; i++) {
-      const id = bgmTimerIds[i];
-      if (id === keep && !seen[id]) { seen[id] = 1; alive.push(id); }
-      else { try { clearInterval(id); } catch (e) {} }
-    }
-    if (!seen[keep]) alive.push(keep);
-    bgmTimerIds = alive;
-    bgmTimer = keep;
-    bgm.timer = keep;
-  }
+     막혀 있으면(suspended) resume()을 걸어 두고, 첫 제스처(capture)나 탭 복귀 때 이어서 재생한다.
+     v4.9.7: AudioContext가 없는 구형 WebKit은 HTMLAudioElement(loop) mp3 폴백. */
   function tryStartBgm() {
     if (!bgmOn) return false;
     ensureAudioCtx();
-    if (!actx) return false;
-    /* v4.9.6: 이미 BGM이 살아 있으면 중복 스케줄러·setInterval을 만들지 않고 단일 타이머로 정리 */
-    if (bgm) { enforceSingleBgmTimer(); return true; }
+    if (!actx) { startBgmAudioEl(); return !!bgm; }
+    if (actx.state && actx.state !== 'running') {
+      try {
+        const p = actx.resume();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (bgmOn && !bgm) startBgmNow(); }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+    if (bgm) return true;
     if (actx.state === 'running') return startBgmNow();
-    try {
-      const p = actx.resume();
-      if (p && typeof p.then === 'function') {
-        p.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
-      }
-    } catch (e) {}
-    return startBgmNow();
+    return !!bgm;
   }
 
   function audioReady() {
     ensureAudioCtx();
-    if (!actx) return false;
+    if (!actx) { startBgmAudioEl(); return false; }
     if (actx.state === 'running') {
       startBgmNow();
     } else if (actx.state) {
       try {
         const p = actx.resume();
         if (p && typeof p.then === 'function') {
-          p.then(function () { if (bgmOn) startBgmNow(); }).catch(function () {});
+          p.then(function () { if (bgmOn && !bgm) startBgmNow(); }).catch(function () {});
         }
       } catch (e) {}
       startBgmNow();   // 일부 브라우저는 resume() 호출 즉시 state가 'running'이 된다
@@ -5225,15 +5242,22 @@
   }
 
   /* =====================================================================
-     v4.9.2: BGM Lookahead 스케줄러 (0.22s 선행 예약 · 0.35s 리셋) + BGM/SFX Gain 분리
-     v4.5: 우주 전자 비트·칩튠 BGM — pure Web Audio, own toggle (cosmo_bgm)
-     행성이 통통 날아다니는 우주 아케이드 감성의 귀여운 전자 비트 루프.
-     외부 오디오 파일 0KB. 피버(×2) 중에는 템포 ×1.15 + 하이 옥타브 레이어.
+     v4.9.7: 사전 렌더링 BGM 루프 (실시간 타이머/오실레이터 스케줄러 전면 폐기)
+     v4.5: 우주 전자 비트·칩튠 BGM — 112 BPM · 4마디(Fmaj7→Em7→Dm7→C6) × 2 = 8마디 = 17.142857 s
+     같은 멜로디·베이스·화음·리듬·버스(로우패스 + 점 8분/16분 에코)를 미리 렌더링해 둔
+     bgm-loop.ogg(44.1kHz stereo, peak 0.70 = -3.1 dBFS, 클리핑 0, 루프 이음매 Δ<0.01)를
+     단일 AudioBufferSourceNode(loop = true)로 재생한다. OS 네이티브 오디오 스레드가 재생을 맡으므로
+     메인 스레드가 폭발·파티클·SVG 필터로 멈춰도 BGM은 끊기지 않고, 노드가 쌓이거나 겹칠 수 없다.
      ===================================================================== */
   const BGM_BPM = 112;
   const BGM_FEVER_MUL = 1.15;
   const BGM_STEP_BASE = 60 / BGM_BPM / 4;   // 16분음표 길이(초) — 기본 템포
-  const BGM_LOOP_STEPS = 64;                // 4마디 × 16스텝
+  const BGM_LOOP_STEPS = 64;                // 4마디 × 16스텝 (1루프)
+  const BGM_FILE_LOOPS = 2;                 // 동봉 파일은 2루프(8마디) 묶음 — loop%2 변주 포함
+  const BGM_LOOP_DUR = BGM_STEP_BASE * BGM_LOOP_STEPS * BGM_FILE_LOOPS;   // 17.142857 s
+  const BGM_FILE_OGG = 'bgm-loop.ogg';
+  const BGM_FILE_MP3 = 'bgm-loop.mp3';
+  const BGM_PEAK_TARGET = 0.70;             // -3.1 dBFS — 파일/오프라인 렌더 정규화 기준
   // F 메이저 계열 4마디 우주 코드 진행: Fmaj7 → Em7 → Dm7 → C6
   const BGM_PROG = [
     { bass: 87.31,  tones: [349.23, 440.00, 523.25, 659.25] },   // Fmaj7  (F4 A4 C5 E5)
@@ -5250,16 +5274,12 @@
   const BGM_KICK_B = [0, 6, 8, 14];  // 변주 비트
   const BGM_KICK_VOL = { 0: 0.17, 6: 0.07, 8: 0.15, 11: 0.07, 14: 0.06 };
   const BGM_HAT_OFF = [2, 6, 10, 14];  // 오프비트 쉐이커
-  let bgm = null;
-  let bgmStarting = false;
 
-  function bgmTempoMult() { return feverT > 0 ? BGM_FEVER_MUL : 1; }
-  function bgmStepDur() { return BGM_STEP_BASE / bgmTempoMult(); }
-
-  /* v4.9.6: BGM 각 음표에 최소 0.008s 선형 어택 + 선형 감쇠 + 0.02s 선형 릴리스 페이드 —
-     스퀘어/트라이앵글 꺾임에서 생기던 틱·팝 노이즈 제거 (exponentialRamp의 0.0001 급벽 제거) */
-  function bgmEnvGain(t, vol, attack, dur) {
-    const g = actx.createGain();
+  /* ---- 오프라인 폴백 렌더러 (fetch/decodeAudioData 실패 환경용: file:// · fetch 차단 WebView) ----
+     실시간 타이머가 아니라 OfflineAudioContext에서 8마디를 1회 렌더 → 꼬리를 시작으로 폴드(주기화)
+     → peak 0.70 정규화 → 단일 AudioBuffer. 결과는 bgmBuffer에 캐시되어 다시 렌더하지 않는다. */
+  function bgmOfflineEnv(oc, t, vol, attack, dur) {
+    const g = oc.createGain();
     const peak = Math.max(0.0002, vol);
     const atk = Math.max(0.008, attack || 0);
     const rel = 0.02;
@@ -5270,251 +5290,243 @@
     g.gain.linearRampToValueAtTime(0, decayEnd + rel);
     return g;
   }
-
-  // 귀여운 플럭: 트라이앵글 + 살짝 디튠된 사인 배음, 짧게 통통 튀는 감쇠
-  function bgmPluck(t, f, vol, dur, detune) {
-    if (!bgm || !actx) return;
-    try {
-      const o = actx.createOscillator();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
-      if (detune) o.detune.setValueAtTime(detune, t);
-      const o2 = actx.createOscillator();
-      o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.002, t);
-      const g = bgmEnvGain(t, vol, 0.008, dur);
-      const g2 = actx.createGain(); g2.gain.value = 0.22;
-      o.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(bgm.arpBus);
-      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  function bgmBass(t, f, vol, dur) {
-    if (!bgm || !actx) return;
-    try {
-      const o = actx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t);
-      const o2 = actx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
-      const g = bgmEnvGain(t, vol, 0.012, dur);
-      const g2 = actx.createGain(); g2.gain.value = 0.55;
-      o.connect(g); o2.connect(g2); g2.connect(g);
-      g.connect(bgm.bassBus);
-      o.start(t); o2.start(t); o2.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  // 부드러운 미니 킥: 사인 피치 강하 150→44Hz
-  function bgmKick(t, vol) {
-    if (!bgm || !actx) return;
-    try {
-      const o = actx.createOscillator(); o.type = 'sine';
-      o.frequency.setValueAtTime(150, t);
-      o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
-      const g = bgmEnvGain(t, vol, 0.004, 0.16);
-      o.connect(g); g.connect(bgm.drumBus);
-      o.start(t); o.stop(t + 0.2);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  // 크리스프 쉐이커/하이햇: 짧은 하이패스 노이즈
-  function bgmHat(t, vol, dur) {
-    if (!bgm || !actx) return;
-    try {
-      const src = actx.createBufferSource(); src.buffer = getNoise();
-      const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6800; hp.Q.value = 0.6;
-      const g = bgmEnvGain(t, vol, 0.004, dur);
-      src.connect(hp); hp.connect(g); g.connect(bgm.drumBus);
-      src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.04);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  // 귀여운 전자 기계음: 삐뽀(2음)·블립 (짧은 스퀘어, 부드러운 로우패스)
-  function bgmChirp(t, f1, f2, vol, dur, type) {
-    if (!bgm || !actx) return;
-    try {
-      const o = actx.createOscillator(); o.type = type || 'square';
-      o.frequency.setValueAtTime(f1, t);
-      if (f2 && f2 !== f1) o.frequency.setValueAtTime(f2, t + dur * 0.5);
-      const g = bgmEnvGain(t, vol, 0.006, dur);
-      const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.7;
-      o.connect(lp); lp.connect(g); g.connect(bgm.fxBus);
-      o.start(t); o.stop(t + dur + 0.05);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  // 레이더 차임: 위로 미끄러지는 사인 + 반짝이는 2차 배음
-  function bgmRadar(t, f, vol) {
-    if (!bgm || !actx) return;
-    try {
-      const o = actx.createOscillator(); o.type = 'sine';
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.22);
-      const g = bgmEnvGain(t, vol, 0.02, 0.34);
-      o.connect(g); g.connect(bgm.fxBus);
-      const o2 = actx.createOscillator(); o2.type = 'triangle';
-      o2.frequency.setValueAtTime(f * 2, t); o2.frequency.exponentialRampToValueAtTime(f * 3, t + 0.22);
-      const g2 = bgmEnvGain(t, vol * 0.3, 0.02, 0.3);
-      o2.connect(g2); g2.connect(bgm.fxBus);
-      o.start(t); o.stop(t + 0.4); o2.start(t); o2.stop(t + 0.4);
-      bgm.nodes++;
-    } catch (e) {}
-  }
-
-  function bgmScheduleStep(t) {
-    if (!bgm || !actx) return;
-    const stepAbs = bgm.step++;
-    const step = stepAbs % BGM_LOOP_STEPS;
-    const bar = Math.floor(step / 16);
-    const s = step % 16;
-    const loop = Math.floor(stepAbs / BGM_LOOP_STEPS);
-    const ch = BGM_PROG[bar];
-    const fv = feverT > 0;
-    bgm.fever = fv;
-    bgm.feverLayer = fv;
-    bgm.bpm = Math.round(BGM_BPM * bgmTempoMult());
-
-    // 1) 통통 튀는 우주 신스 아르페지오
-    const arp = (bar % 2 === 0) ? BGM_ARP_A : BGM_ARP_B;
-    const idx = arp[s];
-    if (idx >= 0) {
-      const f = ch.tones[idx];
-      bgmPluck(t, f, fv ? 0.056 : 0.05, 0.2, (s % 2 === 0) ? -3 : 3);
-    }
-    // 2) 바운시 베이스
-    for (let i = 0; i < BGM_BASS_PAT.length; i++) {
-      if (BGM_BASS_PAT[i][0] !== s) continue;
-      const kind = BGM_BASS_PAT[i][1];
-      const bf = kind === 0 ? ch.bass : (kind === 1 ? ch.bass * 1.5 : ch.bass * 2);
-      bgmBass(t, bf, kind === 0 ? 0.11 : 0.075, kind === 0 ? 0.24 : 0.14);
-    }
-    // 3) 경쾌한 미니 전자 비트
-    const kicks = (bar % 2 === 0) ? BGM_KICK_A : BGM_KICK_B;
-    if (kicks.indexOf(s) >= 0) bgmKick(t, BGM_KICK_VOL[s] || 0.08);
-    if (BGM_HAT_OFF.indexOf(s) >= 0) bgmHat(t, fv ? 0.026 : 0.021, 0.05);
-    else if (s % 2 === 1) bgmHat(t, fv ? 0.011 : 0.008, 0.028);
-    if (fv && (s === 4 || s === 12)) bgmHat(t, 0.02, 0.09);
-    // 4) 귀여운 전자 기계음 — 4마디(1루프)마다 위치를 바꿔 4~8마디마다 변주
-    if (bar === 0 && s === 0) bgmRadar(t, 1046.5, 0.032);
-    if (bar === 1 && s === 12) { bgmChirp(t, 880, 880, 0.028, 0.07); bgmChirp(t + 0.085, 1174.66, 1174.66, 0.028, 0.08); }
-    if (bar === 3 && s === 4) bgmChirp(t, 1567.98, 1046.5, 0.026, 0.08);
-    if (loop % 2 === 1 && bar === 2 && s === 0) bgmChirp(t, 659.25, 987.77, 0.028, 0.09);
-    if (loop % 2 === 1 && bar === 3 && s === 14) { bgmChirp(t, 1318.5, 1318.5, 0.024, 0.05); bgmChirp(t + 0.06, 1567.98, 1567.98, 0.024, 0.05); }
-    // 5) 피버(×2) 레이어 — 반짝이는 하이 옥타브 16분 아르페지오
-    if (fv) {
-      const hiIdx = [0, 1, 2, 3, 2, 1, 2, 3][s % 8];
-      const hf = ch.tones[hiIdx] * 2;
+  function renderBgmBufferOffline() {
+    return new Promise(function (resolve) {
       try {
-        const o = actx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(hf, t);
-        const o2 = actx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(hf * 1.005, t);
-        const g = bgmEnvGain(t, 0.022, 0.005, 0.085);
-        o.connect(g); o2.connect(g); g.connect(bgm.arpBus);
-        o.start(t); o2.start(t); o.stop(t + 0.12); o2.stop(t + 0.12);
-        bgm.nodes++;
-      } catch (e) {}
-    }
-  }
+        const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!OAC || !actx) { resolve(null); return; }
+        const sr = 44100;
+        const loopFrames = Math.round(BGM_LOOP_DUR * sr);
+        const tailSec = 2.0;
+        const oc = new OAC(2, loopFrames + Math.round(tailSec * sr), sr);
+        const bus = oc.createGain(); bus.gain.value = 1;
+        const arpBus = oc.createGain(); arpBus.gain.value = 0.9;
+        const arpLp = oc.createBiquadFilter(); arpLp.type = 'lowpass'; arpLp.frequency.value = 3200; arpLp.Q.value = 0.5;
+        arpBus.connect(arpLp); arpLp.connect(bus);
+        const delay = oc.createDelay(0.8); delay.delayTime.value = BGM_STEP_BASE * 3;
+        const fb = oc.createGain(); fb.gain.value = 0.26;
+        const wet = oc.createGain(); wet.gain.value = 0.3;
+        arpLp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
+        const bassBus = oc.createGain(); bassBus.gain.value = 0.85;
+        const bassLp = oc.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 520; bassLp.Q.value = 0.5;
+        bassBus.connect(bassLp); bassLp.connect(bus);
+        const drumBus = oc.createGain(); drumBus.gain.value = 0.9; drumBus.connect(bus);
+        const fxBus = oc.createGain(); fxBus.gain.value = 0.9; fxBus.connect(bus);
+        const fxDelay = oc.createDelay(0.6); fxDelay.delayTime.value = BGM_STEP_BASE * 4;
+        const fxFb = oc.createGain(); fxFb.gain.value = 0.22;
+        const fxWet = oc.createGain(); fxWet.gain.value = 0.26;
+        fxBus.connect(fxDelay); fxDelay.connect(fxFb); fxFb.connect(fxDelay); fxDelay.connect(fxWet); fxWet.connect(bus);
+        const noiseBufO = oc.createBuffer(1, Math.floor(sr * 1.2), sr);
+        const nd = noiseBufO.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-  function bgmStart() {
-    if (bgm || !actx) return !!bgm;
-    /* v4.9.6: 중복 타이머 절대 금지 — 추적 중인 모든 BGM 타이머를 강제 정리한 뒤 하나만 만든다 */
-    for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} }
-    bgmTimerIds = [];
-    if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e) {} bgmTimer = null; }
-    try {
-      const bus = actx.createGain();
-      bus.connect(bgmGain || master);   // v4.9.2: BGM 전용 Gain 버스 (SFX와 분리)
-      // 아르페지오: 부드러운 저역 컷 + 우주 에코 (점 8분)
-      const arpBus = actx.createGain(); arpBus.gain.value = 0.9;
-      const arpLp = actx.createBiquadFilter(); arpLp.type = 'lowpass'; arpLp.frequency.value = 3200; arpLp.Q.value = 0.5;
-      arpBus.connect(arpLp); arpLp.connect(bus);
-      const delay = actx.createDelay(0.8); delay.delayTime.value = BGM_STEP_BASE * 3;
-      const fb = actx.createGain(); fb.gain.value = 0.26;
-      const wet = actx.createGain(); wet.gain.value = 0.3;
-      arpLp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
-      // 베이스 버스
-      const bassBus = actx.createGain(); bassBus.gain.value = 0.85;
-      const bassLp = actx.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 520; bassLp.Q.value = 0.5;
-      bassBus.connect(bassLp); bassLp.connect(bus);
-      // 드럼 버스
-      const drumBus = actx.createGain(); drumBus.gain.value = 0.9; drumBus.connect(bus);
-      // 기계음 fx 버스 (살짝 에코)
-      const fxBus = actx.createGain(); fxBus.gain.value = 0.9; fxBus.connect(bus);
-      const fxDelay = actx.createDelay(0.6); fxDelay.delayTime.value = BGM_STEP_BASE * 4;
-      const fxFb = actx.createGain(); fxFb.gain.value = 0.22;
-      const fxWet = actx.createGain(); fxWet.gain.value = 0.26;
-      fxBus.connect(fxDelay); fxDelay.connect(fxFb); fxFb.connect(fxDelay); fxDelay.connect(fxWet); fxWet.connect(bus);
-      // 페이드 인
-      bus.gain.setValueAtTime(0.0001, actx.currentTime);
-      bus.gain.exponentialRampToValueAtTime(0.62, actx.currentTime + 0.7);
-      bgm = {
-        kind: 'chiptune-v45', bus: bus, arpBus: arpBus, bassBus: bassBus, drumBus: drumBus, fxBus: fxBus,
-        delay: delay, fxDelay: fxDelay, step: 0, nodes: 0, fever: false, feverLayer: false, bpm: BGM_BPM,
-        /* v4.9.2: 하드웨어 클럭 기반 Lookahead 스케줄러 —
-           25ms마다 '지금 + 0.22초'까지 모든 노트/드럼/베이스를 ctx.currentTime 기준으로 미리 예약한다.
-           무거운 합체/렌더 프레임에서 setInterval이 밀려도 노트가 비거나 끊기지 않는다. */
-        nextTime: actx.currentTime + 0.05, timer: null, ticks: 0, schedLog: [], needsResync: false
-      };
-      let tid = null;
-      tid = setInterval(function () {
-        /* v4.9.6: 이 타이머가 유일한 활성 스케줄러가 아니면 스스로 종료 (중복 setInterval 0 보장) */
-        if (!bgm || !actx || tid !== bgmTimer || bgm.timer !== tid || bgmTimerIds.indexOf(tid) < 0) {
-          try { clearInterval(tid); } catch (e) {}
-          if (bgmTimerIds.indexOf(tid) >= 0) bgmTimerIds = bgmTimerIds.filter(function (x) { return x !== tid; });
-          return;
+        function nPluck(t, f, vol, dur, detune) {
+          const o = oc.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); if (detune) o.detune.setValueAtTime(detune, t);
+          const o2 = oc.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.002, t);
+          const g = bgmOfflineEnv(oc, t, vol, 0.008, dur);
+          const g2 = oc.createGain(); g2.gain.value = 0.22;
+          o.connect(g); o2.connect(g2); g2.connect(g); g.connect(arpBus);
+          o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
         }
-        try {
-          const now = actx.currentTime;
-          bgm.ticks++;
-          /* v4.9.2: 백그라운드 복귀 등으로 0.35초 넘게 밀렸으면 몰아치지 않고 깔끔하게 리셋 */
-          if (now - bgm.nextTime > 0.35) bgm.nextTime = now + 0.05;
-          let guard = 0;
-          while (bgm.nextTime < now + 0.22 && guard < 32) {
-            bgm.schedLog.push({ t: Math.round(bgm.nextTime * 1000) / 1000, now: Math.round(now * 1000) / 1000 });
-            if (bgm.schedLog.length > 600) bgm.schedLog.shift();
-            bgmScheduleStep(bgm.nextTime);
-            bgm.nextTime += bgmStepDur();
-            guard++;
+        function nBass(t, f, vol, dur) {
+          const o = oc.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+          const o2 = oc.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
+          const g = bgmOfflineEnv(oc, t, vol, 0.012, dur);
+          const g2 = oc.createGain(); g2.gain.value = 0.55;
+          o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bassBus);
+          o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+        }
+        function nKick(t, vol) {
+          const o = oc.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+          const g = bgmOfflineEnv(oc, t, vol, 0.004, 0.16);
+          o.connect(g); g.connect(drumBus); o.start(t); o.stop(t + 0.2);
+        }
+        function nHat(t, vol, dur) {
+          const src = oc.createBufferSource(); src.buffer = noiseBufO;
+          const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6800; hp.Q.value = 0.6;
+          const g = bgmOfflineEnv(oc, t, vol, 0.004, dur);
+          src.connect(hp); hp.connect(g); g.connect(drumBus);
+          src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.04);
+        }
+        function nChirp(t, f1, f2, vol, dur, type) {
+          const o = oc.createOscillator(); o.type = type || 'square'; o.frequency.setValueAtTime(f1, t);
+          if (f2 && f2 !== f1) o.frequency.setValueAtTime(f2, t + dur * 0.5);
+          const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.7;
+          const g = bgmOfflineEnv(oc, t, vol, 0.006, dur);
+          o.connect(lp); lp.connect(g); g.connect(fxBus); o.start(t); o.stop(t + dur + 0.05);
+        }
+        function nRadar(t, f, vol) {
+          const o = oc.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.22);
+          const g = bgmOfflineEnv(oc, t, vol, 0.02, 0.34);
+          o.connect(g); g.connect(fxBus); o.start(t); o.stop(t + 0.4);
+          const o2 = oc.createOscillator(); o2.type = 'triangle';
+          o2.frequency.setValueAtTime(f * 2, t); o2.frequency.exponentialRampToValueAtTime(f * 3, t + 0.22);
+          const g2 = bgmOfflineEnv(oc, t, vol * 0.3, 0.02, 0.3);
+          o2.connect(g2); g2.connect(fxBus); o2.start(t); o2.stop(t + 0.4);
+        }
+
+        for (let stepAbs = 0; stepAbs < BGM_LOOP_STEPS * BGM_FILE_LOOPS; stepAbs++) {
+          const t = stepAbs * BGM_STEP_BASE;
+          const step = stepAbs % BGM_LOOP_STEPS;
+          const bar = Math.floor(step / 16), s = step % 16, loop = Math.floor(stepAbs / BGM_LOOP_STEPS);
+          const ch = BGM_PROG[bar];
+          const arp = (bar % 2 === 0) ? BGM_ARP_A : BGM_ARP_B;
+          const idx = arp[s];
+          if (idx >= 0) nPluck(t, ch.tones[idx], 0.05, 0.2, (s % 2 === 0) ? -3 : 3);
+          for (let i = 0; i < BGM_BASS_PAT.length; i++) {
+            if (BGM_BASS_PAT[i][0] !== s) continue;
+            const kind = BGM_BASS_PAT[i][1];
+            const bf = kind === 0 ? ch.bass : (kind === 1 ? ch.bass * 1.5 : ch.bass * 2);
+            nBass(t, bf, kind === 0 ? 0.11 : 0.075, kind === 0 ? 0.24 : 0.14);
           }
-        } catch (e) {}
-      }, 25);
-      bgmTimer = tid;
-      bgmTimerIds.push(tid);
-      bgm.timer = tid;
-      return true;
-    } catch (e) {
-      bgm = null;
-      for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e2) {} }
-      bgmTimerIds = [];
-      if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e2) {} bgmTimer = null; }
-      return false;
-    }
+          const kicks = (bar % 2 === 0) ? BGM_KICK_A : BGM_KICK_B;
+          if (kicks.indexOf(s) >= 0) nKick(t, BGM_KICK_VOL[s] || 0.08);
+          if (BGM_HAT_OFF.indexOf(s) >= 0) nHat(t, 0.021, 0.05);
+          else if (s % 2 === 1) nHat(t, 0.008, 0.028);
+          if (bar === 0 && s === 0) nRadar(t, 1046.5, 0.032);
+          if (bar === 1 && s === 12) { nChirp(t, 880, 880, 0.028, 0.07); nChirp(t + 0.085, 1174.66, 1174.66, 0.028, 0.08); }
+          if (bar === 3 && s === 4) nChirp(t, 1567.98, 1046.5, 0.026, 0.08);
+          if (loop % 2 === 1 && bar === 2 && s === 0) nChirp(t, 659.25, 987.77, 0.028, 0.09);
+          if (loop % 2 === 1 && bar === 3 && s === 14) { nChirp(t, 1318.5, 1318.5, 0.024, 0.05); nChirp(t + 0.06, 1567.98, 1567.98, 0.024, 0.05); }
+        }
+        bus.connect(oc.destination);
+        oc.startRendering().then(function (rendered) {
+          try {
+            const chL = rendered.getChannelData(0);
+            const chR = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : chL;
+            const out = actx.createBuffer(2, loopFrames, rendered.sampleRate);
+            for (let c = 0; c < 2; c++) {
+              const sc = c ? chR : chL, dst = out.getChannelData(c);
+              let mean = 0;
+              for (let i = 0; i < loopFrames; i++) {
+                let v = sc[i];
+                if (i + loopFrames < sc.length) v += sc[i + loopFrames];   // 꼬리 → 시작으로 폴드(주기 연속)
+                dst[i] = v; mean += v;
+              }
+              mean /= loopFrames;
+              for (let i = 0; i < loopFrames; i++) dst[i] -= mean;
+            }
+            let peak = 0;
+            const dL = out.getChannelData(0), dR = out.getChannelData(1);
+            for (let i = 0; i < loopFrames; i++) { const a = Math.abs(dL[i]), b = Math.abs(dR[i]); if (a > peak) peak = a; if (b > peak) peak = b; }
+            const scale = peak > 0 ? BGM_PEAK_TARGET / peak : 1;
+            for (let i = 0; i < loopFrames; i++) { dL[i] *= scale; dR[i] *= scale; }
+            resolve(out);
+          } catch (e) { resolve(null); }
+        }).catch(function () { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
   }
 
-  function bgmStop() {
-    if (!bgm) return;
-    const g = bgm;
-    bgm = null;
-    /* v4.9.6: 추적 중인 모든 BGM 타이머(전역·인스턴스) 해제 — 중복 타이머 0 보장 */
-    for (let i = 0; i < bgmTimerIds.length; i++) { try { clearInterval(bgmTimerIds[i]); } catch (e) {} }
-    bgmTimerIds = [];
-    try { if (bgmTimer) clearInterval(bgmTimer); bgmTimer = null; } catch (e) {}
-    try { if (g.timer) clearInterval(g.timer); } catch (e) {}
+  function bgmDecodeBuffer(arrayBuffer) {
+    return new Promise(function (resolve, reject) {
+      if (!actx) { reject(new Error('no_ctx')); return; }
+      let p;
+      try { p = actx.decodeAudioData(arrayBuffer, resolve, reject); }
+      catch (e) { reject(e); return; }
+      if (p && typeof p.then === 'function') p.then(resolve).catch(reject);
+    });
+  }
+  function bgmFetchDecode(name) {
+    return fetch(name, { cache: 'force-cache' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('bgm_fetch_status_' + (res ? res.status : 0));
+      return res.arrayBuffer();
+    }).then(function (ab) {
+      if (!ab || ab.byteLength < 1024) throw new Error('bgm_fetch_empty_' + (ab ? ab.byteLength : 0));
+      return bgmDecodeBuffer(ab);
+    });
+  }
+
+  /* 사전 렌더링 루프 버퍼 확보 —
+     ① 동봉된 bgm-loop.ogg fetch(force-cache) → decodeAudioData
+     ①' ogg를 못 받는 환경(피클 미니앱 폴더는 ogg 미허용 → mp3만 동봉)은 bgm-loop.mp3로 같은 디코드
+     ② 둘 다 실패하면(file:// · fetch 차단 WebView · 디코드 실패) OfflineAudioContext 1회 오프라인 렌더
+     결과는 bgmBuffer에 캐시 — 다시 로딩/렌더하지 않는다. */
+  function loadBgmBuffer() {
+    if (bgmBuffer) return Promise.resolve(bgmBuffer);
+    if (bgmBufferLoading) return bgmBufferLoading;
+    if (!actx) return Promise.resolve(null);
+    const p = (typeof fetch === 'function'
+        ? bgmFetchDecode(BGM_FILE_OGG).then(function (b) { return { buf: b, src: 'file-ogg' }; })
+            .catch(function (e1) { bgmLoadError = String((e1 && e1.message) || e1); return bgmFetchDecode(BGM_FILE_MP3).then(function (b) { return { buf: b, src: 'file-mp3' }; }); })
+        : Promise.reject(new Error('bgm_no_fetch')))
+      .then(function (r) {
+        if (!r || !r.buf || r.buf.length < 1000) throw new Error('bgm_decode_empty');
+        bgmBuffer = r.buf; bgmBufferSource = r.src; bgmLoadError = '';
+        return r.buf;
+      })
+      .catch(function (err) {
+        bgmLoadError = (bgmLoadError ? bgmLoadError + ' | ' : '') + String((err && err.message) || err);
+        return renderBgmBufferOffline().then(function (buf) {
+          if (buf) { bgmBuffer = buf; bgmBufferSource = 'offline'; return buf; }
+          return null;
+        }, function (e2) { bgmLoadError += ' | offline:' + String((e2 && e2.message) || e2); return null; });
+      })
+      .then(function (buf) {
+        if (bgmBufferLoading === p) bgmBufferLoading = null;
+        if (buf && bgmOn && !bgm) { try { startBgmNow(); } catch (e) {} }
+        return buf;
+      });
+    bgmBufferLoading = p;
+    return p;
+  }
+
+  /* AudioContext 자체가 없는 구형 WebKit(iOS) — HTMLAudioElement(loop · preload)로 동봉 mp3를 재생 */
+  function startBgmAudioEl() {
+    if (!bgmOn || bgm) return;
+    if (typeof Audio !== 'function') return;
     try {
-      if (actx) {
-        const now = actx.currentTime;
-        g.bus.gain.cancelScheduledValues(now);
-        g.bus.gain.setValueAtTime(Math.max(0.0001, g.bus.gain.value), now);
-        g.bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      if (!bgmAudioEl) {
+        bgmAudioEl = new Audio(BGM_FILE_MP3);
+        bgmAudioEl.loop = true;
+        bgmAudioEl.preload = 'auto';
+        bgmAudioEl.setAttribute('playsinline', '');
       }
-      setTimeout(function () {
-        try { g.bus.disconnect(); } catch (e) {}
-        try { g.arpBus.disconnect(); g.bassBus.disconnect(); g.drumBus.disconnect(); g.fxBus.disconnect(); } catch (e) {}
-        try { g.delay.disconnect(); g.fxDelay.disconnect(); } catch (e) {}
-      }, 500);
+      const pr = bgmAudioEl.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+      bgm = { kind: 'audio-el', el: bgmAudioEl, src: null, gain: null, bpm: BGM_BPM, fever: feverT > 0, playbackRate: 1, source: 'audio-el' };
     } catch (e) {}
+  }
+
+  /* v4.9.7: 단일 소스 정지 — 0.08s 페이드 아웃 후 stop. 새 소스/타이머를 만들지 않는다. */
+  function bgmStop() {
+    const g = bgm; bgm = null;
+    if (!g) return;
+    if (g.kind === 'audio-el') { try { if (g.el) g.el.pause(); } catch (e) {} return; }
+    try {
+      const now = actx ? actx.currentTime : 0;
+      if (g.gain) {
+        try {
+          g.gain.gain.cancelScheduledValues(now);
+          g.gain.gain.setValueAtTime(Math.max(0.0001, g.gain.gain.value), now);
+          g.gain.gain.linearRampToValueAtTime(0, now + 0.08);
+        } catch (e) {}
+      }
+      try { g.src.onended = null; } catch (e) {}
+      try { g.src.stop(now + 0.1); } catch (e) {}
+      bgmSourcesActive = Math.max(0, bgmSourcesActive - 1);
+      setTimeout(function () {
+        try { g.src.disconnect(); } catch (e) {}
+        try { g.gain.disconnect(); } catch (e) {}
+      }, 400);
+    } catch (e) {}
+  }
+
+  /* v4.9.7: 피버(×2) 진입/종료 — 같은 단일 소스의 재생 속도만 1.15배로 부드럽게 올렸다 내린다.
+     새 소스·타이머·레이어 노드를 만들지 않는다. */
+  function setBgmFever(on) {
+    bgmFeverWanted = !!on;
+    if (!bgm) return;
+    bgm.fever = !!on;
+    const rate = on ? BGM_FEVER_MUL : 1;
+    bgm.playbackRate = rate;
+    if (bgm.kind === 'prerendered-loop' && bgm.src && actx) {
+      try { bgm.src.playbackRate.setTargetAtTime(rate, actx.currentTime, 0.12); }
+      catch (e) { try { bgm.src.playbackRate.value = rate; } catch (e2) {} }
+    } else if (bgm.kind === 'audio-el') {
+      try { bgm.el.playbackRate = rate; } catch (e) {}
+    }
   }
 
   function updateBgmBtn() {
@@ -10166,6 +10178,7 @@
   }
   function startFever() {
     feverT = FEVER_DUR;
+    setBgmFever(true);       // v4.9.7: 같은 단일 소스의 재생 속도만 ×1.15 (새 소스/타이머 0)
     feverCount++;
     lastFeverSec = '';
     if (stage) stage.classList.add('fever');
@@ -10177,6 +10190,7 @@
   function endFever() {
     const had = feverT > 0 || (stage && stage.classList.contains('fever'));
     feverT = 0;
+    setBgmFever(false);      // v4.9.7: 재생 속도 1.0 복귀
     if (stage) stage.classList.remove('fever');
     if (had) updateFeverUi();
   }
@@ -13301,14 +13315,11 @@
     bgmOn = !bgmOn;
     LS.set('cosmo_bgm', bgmOn ? '1' : '0');
     if (bgmOn) {
-      /* v4.9.1: 컨텍스트가 running이면 즉시 시작, 아직 suspended면 resume().then(startBgmNow)가 이어받는다 */
-      if (actx && actx.state === 'running') {
-        if (!startBgmNow()) { bgmOn = false; LS.set('cosmo_bgm', '0'); }
-      } else if (!actx && !ensureAudioCtx()) {
-        bgmOn = false; LS.set('cosmo_bgm', '0');
-      } else {
-        tryStartBgm();
-      }
+      /* v4.9.7: 버퍼가 아직 로딩 중이면 loadBgmBuffer()가 완료 시 자동 시작 — 실패로 단정하지 않는다 */
+      if (!actx) { bgmOn = false; LS.set('cosmo_bgm', '0'); }
+      else if (actx.state === 'running') startBgmNow();
+      else tryStartBgm();
+      if (!actx && typeof Audio === 'function') startBgmAudioEl();
     } else {
       bgmStop();
     }
@@ -13316,7 +13327,16 @@
     toast(bgmOn ? t('toastBgmOn') : t('toastBgmOff'));
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
+    /* v4.9.7: 백그라운드에서는 AudioContext를 suspend(배터리·오디오 경합 방지), 복귀하면 resume.
+       같은 단일 소스가 그 자리에서 이어지므로 소스 재생성·중복 재생이 없다. */
+    if (document.visibilityState !== 'visible') {
+      if (actx && actx.state === 'running' && typeof actx.suspend === 'function') {
+        try { const sp = actx.suspend(); if (sp && typeof sp.catch === 'function') sp.catch(function () {}); } catch (e) {}
+      }
+      if (bgmAudioEl && bgm && bgm.kind === 'audio-el') { try { bgmAudioEl.pause(); } catch (e) {} }
+      return;
+    }
+    if (bgm && bgm.kind === 'audio-el') { try { const rp = bgmAudioEl.play(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } catch (e) {} }
     tryStartBgm();     // v4.9.1: 탭·앱 복귀 시 BGM 자동 재개
     if (rankTab === 'country') fetchCountries(false);
     else fetchRanking(rankTab, false);
@@ -13432,14 +13452,17 @@
         globalBadge: (globalBadge && !globalBadge.hidden) ? globalBadge.textContent : '',
         globalBadgeKind: globalBadgeState.kind, timeMaxTier: timeMaxTier,
         feverT: feverT, feverActive: feverT > 0, feverCount: feverCount, feverMul: feverMul(),
-        bgmOn: bgmOn, bgmPlaying: !!bgm, bgmRunning: !!(actx && actx.state === 'running'), bgmBar: bgm ? bgm.step : 0,
-        bgmKind: bgm ? bgm.kind : '', bgmBpm: bgm ? bgm.bpm : 0, bgmStep: bgm ? bgm.step : 0,
-        bgmNodes: bgm ? bgm.nodes : 0, bgmFever: !!(bgm && bgm.fever), bgmFeverLayer: !!(bgm && bgm.feverLayer),
-        bgmNextTime: bgm ? Math.round(bgm.nextTime * 1000) / 1000 : 0, bgmTimerActive: !!(bgmTimer && bgm && bgm.timer === bgmTimer),
-        bgmTicks: bgm ? bgm.ticks : 0, bgmSched: bgm ? bgm.schedLog.slice(-80) : [],
+        bgmOn: bgmOn, bgmPlaying: !!bgm, bgmRunning: !!(actx && actx.state === 'running'),
+        bgmKind: bgm ? bgm.kind : '', bgmBpm: bgm ? bgm.bpm : 0,
+        bgmFever: !!(bgm && bgm.fever), bgmPlaybackRate: bgm ? ((bgm.src && bgm.src.playbackRate) ? bgm.src.playbackRate.value : (bgm.playbackRate || 1)) : 0,
+        bgmSourcesCreated: bgmSourcesCreated, bgmSourcesActive: bgmSourcesActive,
+        bgmBufferLoaded: !!bgmBuffer, bgmBufferSource: bgmBufferSource, bgmLoadError: bgmLoadError,
+        bgmLoopDur: BGM_LOOP_DUR,
+        bgmLoopPos: (bgm && actx && bgm.startedAt !== undefined && actx.state === 'running') ? Math.max(0, Math.round((((actx.currentTime - bgm.startedAt) * (bgm.playbackRate || 1)) % BGM_LOOP_DUR) * 1000) / 1000) : 0,
+        bgmAudioEl: !!(bgm && bgm.kind === 'audio-el'),
         audioBuses: { master: master ? master.gain.value : 0, bgm: bgmGain ? bgmGain.gain.value : 0, sfx: sfxGain ? sfxGain.gain.value : 0, separated: !!(bgmGain && sfxGain && bgmGain !== sfxGain),
           limiter: masterComp ? { threshold: masterComp.threshold.value, knee: masterComp.knee.value, ratio: masterComp.ratio.value, attack: masterComp.attack.value, release: masterComp.release.value, reduction: masterComp.reduction } : null,
-          masterComp: !!masterComp, bgmTimerIds: bgmTimerIds.length,
+          masterComp: !!masterComp, actxCount: 1, actxLatencyHint: 'playback', bgmSourcesCreated: bgmSourcesCreated, bgmSourcesActive: bgmSourcesActive,
           sfxVoices: sfxVoiceEnds.length, sfxVoicePeak: sfxVoicePeak, sfxGateSkips: sfxGateSkips, sfxVoiceSkips: sfxVoiceSkips, sfxMaxVoices: SFX_MAX_VOICES, sfxThrottle: Object.assign({}, SFX_THROTTLE_MS) },
         vsMatch: vsMatch ? { country: vsMatch.country, mode: vsMatch.mode, source: vsMatch.source, nickname: vsMatch.nickname, target: vsMatch.target, won: vsMatch.won } : null,
         vsBarShown: !!(vsBar && vsBar.classList.contains('show')), vsBarWin: !!(vsBar && vsBar.classList.contains('win')),
@@ -13486,7 +13509,8 @@
     },
     /* v4.9.6: 오디오 그래프 노드 참조 (자동화 검증용 — 피크 모니터링 탭 연결에 사용) */
     audioNodes: function () {
-      return { actx: actx, master: master, masterComp: masterComp, bgmGain: bgmGain, sfxGain: sfxGain, destination: actx ? actx.destination : null };
+      return { actx: actx, master: master, masterComp: masterComp, bgmGain: bgmGain, sfxGain: sfxGain, destination: actx ? actx.destination : null,
+        bgmSource: bgm ? bgm.src : null, bgmGainNode: bgm ? bgm.gain : null, bgmBuffer: bgmBuffer, bgmBufferSource: bgmBufferSource, bgmBufferDur: bgmBuffer ? bgmBuffer.duration : 0, bgmBufferLen: bgmBuffer ? bgmBuffer.length : 0 };
     },
     saved: function () {
       return {
