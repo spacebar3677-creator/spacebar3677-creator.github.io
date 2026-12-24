@@ -2603,6 +2603,427 @@
     .tool-btn { min-height: 46px; }
     #nextCv { width: 30px; height: 30px; }
   }
+  /* =====================================================================
+     v4.9.2: 랭킹 모달 · 게임오버 카드 크레파스 완전 통일 (CRAYON UNIFY)
+     — OS 이모지 → 굵은 검은 테두리(#17102b) 크레파스 인라인 SVG 아이콘
+     — 랭킹 모달: 4px 잉크 테두리·왁스 그레인·3D 턱, 탭/입력칸/드롭다운/빈 기록/MY RANK
+     — 게임오버: GAME OVER 크레파스 블록 헤드라인, RANK 배지, 스티커/버튼 100% 통일
+     ===================================================================== */
+  /* 크레파스 인라인 SVG 아이콘 공통 (외부 요청 0건 — 문서 안 인라인) */
+  .ci {
+    display: inline-block; flex: 0 0 auto; width: 1.22em; height: 1.22em;
+    vertical-align: -0.18em; overflow: visible;
+    filter: drop-shadow(0 1.5px 0 rgba(23, 16, 43, .35));
+  }
+  .ci.trophy-svg { width: 1.32em; height: 1.32em; }
+  .sheet-title { display: flex; align-items: center; gap: 6px; }
+  .sheet-title .ci { width: 1.12em; height: 1.12em; vertical-align: -0.12em; }
+  .sheet-title .st-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .record-badge .ci, .global-badge .ci, .rank-register .ci, .ad-btn .ci, .share-btn .ci {
+    width: 1.32em; height: 1.32em; margin-right: 2px; vertical-align: -0.22em;
+  }
+
+  /* 상단 4개 버튼(VS·Trophy·Shop·Settings) — 같은 굵은 검은 크레파스 테두리 100% 통일 */
+  .top-btn.shop-btn, .top-btn.menu-btn {
+    border: 4px solid var(--ink); border-color: var(--ink);
+    box-shadow: 0 5px 0 var(--ink), 0 8px 10px rgba(6, 3, 40, .42), inset 0 -4px 0 rgba(10, 6, 40, .22), inset 0 2px 0 rgba(255, 255, 255, .3);
+    filter: url(#crayon-edge);
+  }
+
+  /* v4.9.2: 월드 랭킹 전환 — 국가 대항전(1:1 VS) 요소 전부 비노출 (게임 UI 어디에도 안 보임)
+     상단바: [트로피] · SCORE · [상점] · [설정] — 버튼 3개 + 가운데 SCORE, 여백 넉넉하게 */
+  #topbar { gap: clamp(8px, 2.8vw, 13px); }
+  #btnVs, #rankTabCountry, #vsCard, #vsBar, #vsResult, #vsActions, #btnVsExit, .vs-exit { display: none !important; }
+
+  /* ---------- 랭킹 모달: 크레파스 시트 ---------- */
+  #rankModal .sheet {
+    border: 4px solid var(--ink);
+    background-color: #fff8e8;
+    background-image: var(--crayon-grain), linear-gradient(172deg, #fffaf0 0%, #f7f1ff 46%, #e8edff 100%);
+    background-size: 150px 150px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 -5px 0 var(--ink), 0 -18px 34px rgba(8, 4, 40, .5), inset 0 2px 0 rgba(255, 255, 255, .9);
+  }
+  #rankModal .sheet-head { gap: 7px; margin-bottom: 6px; }
+  #rankModal .sheet-title {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 26px; letter-spacing: .01em;
+    color: #ffe066;
+    -webkit-text-stroke: 4.5px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 3.5px 0 var(--ink), 0 6px 0 rgba(23, 16, 43, .22);
+  }
+
+  /* Classic / 3s Rush / Country Battle 탭 — 메인 바와 같은 크레파스 칩 */
+  #rankModal .rank-tabs {
+    border: 3.5px solid var(--ink);
+    border-radius: 18px 21px 17px 22px / 20px 17px 22px 18px;
+    padding: 5px; gap: 5px;
+    background-color: #e3d9ff;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #f3edff 0%, #dcd0ff 100%);
+    background-size: 120px 120px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 7px 12px rgba(60, 40, 150, .22), inset 0 2px 4px rgba(70, 40, 160, .16);
+  }
+  #rankModal .rank-tab {
+    min-height: 42px; padding: 4px 4px 5px;
+    border: 2.5px solid var(--ink);
+    border-radius: 12px 15px 11px 16px / 15px 11px 16px 12px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 15px; letter-spacing: -.01em;
+    color: #46358f;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f1ebff 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), inset 0 1.5px 0 rgba(255, 255, 255, .8);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+    filter: url(#crayon-edge);
+  }
+  #rankModal .rank-tab.on {
+    color: #fff; border: 3px solid var(--ink);
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #7fe4ff 0%, #3d9bff 52%, #6a5cf0 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3.5px 0 var(--ink), 0 5px 10px rgba(60, 110, 230, .32), inset 0 2px 0 rgba(255, 255, 255, .55);
+    text-shadow: -1.8px -1.8px 0 var(--ink), 1.8px -1.8px 0 var(--ink), -1.8px 1.8px 0 var(--ink), 1.8px 1.8px 0 var(--ink), 0 3px 0 var(--ink);
+  }
+  #rankModal .rank-tab:active { transform: translateY(2px) scale(.99); box-shadow: 0 1px 0 var(--ink); }
+
+  /* 프로필 행: 닉네임 입력칸 · 국가 드롭다운 — 두꺼운 크레파스 테두리 + 파스텔 톤 */
+  #rankModal .rank-profile {
+    border: 3.5px solid var(--ink);
+    border-radius: 20px 23px 19px 24px / 22px 19px 24px 20px;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f3efff 100%);
+    background-size: 130px 130px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 7px 12px rgba(110, 85, 210, .16), inset 0 2px 0 #fff;
+  }
+  #rankModal .avatar-btn { border: 3.5px solid var(--ink); box-shadow: 0 0 0 2.5px #7fe3ff, 0 3px 0 var(--ink); }
+  #rankModal .rank-input, #rankModal .rank-select {
+    height: 46px;
+    border: 3.5px solid var(--ink);
+    border-radius: 14px 17px 13px 18px / 17px 13px 18px 14px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 16px; letter-spacing: .01em;
+    color: #35246e;
+    box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .85);
+    filter: url(#crayon-edge);
+  }
+  #rankModal .rank-input {
+    font-size: 15px; letter-spacing: 0; padding: 0 8px;
+    background-color: #fff3cf;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fffdf2 0%, #ffefc2 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+  }
+  #rankModal .rank-input::placeholder { color: #a08bc9; font-weight: 700; }
+  #rankModal .rank-select {
+    font-size: 15px; letter-spacing: 0; padding: 0 24px 0 8px;
+    background-color: #dcf1ff;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%), var(--crayon-grain), linear-gradient(180deg, #f2fbff 0%, #cde9ff 100%);
+    background-position: calc(100% - 14px) 19px, calc(100% - 8px) 19px, 0 0, 0 0;
+    background-size: 6px 6px, 6px 6px, 90px 90px, 100% 100%;
+    background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+    background-blend-mode: normal, normal, overlay, normal;
+    color: #24407e;
+  }
+  #rankModal .rank-select option { background: #fff; color: #2c2268; }
+  #rankModal .rank-input:focus, #rankModal .rank-select:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(127, 227, 255, .55), 0 3px 0 var(--ink);
+  }
+
+  /* Register my best — 파스텔 노랑 크레파스 버튼 */
+  #rankModal .rank-register {
+    min-height: 52px; margin-top: 9px; padding: 4px 10px;
+    border: 4px solid var(--ink);
+    border-radius: 16px 20px 15px 21px / 20px 15px 21px 16px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 800; font-size: 16.5px; letter-spacing: -.01em;
+    color: #3d1c00;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff7d1 0%, #ffe285 42%, #ffbc62 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 8px 14px rgba(190, 110, 20, .32), inset 0 2px 0 rgba(255, 255, 255, .78);
+    filter: url(#crayon-edge);
+  }
+  #rankModal .rank-register:active:not(:disabled) { transform: translateY(3px) scale(.99); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .7); }
+  #rankModal .rank-register:disabled { opacity: .55; filter: saturate(.55) url(#crayon-edge); }
+
+  /* 빈 기록 점선 박스 + 포디움 1/2/3위 크레파스 트로피 */
+  #rankModal .rank-empty {
+    border: 3.5px dashed var(--ink);
+    border-radius: 20px 24px 18px 25px / 22px 18px 25px 20px;
+    background-color: #fffdf6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffffff 0%, #f4f0ff 100%);
+    background-size: 130px 130px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 #fff;
+  }
+  #rankModal .re-pod {
+    border: 3.5px solid var(--ink) !important;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .7) !important;
+  }
+  #rankModal .re-pod .trophy-svg { filter: drop-shadow(0 2px 0 rgba(23, 16, 43, .35)); }
+  #rankModal .re-pod .pod-num {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 17px;
+    -webkit-text-stroke: 2.2px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 2px 0 var(--ink);
+  }
+  #rankModal .re-pod.pod1 .pod-num { color: #ffd84d; }
+  #rankModal .re-pod.pod2 .pod-num { color: #bfeaff; }
+  #rankModal .re-pod.pod3 .pod-num { color: #ffb98f; }
+  #rankModal .rank-empty .re-title {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 20px; color: #2c1f6a;
+    text-shadow: 0 1px 0 #fff;
+  }
+  #rankModal .rank-empty .re-sub { font-weight: 700; font-size: 14.5px; color: #5f519c; }
+  #rankModal .rank-foot {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    font-weight: 700; font-size: 13.5px; color: #5f5798;
+  }
+  #rankModal .rank-foot.off { color: #9a5200; }
+  #rankModal .rank-row .rk .trophy-svg { display: block; width: 32px; height: 32px; }
+
+  /* 하단 MY RANK 카드 — 굵은 크레파스 외곽선 + 블록 글자 아웃라인 */
+  #rankModal .me-card {
+    border: 4px solid var(--ink);
+    border-radius: 20px 24px 18px 25px / 22px 18px 25px 20px;
+    background-color: #2a1670;
+    background-image: var(--crayon-grain), linear-gradient(115deg, #341a86 0%, #4d22a8 55%, #6a2cc0 100%);
+    background-size: 130px 130px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 5px 0 var(--ink), 0 0 0 2px rgba(255, 130, 220, .35), 0 0 20px rgba(110, 235, 255, .45), inset 0 2px 0 rgba(255, 255, 255, .2);
+  }
+  #rankModal .me-card.unranked {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(115deg, #341a86 0%, #4d22a8 55%, #6a2cc0 100%);
+    box-shadow: 0 5px 0 var(--ink), 0 0 0 2px rgba(255, 220, 130, .4), 0 0 18px rgba(255, 210, 100, .4), inset 0 2px 0 rgba(255, 255, 255, .2);
+  }
+  #rankModal .me-rank-lbl {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; color: #8ff6ff; letter-spacing: .06em;
+    -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 1.5px 0 var(--ink);
+  }
+  #rankModal .me-rank-num, #rankModal .me-score {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; color: #ffe066;
+    -webkit-text-stroke: 2.8px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 2.5px 0 rgba(10, 4, 40, .85);
+  }
+  #rankModal .me-name { font-weight: 700; color: #fff; text-shadow: 0 1.5px 0 rgba(10, 4, 40, .55); }
+  #rankModal .me-sub { font-weight: 600; color: #e2d9ff; }
+
+  /* ---------- 게임오버 카드: 4px 잉크 테두리 + #crayon-edge + 왁스 그레인 ---------- */
+  .over-inner {
+    border: 4px solid var(--ink);
+    border-radius: 32px 28px 34px 30px / 30px 34px 28px 32px;
+    background-color: #fff8e8;
+    background-image: var(--crayon-grain), linear-gradient(172deg, #fffaf0 0%, #f8f2ff 46%, #eaefff 100%);
+    background-size: 150px 150px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 6px 0 var(--ink), 0 18px 34px rgba(8, 4, 40, .5), inset 0 2px 0 rgba(255, 255, 255, .9);
+    filter: url(#crayon-edge);
+  }
+  /* GAME OVER — 평면 핑크 텍스트 → 크레파스 블록체 + 두꺼운 검은 테두리 + 입체 턱 */
+  .over-title {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700;
+    font-size: clamp(29px, 9.2vw, 37px);
+    line-height: 1.14;
+    letter-spacing: .035em;
+    color: #ff6f96;
+    background-image: linear-gradient(180deg, #ffb7c9 0%, #ff5b7f 52%, #ff9eb5 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 5px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--ink), 0 8px 0 rgba(23, 16, 43, .25);
+  }
+  .over-score {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 42px; line-height: 1.08;
+    color: #ffe066;
+    -webkit-text-stroke: 5.5px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--ink), 0 8px 0 rgba(23, 16, 43, .28);
+  }
+  /* RANK NOVA 배지 — 진한 크레파스 외곽선 (등급 색은 --rk-bg / --rk-glow 변수로 전달) */
+  .rank-badge {
+    border: 3.5px solid var(--ink);
+    border-radius: 14px 17px 13px 18px / 16px 13px 18px 14px;
+    padding: 5px 10px 6px;
+    background-color: #ff8bd0;
+    background-image: var(--crayon-grain), var(--rk-bg, linear-gradient(180deg, #c9d2f0, #8e98c4));
+    background-size: 80px 80px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    color: #fff;
+    box-shadow: 0 3px 0 var(--ink), 0 0 16px var(--rk-glow, rgba(255, 140, 230, .6)), inset 0 2px 0 rgba(255, 255, 255, .5);
+    filter: url(#crayon-edge);
+  }
+  .rank-badge .rk-lbl {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-size: 10.5px; letter-spacing: .14em; opacity: .96; color: #fff;
+    text-shadow: 0 1.5px 0 rgba(23, 16, 43, .65);
+  }
+  .rank-badge #rankVal {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 16.5px; line-height: 1; color: #fff;
+    -webkit-text-stroke: 2.4px var(--ink); paint-order: stroke fill;
+    text-shadow: 0 2px 0 var(--ink);
+  }
+  /* New Record! — 노란 크레파스 스티커 */
+  .record-badge {
+    border: 3.5px solid var(--ink);
+    border-radius: 14px 18px 13px 19px / 17px 13px 19px 14px;
+    padding: 6px 15px 7px;
+    color: #4a2600; font-weight: 700; font-size: 14.5px;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3b0 0%, #ffd24d 52%, #ffab1c 100%);
+    background-size: 80px 80px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(190, 110, 20, .28), inset 0 2px 0 rgba(255, 255, 255, .75);
+    filter: url(#crayon-edge);
+  }
+  /* Tap to enter the ranking — 민트/크림 크레파스 버튼 */
+  .global-badge {
+    min-height: 44px; padding: 6px 16px 7px;
+    border: 3.5px solid var(--ink);
+    border-radius: 16px 20px 15px 21px / 19px 15px 21px 16px;
+    color: #16584a; font-weight: 700; font-size: 14.5px;
+    background-color: #c9f7e0;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fbfff2 0%, #d6fbe6 52%, #ffe9a8 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(60, 170, 130, .24), inset 0 2px 0 rgba(255, 255, 255, .8);
+    filter: url(#crayon-edge);
+  }
+  .global-badge.hint {
+    border-color: var(--ink);
+    background-color: #c9f7e0;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fbfff2 0%, #d6fbe6 52%, #ffe9a8 100%);
+    color: #16584a;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(60, 170, 130, .24), inset 0 2px 0 rgba(255, 255, 255, .8);
+  }
+  .global-badge.pending { opacity: .86; animation: none; }
+  .global-badge.off {
+    border-color: var(--ink);
+    background-color: #e4def7;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #f3f0ff 0%, #d9d2f0 100%);
+    color: #5a528c;
+    box-shadow: 0 2.5px 0 rgba(23, 16, 43, .75), inset 0 2px 0 rgba(255, 255, 255, .8);
+  }
+  .global-badge:active { transform: translateY(2px) scale(.98); box-shadow: 0 1px 0 var(--ink); }
+  /* Watch ad to continue — 노란/오렌지 크레파스 */
+  .ad-btn {
+    min-height: 50px; padding: 8px 12px;
+    border: 3.5px solid var(--ink);
+    border-radius: 17px 21px 16px 22px / 20px 16px 22px 17px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 15px; letter-spacing: -.01em; color: #4a2600;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3cf 0%, #ffd97c 50%, #ffb35e 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), 0 7px 12px rgba(190, 110, 30, .3), inset 0 2px 0 rgba(255, 255, 255, .78);
+    filter: url(#crayon-edge);
+  }
+  .ad-btn:active { transform: translateY(3px) scale(.99); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .6); }
+  /* Play Again — 하늘색 크레파스 */
+  .retry-btn {
+    min-height: 54px;
+    border: 4px solid var(--ink);
+    border-radius: 19px 23px 18px 24px / 22px 18px 24px 19px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 19.5px; color: #fff;
+    background-color: #3f92f5;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #9be6ff 0%, #57b4ff 48%, #4f86ff 100%);
+    background-size: 100px 100px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 5px 0 var(--ink), 0 9px 14px rgba(90, 110, 230, .36), inset 0 2px 0 rgba(255, 255, 255, .55);
+    text-shadow: -1.6px -1.6px 0 var(--ink), 1.6px -1.6px 0 var(--ink), -1.6px 1.6px 0 var(--ink), 1.6px 1.6px 0 var(--ink), 0 2.8px 0 var(--ink);
+    filter: url(#crayon-edge);
+  }
+  .retry-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .4); }
+  /* Copy Challenge — 라벤더 크레파스 */
+  .share-btn {
+    min-height: 48px; padding: 7px 12px;
+    border: 3.5px solid var(--ink);
+    border-radius: 16px 20px 15px 21px / 19px 15px 21px 16px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; font-size: 15px; color: #2c1668;
+    background-color: #b9a2ff;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ede4ff 0%, #c7adff 50%, #9270f2 100%);
+    background-size: 90px 90px, 100% 100%;
+    background-repeat: repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow: 0 3.5px 0 var(--ink), 0 6px 10px rgba(120, 90, 220, .26), inset 0 2px 0 rgba(255, 255, 255, .7);
+    filter: url(#crayon-edge);
+  }
+  .share-btn:active { transform: translateY(3px) scale(.99); box-shadow: 0 1px 0 var(--ink); }
+  .share-btn.copied {
+    border-color: var(--ink);
+    background-image: var(--crayon-grain), linear-gradient(180deg, #e8fff9, #b9f7e4);
+    color: #075042;
+  }
+  .over-row .k { font-weight: 700; color: #4f3f96; }
+  .over-planet-name {
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif;
+    font-weight: 700; color: #2c1f6a;
+  }
+  .over-stats { font-weight: 700; color: #5f5798; }
+
+  @media (max-height: 720px) {
+    .over-inner { padding: 10px 12px 9px; }
+    .over-title { font-size: 25px; -webkit-text-stroke-width: 4px; line-height: 1.08; }
+    .over-score { font-size: 34px; -webkit-text-stroke-width: 4.5px; }
+    .rank-badge { padding: 4px 8px 5px; }
+    .rank-badge #rankVal { font-size: 14.5px; }
+    .record-badge { padding: 4px 11px 5px; font-size: 12.5px; }
+    .global-badge { min-height: 38px; padding: 4px 11px 5px; font-size: 12.5px; }
+    .over-row { margin-top: 8px; font-size: 13px; }
+    #overPlanet { width: 36px; height: 36px; }
+    .over-planet-name { font-size: 17px; }
+    .over-stats { margin-top: 3px; font-size: 11.5px; }
+    .over-actions { margin-top: 8px; gap: 6px; }
+    .ad-btn { min-height: 42px; padding: 5px 10px; font-size: 13px; }
+    .retry-btn { min-height: 46px; font-size: 17px; }
+    .share-btn { min-height: 40px; padding: 5px 10px; font-size: 13px; }
+  }
+  @media (max-width: 360px) {
+    #rankModal .sheet-title { font-size: 22px; -webkit-text-stroke-width: 4px; }
+    #rankModal .rank-tabs { padding: 3px; gap: 4px; }
+    #rankModal .rank-tab { font-size: 11px; min-height: 38px; padding: 4px 1px 5px; }
+    #rankModal .rank-input, #rankModal .rank-select { font-size: 12px; padding: 0 6px; }
+    #rankModal .rank-select { max-width: 36%; padding-right: 20px; background-position: calc(100% - 12px) 18px, calc(100% - 7px) 18px, 0 0, 0 0; background-size: 5px 5px, 5px 5px, 90px 90px, 100% 100%; }
+    #rankModal .rank-register { font-size: 14.5px; }
+    #rankModal .me-score { font-size: 20px; }
+    .over-title { font-size: 29px; -webkit-text-stroke-width: 4px; }
+    .over-score { font-size: 38px; -webkit-text-stroke-width: 4.5px; }
+    .ad-btn, .share-btn, .global-badge { font-size: 13.5px; }
+    .retry-btn { font-size: 18px; }
+  }
+
 </style>
 </head>
 <body>
@@ -2626,20 +3047,8 @@
 <div id="app">
 
   <div id="topbar">
-    <!-- v4.8: 국가 1:1 VS 카툰 스티커 버튼 — 탭하면 국가 지정 VS 대결 모달 -->
-    <button class="top-btn vs-btn" id="btnVs" type="button" aria-label="국가 1:1 VS" title="국가 1:1 VS">
-      <svg class="svg-ico vs-ico" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <circle cx="14.4" cy="17.6" r="10.6" fill="#7fe0ff" stroke="#1b1035" stroke-width="2.8"/>
-        <path d="M7.6 12.6c2.1-1.8 4.5-1.4 5.5.3 1 1.7-.7 3.1-2.4 2.6-1.8-.5-3.4.5-3.9 1.8" fill="#49d883" stroke="#1b1035" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="M15.4 21.2c1.7-1.7 4.4-1.4 5.4.5.9 1.8-.8 3.5-2.8 3.1-1.7-.3-3.2.5-4 1.7" fill="#49d883" stroke="#1b1035" stroke-width="1.7" stroke-linejoin="round"/>
-        <circle cx="11" cy="19.6" r="1.2" fill="#1b1035"/><circle cx="17.9" cy="15.4" r="1.2" fill="#1b1035"/>
-        <path d="M14.8 18.4c.9.9 2.1.9 3 0" stroke="#1b1035" stroke-width="1.7"/>
-        <circle cx="24.4" cy="9.2" r="6.4" fill="#ffd84d" stroke="#1b1035" stroke-width="2.3"/>
-        <text x="24.4" y="12" text-anchor="middle" font-family="Fredoka, Jua, Pretendard, sans-serif" font-weight="800" font-size="7.6" fill="#1b1035">VS</text>
-      </svg>
-      <span class="vs-flag" id="vsBtnFlag" hidden></span>
-    </button>
-    <button class="top-btn rank-btn" id="btnRank" type="button" aria-label="글로벌 랭킹" title="글로벌 랭킹">
+    <!-- v4.9.2: 국가 1:1 VS 버튼 제거 — 월드 랭킹(트로피) 중심 상단바 -->
+    <button class="top-btn rank-btn" id="btnRank" type="button" aria-label="월드 랭킹" title="월드 랭킹">
       <svg class="svg-ico" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M16.5 13.5c0-2 1.6-3.5 3.5-3.5h24c1.9 0 3.5 1.5 3.5 3.5v10c0 8.8-6 15.3-13.2 16.1v4.4h5.4c1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4H24.3c-1.9 0-3.4-1.5-3.4-3.4s1.5-3.4 3.4-3.4h5.4v-4.4C22.5 38.8 16.5 32.3 16.5 23.5v-10Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="3.6"/>
         <path d="M16.5 16.5h-6c-1.8 0-3.2 1.6-3 3.4.6 7.5 4.6 12.1 10.6 13.3" stroke="#1b1035" stroke-width="7.2"/>
@@ -2699,7 +3108,7 @@
           <div class="over-score" id="overScore">0</div>
           <div class="rank-badge" id="rankBadge"><span class="rk-lbl">RANK</span><span id="rankVal">C</span></div>
         </div>
-        <div class="record-badge" id="recordBadge">🏆 신기록!</div>
+        <div class="record-badge" id="recordBadge">신기록!</div>
         <div class="vs-result" id="vsResult" hidden>
           <span class="vs-res-badge" id="vsResBadge"></span>
           <span class="vs-res-info" id="vsResInfo"></span>
@@ -2712,13 +3121,13 @@
         </div>
         <div class="over-stats" id="overStats"></div>
         <div class="over-actions">
-          <button class="ad-btn" id="btnContinue" type="button">🎬 광고 보고 이어하기 (데모)</button>
+          <button class="ad-btn" id="btnContinue" type="button">광고 보고 이어하기 (데모)</button>
           <button class="retry-btn" id="btnRetry" type="button">다시 도전</button>
           <div class="vs-actions" id="vsActions" hidden>
             <button class="vs-act-btn rematch" id="btnVsRematch" type="button" data-i18n="vsRematch">⚔ 재대결</button>
             <button class="vs-act-btn other" id="btnVsOther" type="button" data-i18n="vsOther">🌍 다른 나라 도전</button>
           </div>
-          <button class="share-btn" id="btnShare" type="button">📤 도전장 복사</button>
+          <button class="share-btn" id="btnShare" type="button">도전장 복사</button>
         </div>
         <div class="share-fallback" id="shareFallback" hidden>
           <div class="sf-hint" id="shareFallbackHint">👇 길게 눌러 전체 선택 → 복사</div>
@@ -2834,7 +3243,7 @@
   <div class="modal" id="rankModal" aria-hidden="true">
     <div class="sheet rank-sheet" role="dialog" aria-label="글로벌 랭킹">
       <div class="sheet-head">
-        <div class="sheet-title" id="rankTitle">🏆 글로벌 랭킹</div>
+        <div class="sheet-title" id="rankTitle">월드 랭킹</div>
         <button class="close-btn" id="btnRankClose" type="button" aria-label="닫기">✕</button>
       </div>
       <div class="rank-tabs" role="tablist" aria-label="랭킹 모드">
@@ -2865,7 +3274,7 @@
           <div class="avatar-pick-h" data-i18n="avatarPickTitle">프로필 아바타 선택</div>
           <div class="avatar-grid" id="avatarGrid"></div>
         </div>
-        <button class="rank-register" id="btnRankRegister" type="button">🏆 내 최고 기록 등록</button>
+        <button class="rank-register" id="btnRankRegister" type="button">내 최고 기록 등록</button>
         <div class="rank-me-line" id="rankMeLine" hidden></div>
       </div>
       <div class="rank-list" id="rankList"></div>
@@ -2899,7 +3308,7 @@
      연쇄 콤보 타격음·햅틱·BGM 기본 ON·설정 톱니바퀴, v4.6.1 행성 색 구분,
      v4.6 상점·랭킹, v4.5 BGM, v4.4~4.5 젤 UI, v4.2 폭발 점수,
      enableIAP:false 무료+광고 전용 유지) */
-  const GAME_VERSION = '4.9.1';
+  const GAME_VERSION = '4.9.2';
 
   /* =====================================================================
      Helpers
@@ -2942,6 +3351,8 @@
     { name: '금성',   r: 40, glow: '#ffd84a', c1: '#fffbb0', c2: '#ffbe2a', c3: '#e6820e', dust: '#ffee8e' }, // 5 12,104km
     { name: '지구',   r: 48, glow: '#5fd8ff', c1: '#9ee8ff', c2: '#2478e6', c3: '#0a2a74', dust: '#8fe3ff' }, // 6 12,742km
     { name: '해왕성', r: 56, glow: '#3fe8ff', c1: '#7aa2ff', c2: '#1d47d6', c3: '#0b1472', dust: '#7be8ff' },
+    /* v4.9.2: 토성 r=65는 순수 구체(원) 반지름 — 고리(1.5R)는 시각 전용.
+       충돌·벽·바닥·데드라인·근접 판정 전부 이 구체 r만 쓴다(고리 너비 미포함). */
     { name: '토성',   r: 65, glow: '#ffd07a', c1: '#f4dca4', c2: '#ae7835', c3: '#5e3a12', dust: '#ffe3a8' },
     { name: '목성',   r: 74, glow: '#ff9c78', c1: '#ffe0d2', c2: '#c46e66', c3: '#7a2c3a', dust: '#ffc09e' },
     { name: '태양',   r: 85, glow: '#ffb02e', c1: '#fffde6', c2: '#ffc01c', c3: '#e05400', dust: '#ffd166' }
@@ -3202,11 +3613,11 @@
       hint: '좌우로 움직여 손을 떼면 드롭!',
       hintRush: '3초 안에 떨어뜨려! 0초면 자동 낙하',
       overTitle: 'GAME OVER',
-      record: '🏆 신기록!',
+      record: '신기록!',
       overPlanetLbl: '최고 행성',
       retry: '다시 도전',
-      continueAd: '🎬 광고 보고 이어하기 (데모)',
-      continueFree: '🎟️ 패스: 광고 없이 이어하기',
+      continueAd: '광고 보고 이어하기 (데모)',
+      continueFree: '패스: 광고 없이 이어하기',
       statLine: function (m, tot) { return '이번 판 합체 ' + m + '회 · 누적 ' + tot + '회'; },
       shake: '중력 흔들기',
       hole: '블랙홀 드롭',
@@ -3279,7 +3690,7 @@
       shopNoteFree: '무료 버전: 광고가 표시되며 인앱결제는 없습니다.',
       shopNoteWeb: '무료 버전 · 인앱결제 없음 · 모든 기능을 무료로 즐길 수 있어요.',
       menuNote: '무료 버전 · 인앱결제 없음',
-      continueAdNative: '🎬 광고 보고 이어하기',
+      continueAdNative: '광고 보고 이어하기',
       adLoading: '광고를 불러오는 중…',
       adUnavailable: '지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.',
       adCancelledNative: '광고를 끝까지 보지 않아 보상이 지급되지 않았어요.',
@@ -3300,8 +3711,8 @@
       restoreUnavailable: '지금은 구매 복원을 사용할 수 없어요.',
       toastModeRush: '3초 챌린지: 3초 안에 떨어뜨리세요!',
       /* ---- v4: global ranking ---- */
-      rankTitle: '🏆 글로벌 랭킹',
-      rankBtn: '글로벌 랭킹',
+      rankTitle: '월드 랭킹',
+      rankBtn: '월드 랭킹',
       rankClose: '닫기',
       rankTabClassic: '클래식',
       rankTabRush: '3초 챌린지',
@@ -3309,15 +3720,15 @@
       rankNickPlaceholder: '우주탐험가',
       rankNickAria: '닉네임 (2~16자)',
       rankCountryAria: '국가 선택',
-      rankRegister: function (sc) { return '🏆 내 최고 기록 등록 (' + sc + ')'; },
-      rankRegisterNone: '🏆 내 최고 기록 등록',
+      rankRegister: function (sc) { return '내 최고 기록 등록 (' + sc + ')'; },
+      rankRegisterNone: '내 최고 기록 등록',
       rankRegisterBusy: '등록 중…',
       rankMeLine: function (rank, score, tier) { return '내 기록 #' + rank + '위 · ' + score + '점 · ' + tier; },
       rankNoMe: '아직 온라인에 등록된 내 기록이 없어요',
       rankEmptyTitle: '아직 기록이 없어요',
       rankEmptySub: "위의 '내 최고 기록 등록'을 눌러 첫 번째 1위가 되어보세요!",
       rankFoot: '전 세계 탐험가 TOP 50 · 점수가 높을수록 위로!',
-      rankFootOffline: '🌐 오프라인 · 마지막으로 불러온 랭킹이에요',
+      rankFootOffline: '오프라인 · 마지막으로 불러온 랭킹이에요',
       rankLoading: '불러오는 중…',
       rankMeTag: '나',
       rankDivider: '내 순위',
@@ -3329,15 +3740,15 @@
       toastRankError: '등록에 실패했어요. 잠시 후 다시 시도해 주세요',
       toastRankBanned: '닉네임에 사용할 수 없는 단어가 있어요',
       toastRankOffline: '오프라인이에요. 나중에 다시 시도해 주세요',
-      globalRank: function (n) { return '🌍 글로벌 #' + n + '위!'; },
-      globalChecking: '🌍 글로벌 순위 확인 중…',
-      globalOffline: '🌐 오프라인 · 랭킹 미반영',
-      globalHint: '🏆 탭해서 랭킹에 등록',
+      globalRank: function (n) { return '글로벌 #' + n + '위!'; },
+      globalChecking: '글로벌 순위 확인 중…',
+      globalOffline: '오프라인 · 랭킹 미반영',
+      globalHint: '탭해서 랭킹에 등록',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
       feverBanner: '🔥 FEVER x2!',
       toastBgmOn: '♪ 우주 전자비트 BGM ON',
       toastBgmOff: '♪ BGM OFF',
-      shareBtn: '📤 도전장 복사',
+      shareBtn: '도전장 복사',
       toastShareCopied: '도전장 복사 완료! 친구에게 붙여넣어 보내보세요',
       toastShareFail: '복사가 실패했어요. 길게 눌러 직접 복사해 주세요',
       toastSharePick: '이 화면은 자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요',
@@ -3409,11 +3820,11 @@
       hint: 'Move left/right, release to drop!',
       hintRush: 'Drop within 3s — auto-drops at 0',
       overTitle: 'GAME OVER',
-      record: '🏆 New Record!',
+      record: 'New Record!',
       overPlanetLbl: 'Best Planet',
       retry: 'Play Again',
-      continueAd: '🎬 Watch ad to continue (demo)',
-      continueFree: '🎟️ Pass: continue without ads',
+      continueAd: 'Watch ad to continue (demo)',
+      continueFree: 'Pass: continue without ads',
       statLine: function (m, tot) { return 'Merges ' + m + ' · Total ' + tot; },
       shake: 'Shake',
       hole: 'Black Hole',
@@ -3486,7 +3897,7 @@
       shopNoteFree: 'Free version: supported by ads. No in-app purchases.',
       shopNoteWeb: 'Free version · No in-app purchases · Everything is free to play.',
       menuNote: 'Free version · No in-app purchases',
-      continueAdNative: '🎬 Watch ad to continue',
+      continueAdNative: 'Watch ad to continue',
       adLoading: 'Loading ad…',
       adUnavailable: 'Ads are unavailable right now. Please try again later.',
       adCancelledNative: 'You did not finish the ad — no reward granted.',
@@ -3507,8 +3918,8 @@
       restoreUnavailable: 'Restore is unavailable right now.',
       toastModeRush: '3s Rush: drop within 3 seconds!',
       /* ---- v4: global ranking ---- */
-      rankTitle: '🏆 Global Ranking',
-      rankBtn: 'Global ranking',
+      rankTitle: 'World Ranking',
+      rankBtn: 'World ranking',
       rankClose: 'Close',
       rankTabClassic: 'Classic',
       rankTabRush: '3s Rush',
@@ -3516,15 +3927,15 @@
       rankNickPlaceholder: 'Space Explorer',
       rankNickAria: 'Nickname (2-16 chars)',
       rankCountryAria: 'Select country',
-      rankRegister: function (sc) { return '🏆 Register my best (' + sc + ')'; },
-      rankRegisterNone: '🏆 Register my best',
+      rankRegister: function (sc) { return 'Register my best (' + sc + ')'; },
+      rankRegisterNone: 'Register my best',
       rankRegisterBusy: 'Submitting…',
       rankMeLine: function (rank, score, tier) { return 'My record #' + rank + ' · ' + score + ' pts · ' + tier; },
       rankNoMe: 'No online record yet',
       rankEmptyTitle: 'No records yet',
       rankEmptySub: "Tap 'Register my best' above to be the first #1!",
-      rankFoot: 'Global explorers TOP 50 · higher score ranks up!',
-      rankFootOffline: '🌐 Offline · showing the last loaded ranking',
+      rankFoot: 'World explorers TOP 50 · higher score ranks up!',
+      rankFootOffline: 'Offline · showing the last loaded ranking',
       rankLoading: 'Loading…',
       rankMeTag: 'Me',
       rankDivider: 'My rank',
@@ -3536,15 +3947,15 @@
       toastRankError: 'Submission failed — please try again',
       toastRankBanned: 'That nickname contains a blocked word',
       toastRankOffline: 'You are offline — try again later',
-      globalRank: function (n) { return '🌍 Global #' + n + '!'; },
-      globalChecking: '🌍 Checking global rank…',
-      globalOffline: '🌐 Offline · not ranked',
-      globalHint: '🏆 Tap to enter the ranking',
+      globalRank: function (n) { return 'Global #' + n + '!'; },
+      globalChecking: 'Checking global rank…',
+      globalOffline: 'Offline · not ranked',
+      globalHint: 'Tap to enter the ranking',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
       feverBanner: '🔥 FEVER x2!',
       toastBgmOn: '♪ Space Electro-Beat BGM ON',
       toastBgmOff: '♪ BGM OFF',
-      shareBtn: '📤 Copy Challenge',
+      shareBtn: 'Copy Challenge',
       toastShareCopied: 'Challenge copied! Paste it to a friend',
       toastShareFail: "Couldn't copy — long-press to copy manually",
       toastSharePick: "Copy isn't available here — press and hold the text below to copy",
@@ -3771,7 +4182,7 @@
     { code: 'ETC', flag: '🌍', ko: '기타', en: 'Other' }
   ];
   const RANK_MODES = ['classic', 'rush'];
-  const RANK_TABS = ['classic', 'rush', 'country'];
+  const RANK_TABS = ['classic', 'rush'];   // v4.9.2: 국가 대항전 제거 — 월드 랭킹(Classic / 3s Rush)
   const NICK_BANNED = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '야동', '섹스', 'fuck', 'shit', 'bitch', 'porn', '카지노', '바카라', '토토', '먹튀', '도박', '대출', '텔레그램', 'telegram', '카톡', 'kakao', '광고', '홍보', 'http', 'www.', '.com', '.net', '.xyz'];
   let rankOpen = false;
   let menuOpen = false;
@@ -3891,9 +4302,13 @@
   /* =====================================================================
      Audio (AudioContext is checked for existence — iPhone has none)
      ===================================================================== */
-  let actx = null, master = null, noiseBuf = null, lastBounceAt = 0;
+  let actx = null, master = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
+  let bgmTimer = null;   // v4.9.2: BGM 스케줄러 단일 타이머 (중복 생성 금지)
 
-  /* v4.9.1: AudioContext 생성(멱등) — 구형 iPhone은 AudioContext 자체가 없다 */
+  /* v4.9.1: AudioContext 생성(멱등) — 구형 iPhone은 AudioContext 자체가 없다
+     v4.9.2: BGM 전용 Gain(bgmGain)·SFX 전용 Gain(sfxGain)을 분리하고 마스터
+     DynamicsCompressorNode로 클리핑만 막는다 — 연쇄 합체·빅뱅 SFX가 몰려도 BGM이 찌그러지거나
+     깎이지 않도록 안전한 headroom을 둔다. */
   function ensureAudioCtx() {
     if (actx) return actx;
     const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -3901,15 +4316,32 @@
     try {
       actx = new Ctor();
       master = actx.createGain();
-      master.gain.value = 0.62;
+      master.gain.value = 0.9;                 // v4.9.2: 안전 headroom
+      bgmGain = actx.createGain();
+      bgmGain.gain.value = 0.72;               // v4.9.2: BGM 전용 버스
+      bgmGain.connect(master);
+      sfxGain = actx.createGain();
+      sfxGain.gain.value = 0.72;               // v4.9.2: SFX 전용 버스
+      sfxGain.connect(master);
       if (typeof actx.createDynamicsCompressor === 'function') {
         const comp = actx.createDynamicsCompressor();
-        comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+        comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 4;
         comp.attack.value = 0.003; comp.release.value = 0.18;
         master.connect(comp); comp.connect(actx.destination);
       } else {
         master.connect(actx.destination);
       }
+      /* v4.9.2: 상태 변화 감지 — interrupted/suspended로 떨어지면 다음 제스처/복귀 때 자동으로
+         resume()을 걸어 두고, running으로 돌아오면 bgmOn === true일 때 즉시 BGM을 재개한다. */
+      actx.onstatechange = function () {
+        if (!actx) return;
+        if (actx.state === 'running') {
+          if (bgmOn) startBgmNow();
+        } else if (bgmOn) {
+          if (bgm) bgm.needsResync = true;
+          tryStartBgm();
+        }
+      };
     } catch (e) { actx = null; return null; }
     return actx;
   }
@@ -3972,7 +4404,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + (opt.attack || 0.012));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(sfxGain || master);   // v4.9.2: SFX 전용 버스
     o.start(t); o.stop(t + dur + 0.06);
   }
 
@@ -3999,7 +4431,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, opt.vol || 0.2), t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(flt); flt.connect(g); g.connect(master);
+    src.connect(flt); flt.connect(g); g.connect(sfxGain || master);   // v4.9.2: SFX 전용 버스
     src.start(t, Math.random() * 0.4); src.stop(t + dur + 0.06);
   }
 
@@ -4190,6 +4622,7 @@
   }
 
   /* =====================================================================
+     v4.9.2: BGM Lookahead 스케줄러 (0.22s 선행 예약 · 0.35s 리셋) + BGM/SFX Gain 분리
      v4.5: 우주 전자 비트·칩튠 BGM — pure Web Audio, own toggle (cosmo_bgm)
      행성이 통통 날아다니는 우주 아케이드 감성의 귀여운 전자 비트 루프.
      외부 오디오 파일 0KB. 피버(×2) 중에는 템포 ×1.15 + 하이 옥타브 레이어.
@@ -4376,9 +4809,11 @@
 
   function bgmStart() {
     if (bgm || !actx) return !!bgm;
+    /* v4.9.2: 중복 타이머 절대 금지 — 남아 있던 타이머를 먼저 정리한 뒤 하나만 만든다 */
+    if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e) {} bgmTimer = null; }
     try {
       const bus = actx.createGain();
-      bus.connect(master);
+      bus.connect(bgmGain || master);   // v4.9.2: BGM 전용 Gain 버스 (SFX와 분리)
       // 아르페지오: 부드러운 저역 컷 + 우주 에코 (점 8분)
       const arpBus = actx.createGain(); arpBus.gain.value = 0.9;
       const arpLp = actx.createBiquadFilter(); arpLp.type = 'lowpass'; arpLp.frequency.value = 3200; arpLp.Q.value = 0.5;
@@ -4405,25 +4840,33 @@
       bgm = {
         kind: 'chiptune-v45', bus: bus, arpBus: arpBus, bassBus: bassBus, drumBus: drumBus, fxBus: fxBus,
         delay: delay, fxDelay: fxDelay, step: 0, nodes: 0, fever: false, feverLayer: false, bpm: BGM_BPM,
-        nextTime: actx.currentTime + 0.1, timer: null
+        /* v4.9.2: 하드웨어 클럭 기반 Lookahead 스케줄러 —
+           25ms마다 '지금 + 0.22초'까지 모든 노트/드럼/베이스를 ctx.currentTime 기준으로 미리 예약한다.
+           무거운 합체/렌더 프레임에서 setInterval이 밀려도 노트가 비거나 끊기지 않는다. */
+        nextTime: actx.currentTime + 0.05, timer: null, ticks: 0, schedLog: [], needsResync: false
       };
-      // 25ms 룩어헤드 스케줄러: 스텝마다 현재 템포로 예약하므로 피버 ×1.15 전환·복귀가 자연스럽다
-      bgm.timer = setInterval(function () {
+      bgmTimer = setInterval(function () {
         if (!bgm || !actx) return;
         try {
           const now = actx.currentTime;
-          if (bgm.nextTime < now - 0.25) bgm.nextTime = now + 0.05;   // 백그라운드 복귀 시 몰아치기 방지
+          bgm.ticks++;
+          /* v4.9.2: 백그라운드 복귀 등으로 0.35초 넘게 밀렸으면 몰아치지 않고 깔끔하게 리셋 */
+          if (now - bgm.nextTime > 0.35) bgm.nextTime = now + 0.05;
           let guard = 0;
-          while (bgm.nextTime < now + 0.12 && guard < 8) {
+          while (bgm.nextTime < now + 0.22 && guard < 32) {
+            bgm.schedLog.push({ t: Math.round(bgm.nextTime * 1000) / 1000, now: Math.round(now * 1000) / 1000 });
+            if (bgm.schedLog.length > 600) bgm.schedLog.shift();
             bgmScheduleStep(bgm.nextTime);
             bgm.nextTime += bgmStepDur();
             guard++;
           }
         } catch (e) {}
       }, 25);
+      bgm.timer = bgmTimer;
       return true;
     } catch (e) {
       bgm = null;
+      if (bgmTimer) { try { clearInterval(bgmTimer); } catch (e2) {} bgmTimer = null; }
       return false;
     }
   }
@@ -4432,6 +4875,8 @@
     if (!bgm) return;
     const g = bgm;
     bgm = null;
+    /* v4.9.2: 전역·인스턴스 타이머 둘 다 해제 — 중복 타이머 0 보장 */
+    try { if (bgmTimer) clearInterval(bgmTimer); bgmTimer = null; } catch (e) {}
     try { if (g.timer) clearInterval(g.timer); } catch (e) {}
     try {
       if (actx) {
@@ -4465,12 +4910,46 @@
   function vibrate(p) {
     haptic(p);
   }
-  /* Haptics: only when sound is on and navigator.vibrate exists (try/catch) */
+  /* v4.9.2: 연쇄 폭발(combo ≥ 2) 햅틱 — 콤보 단계별로 점점 강해지는 진동 패턴
+     combo 2: [18, 22, 26] · combo 3: [22, 20, 32, 20, 42] · combo ≥ 4: [28, 18, 40, 18, 55, 25, 45]
+     빅뱅은 최강 패턴 [35, 20, 50, 20, 70, 25, 55]. */
+  const HAPTIC_COMBO2 = [18, 22, 26];
+  const HAPTIC_COMBO3 = [22, 20, 32, 20, 42];
+  const HAPTIC_COMBO4 = [28, 18, 40, 18, 55, 25, 45];
+  const HAPTIC_BIGBANG = [35, 20, 50, 20, 70, 25, 55];
+  let hapticLastAt = -1000, hapticLastMs = 0, hapticLastKey = '';
+  function hapticComboPattern(comboN) {
+    if (comboN >= 4) return HAPTIC_COMBO4;
+    if (comboN === 3) return HAPTIC_COMBO3;
+    if (comboN === 2) return HAPTIC_COMBO2;
+    return null;
+  }
+  /* Haptics: only when sound is on; navigator.vibrate 존재 확인 + window.CosmoNative.haptic 브리지가
+     있으면 연동(없어도 에러 0건). 짧은 연속 호출은 스팸 가드로 걸러 과도한 진동을 막는다. */
   function haptic(pattern) {
-    if (!soundOn) return;
+    if (!soundOn) return false;
     try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
-    } catch (e) {}
+      const arr = Array.isArray(pattern) ? pattern.slice() : [pattern];
+      const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const dur = arr.reduce(function (s, n) { return s + Math.max(0, Number(n) || 0); }, 0);
+      const key = arr.join(',');
+      /* v4.9.2: 진동 스팸 방지 — 직전 진동이 아직 끝나지 않았거나(지속시간 80%·최소 70ms)
+         같은 패턴이 160ms 안에 다시 오면 건너뜁니다. */
+      if (nowMs - hapticLastAt < Math.max(70, hapticLastMs * 0.8)) return false;
+      if (key === hapticLastKey && nowMs - hapticLastAt < 160) return false;
+      hapticLastAt = nowMs; hapticLastMs = dur; hapticLastKey = key;
+      let handled = false;
+      try {
+        const nat = (typeof window !== 'undefined' && window.CosmoNative) ? window.CosmoNative : null;
+        if (nat && typeof nat.haptic === 'function') {
+          try { if (nat.haptic(arr) !== false) handled = true; } catch (e) {}
+        }
+      } catch (e) {}
+      if (!handled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try { if (navigator.vibrate(arr) !== false) handled = true; } catch (e) {}
+      }
+      return handled;
+    } catch (e) { return false; }
   }
 
   /* =====================================================================
@@ -6356,7 +6835,7 @@
     if (!btnContinue) return;
     if (continueUsed) { btnContinue.hidden = true; return; }
     btnContinue.hidden = false;
-    btnContinue.textContent = isNoAds() ? t('continueFree') : (NATIVE ? t('continueAdNative') : t('continueAd'));
+    btnContinue.innerHTML = isNoAds() ? icoText('ticket', t('continueFree')) : icoText('clapper', NATIVE ? t('continueAdNative') : t('continueAd'));   // v4.9.2: 크레파스 클래퍼보드 SVG
   }
   if (NATIVE) {
     document.addEventListener('cosmo:native-noads', function (e) {
@@ -6775,18 +7254,65 @@
     2: ['trGradSilver', '#ffffff', '#33415c'],
     3: ['trGradBronze', '#ffe6cf', '#5e280c']
   };
-  function trophySvg(n) {
+  /* v4.9.2: 크레파스 트로피 — 모든 곳(상단바·랭킹 타이틀·등록 버튼·포디움 1/2/3위·기록 스티커)이
+     같은 굵은 검은 테두리(#17102b) 크레파스 트로피 디자인을 쓴다. */
+  function trophySvg(n, extra, bare) {
     const g = TROPHY_GRAD[n] || TROPHY_GRAD[1];
-    return '<svg class="trophy-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
-      '<path d="M18 6h28v15c0 8.6-6.2 14.6-14 14.6S18 29.6 18 21V6Z" fill="url(#' + g[0] + ')" stroke="' + g[1] + '" stroke-width="1.8"/>' +
-      '<path d="M18 10H8.5c0 7.8 4.2 12.8 11.2 13.8" fill="none" stroke="url(#' + g[0] + ')" stroke-width="4.2" stroke-linecap="round"/>' +
-      '<path d="M46 10h9.5c0 7.8-4.2 12.8-11.2 13.8" fill="none" stroke="url(#' + g[0] + ')" stroke-width="4.2" stroke-linecap="round"/>' +
-      '<path d="M28.5 35.6h7v7.8h-7z" fill="url(#' + g[0] + ')" stroke="' + g[2] + '" stroke-width="1.3"/>' +
-      '<path d="M21.5 43.4h21l2.3 9H19.2l2.3-9Z" fill="url(#' + g[0] + ')" stroke="' + g[2] + '" stroke-width="1.5"/>' +
-      '<rect x="18.5" y="52.4" width="27" height="6.6" rx="2.4" fill="url(#' + g[0] + ')" stroke="' + g[2] + '" stroke-width="1.5"/>' +
-      '<text x="32" y="26.8" text-anchor="middle" font-family="Fredoka, Jua, Pretendard, sans-serif" font-weight="900" font-size="19" fill="' + g[2] + '">' + n + '</text>' +
+    return '<svg class="trophy-svg' + (extra ? ' ' + extra : '') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M20 9h24v11c0 8.8-5.9 15.2-12 16.3C25.9 35.2 20 28.8 20 20V9Z" fill="url(#' + g[0] + ')" stroke="#17102b" stroke-width="4"/>' +
+      '<path d="M20 12.6h-6.4c-1.8 0-3.2 1.6-3 3.4.6 7.5 4.6 12.1 10.6 13.3" fill="none" stroke="#17102b" stroke-width="8.8"/>' +
+      '<path d="M20 12.6h-6.4c-1.8 0-3.2 1.6-3 3.4.6 7.5 4.6 12.1 10.6 13.3" fill="none" stroke="url(#' + g[0] + ')" stroke-width="4.4"/>' +
+      '<path d="M44 12.6h6.4c1.8 0 3.2 1.6 3 3.4-.6 7.5-4.6 12.1-10.6 13.3" fill="none" stroke="#17102b" stroke-width="8.8"/>' +
+      '<path d="M44 12.6h6.4c1.8 0 3.2 1.6 3 3.4-.6 7.5-4.6 12.1-10.6 13.3" fill="none" stroke="url(#' + g[0] + ')" stroke-width="4.4"/>' +
+      '<rect x="27.6" y="36.2" width="8.8" height="8.2" rx="1.6" fill="url(#' + g[0] + ')" stroke="#17102b" stroke-width="3.8"/>' +
+      '<path d="M21.4 44.8h21.2l1.8 8.2H19.6l1.8-8.2Z" fill="url(#' + g[0] + ')" stroke="#17102b" stroke-width="4"/>' +
+      '<rect x="18.6" y="52.8" width="26.8" height="6.4" rx="2.8" fill="url(#' + g[0] + ')" stroke="#17102b" stroke-width="4"/>' +
+      '<path d="M24.6 13c.5 5.4 1.9 9.6 4.2 12.6" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="3.2"/>' +
+      (bare ? '' : '<text x="32" y="25.6" text-anchor="middle" font-family="Fredoka, Jua, Pretendard, sans-serif" font-weight="900" font-size="16.5" fill="#fff8cf" stroke="#17102b" stroke-width="3" paint-order="stroke fill">' + n + '</text>') +
       '</svg>';
   }
+
+  /* ---- v4.9.2: 크레파스 인라인 SVG 아이콘 (OS 이모지 대체 — 굵은 검은 테두리 #17102b) ---- */
+  function escHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'; });
+  }
+  function crayonIco(name) {
+    if (name === 'trophy') return trophySvg(1, 'ci ci-trophy', true);
+    if (name === 'clapper') {
+      return '<svg class="ci ci-clapper" viewBox="0 0 32 32" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' +
+        '<rect x="4.8" y="12.6" width="22.4" height="14.6" rx="3.2" fill="#ffd24d" stroke="#17102b" stroke-width="2.8"/>' +
+        '<path d="M7.4 16.8c1.4-1.5 3.4-1.8 5-.8" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.7"/>' +
+        '<path d="M4.8 13.4 23.6 8.6c1.6-.4 3.2.5 3.7 2l.7 2.4-19 4.9-4.2-4.5Z" fill="#ff7f71" stroke="#17102b" stroke-width="2.8"/>' +
+        '<path d="M9.2 11.7l2 3.7M13.9 10.5l2 3.7M18.6 9.3l2 3.7M23.3 8.1l2 3.7" fill="none" stroke="#17102b" stroke-width="2.2"/>' +
+        '<path d="M12.6 21.6h6.8M12.6 24.8h4.6" fill="none" stroke="#17102b" stroke-width="2"/>' +
+        '</svg>';
+    }
+    if (name === 'share') {
+      return '<svg class="ci ci-share" viewBox="0 0 32 32" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M6.8 19.4v5c0 2 1.6 3.6 3.6 3.6h11.2c2 0 3.6-1.6 3.6-3.6v-5" fill="#e9dfff" stroke="#17102b" stroke-width="2.9"/>' +
+        '<path d="M16 20.4V6.6M16 6.6l-5 5M16 6.6l5 5" fill="none" stroke="#17102b" stroke-width="4.6"/>' +
+        '<path d="M16 20.4V7.4M16 7.4l-4.7 4.7M16 7.4l4.7 4.7" fill="none" stroke="#ff8bd0" stroke-width="2"/>' +
+        '</svg>';
+    }
+    if (name === 'ticket') {
+      return '<svg class="ci ci-ticket" viewBox="0 0 32 32" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M4.8 11.6c0-1.3 1.1-2.4 2.4-2.4h17.6c1.3 0 2.4 1.1 2.4 2.4v2.2a2.6 2.6 0 0 0 0 5.2v2.2c0 1.3-1.1 2.4-2.4 2.4H7.2c-1.3 0-2.4-1.1-2.4-2.4v-2.2a2.6 2.6 0 0 0 0-5.2v-2.2Z" fill="#c9f7e0" stroke="#17102b" stroke-width="2.8"/>' +
+        '<path d="M12.4 12.2v9.2" fill="none" stroke="#17102b" stroke-width="2.2" stroke-dasharray="2.6 2.8"/>' +
+        '<path d="M17.4 16.4h4.4M17.4 20h3" fill="none" stroke="#17102b" stroke-width="2.2"/>' +
+        '</svg>';
+    }
+    /* globe — 글로벌 순위 / 오프라인 안내 */
+    return '<svg class="ci ci-globe" viewBox="0 0 32 32" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="16" cy="16" r="11.2" fill="#5cc8ff" stroke="#17102b" stroke-width="3"/>' +
+      '<path d="M8 11.8c2-1.8 4.6-1.4 5.7.3 1 1.6-.5 3.1-2.2 2.6-1.8-.5-3.5.5-4 1.9" fill="#4ce8a8" stroke="#17102b" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '<path d="M17.2 20.4c1.6-1.6 4-1.2 4.9.4.8 1.6-.7 3.2-2.5 2.8-1.6-.3-3 .4-3.7 1.5" fill="#4ce8a8" stroke="#17102b" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '<path d="M5 16h22M16 5c2.6 2.6 3.9 6.7 3.9 11s-1.3 8.4-3.9 11c-2.6-2.6-3.9-6.7-3.9-11S13.4 7.6 16 5Z" fill="none" stroke="#17102b" stroke-width="2"/>' +
+      '</svg>';
+  }
+  function icoText(icon, text, cls) {
+    return crayonIco(icon) + '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + escHtml(text) + '</span>';
+  }
+
   function paintAvatar(canvas, tier, cssSize) {
     const tv = clamp(toInt(tier, 1), 1, 10);
     const T = TIERS[tv];
@@ -6844,7 +7370,8 @@
     row.title = countryLabel(r.country);
     const rk = document.createElement('span');
     rk.className = 'rk';
-    rk.textContent = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : String(r.rank);
+    if (r.rank >= 1 && r.rank <= 3) { rk.className = 'rk trophy'; rk.innerHTML = trophySvg(r.rank); }   // v4.9.2: 크레파스 트로피 SVG
+    else rk.textContent = String(r.rank);
     const flag = document.createElement('span');
     flag.className = 'flag';
     flag.textContent = flagOf(r.country);
@@ -6882,7 +7409,7 @@
       foot = t('rankFootOffline');
       off = true;
     }
-    rankFootEl.textContent = foot;
+    rankFootEl.innerHTML = off ? icoText('globe', foot) : escHtml(foot);   // v4.9.2
     rankFootEl.classList.toggle('off', off);
   }
 
@@ -7101,7 +7628,7 @@
 
   function renderRankUi() {
     if (!rankModal) return;
-    rankTitleEl.textContent = t('rankTitle');
+    rankTitleEl.innerHTML = icoText('trophy', t('rankTitle'), 'st-txt');   // v4.9.2: 크레파스 트로피 SVG + 블록 타이틀
     const tabPairs = [[rankTabClassic, 'classic'], [rankTabRush, 'rush'], [rankTabCountry, 'country']];
     for (const pair of tabPairs) {
       if (!pair[0]) continue;
@@ -7141,9 +7668,10 @@
     const localBest = localBestFor(mode);
 
     btnRankRegister.disabled = rankPostBusy || localBest <= 0;
-    btnRankRegister.textContent = rankPostBusy
+    /* v4.9.2: 🏆 → 크레파스 트로피 SVG */
+    btnRankRegister.innerHTML = icoText('trophy', rankPostBusy
       ? t('rankRegisterBusy')
-      : (localBest > 0 ? tf('rankRegister', fmt(localBest)) : t('rankRegisterNone'));
+      : (localBest > 0 ? tf('rankRegister', fmt(localBest)) : t('rankRegisterNone')));
 
     rankMeLine.textContent = me
       ? tf('rankMeLine', me.rank, fmt(me.best_score), tierName(me.max_tier)) + ' · ' + flagOf(me.country) + ' ' + me.nickname
@@ -7175,7 +7703,7 @@
       foot = t('rankFootOffline');
       footOff = true;
     }
-    rankFootEl.textContent = foot;
+    rankFootEl.innerHTML = footOff ? icoText('globe', foot) : escHtml(foot);   // v4.9.2
     rankFootEl.classList.toggle('off', footOff);
   }
 
@@ -7545,10 +8073,11 @@
   function setGlobalBadge(kind, text, rank) {
     globalBadgeState = { kind: kind || '', rank: rank || null };
     if (!globalBadge) return;
-    if (!kind) { globalBadge.hidden = true; globalBadge.textContent = ''; return; }
+    if (!kind) { globalBadge.hidden = true; globalBadge.innerHTML = ''; return; }
     globalBadge.hidden = false;
     globalBadge.className = 'global-badge' + (kind === 'ok' ? '' : ' ' + kind);
-    globalBadge.textContent = text;
+    /* v4.9.2: 랭킹 등록 유도(🏆)는 크레파스 트로피 SVG, 글로벌 순위/오프라인은 크레파스 지구본 SVG */
+    globalBadge.innerHTML = icoText(kind === 'hint' ? 'trophy' : 'globe', text);
   }
   function hideGlobalBadge() { setGlobalBadge('', '', null); }
   function renderGlobalBadgeText() {
@@ -7698,7 +8227,8 @@
     lblShake.textContent = t('shake');
     updateTools();
     overTitle.textContent = t('overTitle');
-    recordBadge.textContent = t('record');
+    /* v4.9.2: OS 이모지 🏆 → 크레파스 트로피 인라인 SVG */
+    recordBadge.innerHTML = icoText('trophy', t('record'));
     overPlanetLbl.textContent = t('overPlanetLbl');
     btnRetry.textContent = t('retry');
     btnLang.setAttribute('aria-label', lang === 'en' ? 'Switch language KO / EN' : '언어 전환 KO / EN');
@@ -7730,7 +8260,7 @@
     }
     lastTimerTxt = '';
     // v4.1 text
-    if (btnShare) btnShare.textContent = t('shareBtn');
+    if (btnShare) btnShare.innerHTML = icoText('share', t('shareBtn'));   // v4.9.2: 크레파스 공유 SVG
     if (shareFallback && !shareFallback.hidden && shareFallbackHint) shareFallbackHint.textContent = t('shareFallbackHint');
     updateBgmBtn();
     // v4 ranking UI text
@@ -8240,7 +8770,7 @@
       spawnRing(cx, cy, 22, '#c9a8ff', 4, 0.55);
       spawnScoreSparks(cx, cy, 10, '#c9a8ff', 4);
       sfxCharge();
-      haptic([12, 20]);
+      /* v4.9.2: 블랙홀 +1 진동은 이 이벤트의 메인 패턴(초신성 [25,20,35] · 빅뱅 최강 패턴)이 대신한다 — 같은 틱 스팸 가드에 막히지 않도록 중복 제거 */
     }
   }
   function bumpHoleBadge() {
@@ -8279,7 +8809,7 @@
     updateFeverUi();
     showBanner(t('feverBanner'), '#ff9be6', 1.5, 32, { kind: 'fever' });
     sfxFever();
-    haptic([30, 40, 30, 40, 60]);
+    /* v4.9.2: 피버 돌입 진동은 이 합체를 일으킨 연쇄 패턴(combo>=2 체인 / 트리플 / 빅뱅)이 대신한다 */
   }
   function endFever() {
     const had = feverT > 0 || (stage && stage.classList.contains('fever'));
@@ -8760,7 +9290,9 @@
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
     sfxMerge(nt, combo);
     /* v4.7: 햅틱 — 일반 합체 [10], 3연쇄+/고단계 [16] (태양·초신성은 [25,20,35]) · 음소거 시 OFF */
-    haptic((combo >= 3 || nt >= 7) ? [16] : [10]);
+    /* v4.9.2: 연쇄 폭발(combo ≥ 2) — 콤보 단계별로 점점 강해지는 체인 진동 패턴.
+       combo 1은 기존(고단계 [16] · 일반 [10]) 유지, 트리플·초신성·중성자별 기존 패턴 유지 */
+    haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
   }
 
   /* =====================================================================
@@ -8861,7 +9393,7 @@
     shakeMag = Math.max(shakeMag, 26);
     triggerHitstop(0.03, mx, my);       // ≤ 30ms
     sfxBigBang();
-    haptic([30, 20, 40, 20, 60]);
+    haptic(HAPTIC_BIGBANG);   // v4.9.2: 빅뱅 최강 패턴 [35, 20, 50, 20, 70, 25, 55]
     if (!ready) spawnTimer = Math.min(spawnTimer, 0.18);   // 다음 대기 행성을 곧바로
   }
 
@@ -8906,9 +9438,12 @@
     recordBadge.classList.toggle('show', rec);
     const rk = cosmicRank(score);
     rankVal.textContent = rk.id;
-    rankBadge.style.background = rk.bg;
-    rankBadge.style.color = rk.fg;
-    rankBadge.style.boxShadow = '0 0 18px ' + rk.glow + ', inset 0 1px 0 rgba(255,255,255,.55)';
+    /* v4.9.2: 크레파스 배지 — 등급 색은 CSS 변수로만 전달(굵은 잉크 외곽선·그레인 유지) */
+    rankBadge.style.background = '';
+    rankBadge.style.color = '';
+    rankBadge.style.boxShadow = '';
+    rankBadge.style.setProperty('--rk-bg', rk.bg);
+    rankBadge.style.setProperty('--rk-glow', rk.glow);
     rankBadge.classList.remove('show');
     void rankBadge.offsetWidth;
     rankBadge.classList.add('show');
@@ -10595,7 +11130,11 @@
     graceBodyMap = {};
     for (const gk in graceMap) { const g = graceMap[gk]; if (g.a.dead || g.b.dead) continue; graceBodyMap[g.a.id] = 1; graceBodyMap[g.b.id] = 1; }
     computeFaces();                 // v4.7: 표정 상태 갱신
-    for (const b of bodies) drawBody(b, nowSec);
+    /* v4.9.2: 토성(tier 8) 고리 레이어 분리 — 고리는 구체 밖(1.5R)까지 그리는 시각 전용이라
+       다른 행성과 겹칠 때 다른 행성의 얼굴/본체를 덮지 않도록 토성을 먼저(아래 레이어에) 그리고
+       나머지 행성을 그 위에 그린다. 고리 모양·각도·비율은 100% 그대로 유지한다. */
+    for (const b of bodies) if (b.tier === 8) drawBody(b, nowSec);
+    for (const b of bodies) if (b.tier !== 8) drawBody(b, nowSec);
 
     for (const o of orbs) drawOrb(o, nowSec);
 
@@ -11041,6 +11580,9 @@
         bgmOn: bgmOn, bgmPlaying: !!bgm, bgmRunning: !!(actx && actx.state === 'running'), bgmBar: bgm ? bgm.step : 0,
         bgmKind: bgm ? bgm.kind : '', bgmBpm: bgm ? bgm.bpm : 0, bgmStep: bgm ? bgm.step : 0,
         bgmNodes: bgm ? bgm.nodes : 0, bgmFever: !!(bgm && bgm.fever), bgmFeverLayer: !!(bgm && bgm.feverLayer),
+        bgmNextTime: bgm ? Math.round(bgm.nextTime * 1000) / 1000 : 0, bgmTimerActive: !!(bgmTimer && bgm && bgm.timer === bgmTimer),
+        bgmTicks: bgm ? bgm.ticks : 0, bgmSched: bgm ? bgm.schedLog.slice(-80) : [],
+        audioBuses: { master: master ? master.gain.value : 0, bgm: bgmGain ? bgmGain.gain.value : 0, sfx: sfxGain ? sfxGain.gain.value : 0, separated: !!(bgmGain && sfxGain && bgmGain !== sfxGain) },
         vsMatch: vsMatch ? { country: vsMatch.country, mode: vsMatch.mode, source: vsMatch.source, nickname: vsMatch.nickname, target: vsMatch.target, won: vsMatch.won } : null,
         vsBarShown: !!(vsBar && vsBar.classList.contains('show')), vsBarWin: !!(vsBar && vsBar.classList.contains('win')),
         vsWins: vsWins, vsSelCountry: vsSelCountry, vsStartBusy: vsStartBusy,

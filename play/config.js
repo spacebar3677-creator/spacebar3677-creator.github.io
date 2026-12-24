@@ -2,7 +2,7 @@
    COSMO DROP — WEB / PWA free play configuration  (play/)
    ----------------------------------------------------------------------------
    Served at the GitHub Pages site /play/ path  (free web version)
-   Same game code as the Play Store release v4.9.1, with safe web switches:
+   Same game code as the Play Store release v4.9.2, with safe web switches:
      • enableIAP: false  → the "광고 제거 패스" (Remove-Ads pass) UI is hidden
                            on web too; the shop shows a clean
                            "무료 버전 · 인앱결제 없음" note instead.
@@ -12,7 +12,7 @@
        checks Capacitor.isNativePlatform() === false and stays a silent no-op.
    ========================================================================== */
 window.COSMO_CONFIG = {
-  version: "4.9.1",
+  version: "4.9.2",
 
   /* Offline: no remote ranking backend for the free web page */
   apiBase: "",

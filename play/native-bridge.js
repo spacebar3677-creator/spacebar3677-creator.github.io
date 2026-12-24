@@ -691,9 +691,21 @@
     };
   }
 
+  /* v4.9.2: 연쇄 폭발 햅틱 — WebView navigator.vibrate 로 전달(Android VIBRATE 권한 필요).
+     패턴은 숫자 배열(진동·정지 교대 ms). 지원하지 않으면 false → 게임 쪽이 직접 호출하지 않는다. */
+  function hapticBridge(pattern) {
+    try {
+      var arr = Array.isArray(pattern) ? pattern.map(function (n) { return Math.max(0, Number(n) || 0); })
+                                       : [Math.max(0, Number(pattern) || 0)];
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') return navigator.vibrate(arr) !== false;
+    } catch (e) {}
+    return false;
+  }
+
   var api = {
     isNative: isNative,
     iapEnabled: IAP_ENABLED,
+    haptic: hapticBridge,
     ready: false,
     isNoAdsOwned: function () { return (isNative && IAP_ENABLED) ? (state.owned || readOwnedFlag()) : false; },
     getPriceLabel: function () { return isNative ? (state.priceLabel || '') : ''; },
