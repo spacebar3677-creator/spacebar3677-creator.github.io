@@ -3660,7 +3660,7 @@
             <use href="#tsLogTop" y="10" stroke-width="32"/><use href="#tsLogBot" y="8" stroke-width="34"/>
             <use href="#tsLogTop" stroke-width="30"/><use href="#tsLogBot" stroke-width="32"/>
           </g>
-          <!-- v4.11.1: COSMO 첫 O = 본 게임 태양(tier 10) — 황금 코로나 회전 + 타오르는 표면 + 불같은 얼굴
+          <!-- v4.11.1: COSMO 첫 O = 본 게임 태양(tier 10) — 황금 코로나 회전 + 타오르는 표면 + v4.11.2 보스 입(꾹 다문 거만한 삐쭉 입)
                글자 면(3D 측면·골드 페이스) 뒤 레이어 → 더 커진 코로나 광선이 C·S 뒤로 빛난다 (scale 1.22) -->
           <g id="tsLogSunPos" transform="translate(135 76)">
             <g transform="scale(1.22)">
@@ -3680,8 +3680,12 @@
                 </g>
                 <g transform="translate(-10.8 -1.1) rotate(-11.5)"><ellipse rx="4.8" ry="3.3" fill="#fff8e8" stroke="#3a1406" stroke-width="1.7"/><circle cx="0.7" cy="0.3" r="2.0" fill="#2a1306"/><circle cx="0.1" cy="-0.35" r="0.7" fill="#ffffff"/></g>
                 <g transform="translate(10.8 -1.1) rotate(11.5)"><ellipse rx="4.8" ry="3.3" fill="#fff8e8" stroke="#3a1406" stroke-width="1.7"/><circle cx="-0.7" cy="0.3" r="2.0" fill="#2a1306"/><circle cx="-1.3" cy="-0.35" r="0.7" fill="#ffffff"/></g>
-                <path d="M-7.8 6.8 L7.8 6.8 L4.1 15.2 L0 11.9 L-4.1 15.2 Z" fill="#3a1406"/>
-                <path d="M-6.2 7.2 L-3.9 11.1 L-1.7 7.2 L0.6 11.1 L2.9 7.2 L5.1 11.1 L6.4 7.2 Z" fill="#fff6e8"/>
+                <!-- v4.11.2: 보스 입 — 꾹 다문 거만한 삐쭉 입 (처진 왼 입꼬리 · 삐쭉 볼록한 가운데 · 거만하게 치켜올린 오른 입꼬리 훅 · 아랫입술 그늘) -->
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-10.26 14.40 C-9.54 12.42 -7.38 11.34 -4.50 11.70 C-1.62 12.06 1.26 12.78 4.14 11.70 C7.02 10.62 9.18 8.46 10.62 5.94 L11.34 4.50" stroke="#2E1608" stroke-width="2.95"/>
+                  <path d="M-7.20 16.92 Q-2.34 18.36 2.16 16.38" stroke="#3B1A08" stroke-opacity=".5" stroke-width="1.5"/>
+                  <path d="M8.57 11.45 Q10.26 10.66 10.80 9.00" stroke="#3B1A08" stroke-opacity=".42" stroke-width="1.2"/>
+                </g>
                 <g transform="translate(20.5 -20.5)" fill="none" stroke="#d2260c" stroke-width="1.9" stroke-linecap="round">
                   <path d="M0.8 0.8 Q3.6 0.8 4.6 2"/>
                   <path d="M0.8 0.8 Q3.6 0.8 4.6 2" transform="rotate(90)"/>
@@ -3789,8 +3793,10 @@
      v4.11.1: 시작화면 리뉴얼 — 중앙 히어로 = 본 게임 실제 태양(tier 10: 왕관·코로나 광선·표면 질감·표정 렌더러 그대로)
               · 배경 행성 8개 = 본 게임 paintPlanet 형태 그대로 + '태양이 무서워!' 겁먹은 표정(휘둥그레 눈·태양 쪽 눈동자·땀방울·O자/~ 입·덜덜 떨림)
               · 타이틀 로고: COSMO 첫 O 만 본 게임 태양(1.22배) · 웅장한 3D 골드 타이포 · 두 번째 O·DROP O 는 글자 그대로
-              · [제거] 마일스톤 3택 특수능력(팝업·HUD 스트립·정지 트리거·능력 보정) 완전 삭제 → 모든 능력 보정 1.0배 */
-  const GAME_VERSION = '4.11.1';
+              · [제거] 마일스톤 3택 특수능력(팝업·HUD 스트립·정지 트리거·능력 보정) 완전 삭제 → 모든 능력 보정 1.0배
+     v4.11.2: 시작화면 보스 태양 입술 리뉴얼 — 중앙 왕관 태양·타이틀 로고 첫 O 태양의 입을 '😤 꾹 다문 거만한 삐쭉 입'
+              (한쪽 입꼬리 치켜올린 갑질 보스 비웃음 + 아랫입술 그늘/볼륨선 + 미세 꿈틀)으로 교체 · 본 게임 tier 10 태양·v4.11.1 기능 그대로 */
+  const GAME_VERSION = '4.11.2';
 
   /* =====================================================================
      Helpers
@@ -6276,8 +6282,16 @@
 
   /* 10 태양 — 불타는 화난 얼굴 (날카로운 V자 눈썹 + 매서운 눈 + 으르렁 이빨 입) */
   function sigSun(g, R, ink, blink) {
-    const ex = R * 0.3, ey = -R * 0.03;
     g.lineCap = 'round'; g.lineJoin = 'round';
+    sigSunEyes(g, R, ink, blink);
+    sigSunRoarMouth(g, R, ink);
+    sigSunVein(g, R);
+  }
+
+  /* v4.11.2: sigSun 공용 부품 — 본 게임 drawSigFace(10) 은 그대로 sigSun(으르렁 입)을 쓰고,
+     시작화면 보스 태양은 눈썹·눈(깜빡임)·화난 핏대만 공유하고 입은 drawTitleBossSunMouth 로 교체한다 */
+  function sigSunEyes(g, R, ink, blink) {
+    const ex = R * 0.3, ey = -R * 0.03;
     for (let s = -1; s <= 1; s += 2) {
       g.strokeStyle = ink; g.lineWidth = Math.max(1.8, R * 0.078);
       g.beginPath();
@@ -6299,6 +6313,9 @@
         g.restore();
       }
     }
+  }
+
+  function sigSunRoarMouth(g, R, ink) {
     // 으르렁대는 벌린 입 + 뾰족한 이빨
     g.fillStyle = ink;
     g.beginPath();
@@ -6315,6 +6332,9 @@
     g.lineTo(R * 0.015, R * 0.305); g.lineTo(R * 0.075, R * 0.208);
     g.lineTo(R * 0.13, R * 0.305); g.lineTo(R * 0.17, R * 0.208);
     g.closePath(); g.fill();
+  }
+
+  function sigSunVein(g, R) {
     // 화난 핏대 (만화식)
     g.save();
     g.translate(R * 0.66, -R * 0.66);
@@ -14211,6 +14231,55 @@
     g.restore();
   }
 
+  /* v4.11.2: 시작화면 보스 태양 입 — '😤 꾹 다문 거만한 삐쭉 입 (왕관 쓴 갑질 보스)'
+     · 기존 삼각 송곳니 입(▼▽▼)을 완전히 교체. 굵고 또렷한 잉크 선(#2E1608 계열)으로 꾹 다문 입술을 그리고,
+       왼쪽은 삐죽 내민 듯 묵직하게 내려앉고 오른쪽 입꼬리는 거만하게 치켜올라 훅 꺾인다 (비대칭 보스 비웃음)
+     · 미세 아랫입술 그늘/볼륨선(#3B1A08 반투명) + 입꼬리 주름으로 '입술'다운 무게감
+     · 살아 있는 미세 애니메이션 — 치켜올린 입꼬리가 천천히 오르내리고 아랫입술 그늘이 은은하게 맥동 */
+  function drawTitleBossSunMouth(g, R, now) {
+    const bink = 'rgba(46,22,8,0.97)';            // #2E1608 계열 — 굵은 본 입술 선
+    const tw = Math.sin(now * 2.4) * R * 0.010;   // 치켜올린 입꼬리의 미세한 거만한 꿈틀
+    const br = 0.5 + 0.5 * Math.sin(now * 2.4 + 0.9);
+    g.save();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    // 1) 아랫입술 그늘/볼륨선 — 삐쭉 내민 아랫입술 (본 선보다 가늘고 은은하게 맥동)
+    g.strokeStyle = 'rgba(59,26,8,' + (0.38 + 0.14 * br).toFixed(3) + ')';
+    g.lineWidth = R * (0.038 + 0.008 * br);
+    g.beginPath();
+    g.moveTo(-R * 0.200, R * 0.470);
+    g.quadraticCurveTo(-R * 0.065, R * 0.510 + tw * 0.6, R * 0.060, R * 0.455);
+    g.stroke();
+    // 2) 꾹 다문 메인 입술 선 — 왼 입꼬리는 처지고, 가운데는 삐쭉 볼록하게 내려앉다가, 오른 입꼬리는 거만하게 치켜올라 훅
+    g.strokeStyle = bink;
+    g.lineWidth = R * 0.082;
+    g.beginPath();
+    g.moveTo(-R * 0.285, R * 0.400);
+    g.bezierCurveTo(-R * 0.265, R * 0.345, -R * 0.205, R * 0.315, -R * 0.125, R * 0.325);
+    g.bezierCurveTo(-R * 0.045, R * 0.335, R * 0.035, R * 0.355, R * 0.115, R * 0.325);
+    g.bezierCurveTo(R * 0.195, R * 0.295, R * 0.255, R * 0.235 + tw, R * 0.295, R * 0.165 + tw);
+    g.lineTo(R * 0.315, R * 0.125 + tw * 1.4);
+    g.stroke();
+    // 3) 입꼬리 주름 — 치켜올린 오른쪽 입꼬리 옆의 짧은 거만한 주름
+    g.strokeStyle = 'rgba(59,26,8,0.42)';
+    g.lineWidth = R * 0.032;
+    g.beginPath();
+    g.moveTo(R * 0.238, R * 0.318 + tw);
+    g.quadraticCurveTo(R * 0.285, R * 0.296 + tw, R * 0.300, R * 0.250 + tw);
+    g.stroke();
+    g.restore();
+  }
+
+  /* v4.11.2: 시작화면 보스 태양 얼굴 — 본 게임 태양과 같은 눈썹·눈(깜빡임)·화난 핏대 + 보스 입 */
+  function drawTitleBossSunFace(g, R, now, blink) {
+    const ink = faceInk(10);
+    g.save();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    sigSunEyes(g, R, ink, blink);
+    drawTitleBossSunMouth(g, R, now);
+    sigSunVein(g, R);
+    g.restore();
+  }
+
   /* 시작화면 아트 1프레임 — 시작화면이 떠 있는 동안만 돈다 (닫히면 rAF 중단) */
   function titleArtTick(ts) {
     const A = titleArt;
@@ -14230,7 +14299,7 @@
     g.save();
     g.translate(W / 2, W / 2);
     g.drawImage(A.sunBase, -W / 2, -W / 2);
-    drawSigFace(g, R, 10, now, 10, A.blinkT > 0);
+    drawTitleBossSunFace(g, R, now, A.blinkT > 0);    // v4.11.2: 본 게임 눈·핏대 그대로 + 보스 입
     paintTitleSunFlares(g, R, now, 10);
     g.restore();
 
@@ -14871,7 +14940,7 @@
     },
     /* v4.11.1: 시작화면 아트 검증용 — 본 게임 태양(tier 10) · 겁먹은 배경 행성 8개 */
     titleArt: function () {
-      return titleArt ? { sunTier: 10, sunK: TS_SUN_K, planets: titleArt.planets.map(function (p) { return { id: p.cv.id, tier: p.tier, style: p.style, lookX: Math.round(p.lookX * 100) / 100, lookY: Math.round(p.lookY * 100) / 100 }; }),
+      return titleArt ? { sunTier: 10, sunK: TS_SUN_K, sunMouth: 'boss', planets: titleArt.planets.map(function (p) { return { id: p.cv.id, tier: p.tier, style: p.style, lookX: Math.round(p.lookX * 100) / 100, lookY: Math.round(p.lookY * 100) / 100 }; }),
         blinkT: titleArt.blinkT, blinkNext: titleArt.blinkNext, raf: titleArt.raf } : null;
     },
     saved: function () {
