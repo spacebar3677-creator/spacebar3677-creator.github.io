@@ -3249,6 +3249,138 @@
   .gh-hud.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   .gh-hud svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 1.5px 0 #17102b); }
   .gh-hud #ghSec { color: #ffe066; }
+
+  /* =====================================================================
+     v4.11.0: ⚡ GALAXY FEVER 게이지 · 🃏 3택 특수능력 · 🎯 Just 1 Step Short!
+     · 💥 NEUTRON ARRIVAL — 크레파스/잉크 톤 유지
+     ===================================================================== */
+  #feverGauge {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px;
+    margin: 0 6px; height: 25px; padding: 2px 8px 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(30,19,92,.94), rgba(12,8,44,.94));
+    border: 2.5px solid #17102b;
+    box-shadow: 0 2px 0 #17102b, inset 0 1px 0 rgba(255,255,255,.18);
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; line-height: 1;
+    overflow: hidden;
+  }
+  #feverGauge .fg-lbl {
+    flex: 0 0 auto; font-size: 9.5px; letter-spacing: .08em; font-weight: 700; color: #ffd166;
+    text-shadow: 0 1px 0 #17102b;
+  }
+  #feverGauge .fg-track {
+    flex: 1 1 auto; min-width: 20px; height: 10px; border-radius: 999px; overflow: hidden;
+    background: rgba(8,4,32,.92); border: 1.5px solid #17102b; position: relative;
+  }
+  #feverGauge .fg-fill {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, #7df9ff 0%, #ffd166 55%, #ff7be0 100%);
+    border-radius: 999px; transition: width .16s ease-out;
+    box-shadow: 0 0 8px rgba(255,209,102,.7);
+  }
+  #feverGauge .fg-pct {
+    flex: 0 0 auto; min-width: 32px; text-align: right; font-size: 10.5px; font-weight: 700; color: #fff;
+    text-shadow: 0 1px 0 #17102b; font-variant-numeric: tabular-nums;
+  }
+  #feverGauge.active { border-color: #ffe066; box-shadow: 0 2px 0 #17102b, 0 0 14px rgba(255,209,102,.85); }
+  #feverGauge.active .fg-fill { background: linear-gradient(90deg, #ffe066, #ff9f1c 45%, #ff7be0); }
+  #feverGauge.active .fg-lbl { color: #fff; }
+  @media (max-width: 350px) { #feverGauge .fg-lbl { display: none; } }
+
+  /* v4.11.0: 선택한 특수능력 HUD 스트립 (작은 아이콘 칩) */
+  .perk-strip {
+    position: absolute; right: 7px; top: 7px; z-index: 6; pointer-events: none;
+    display: none; align-items: center; gap: 4px;
+  }
+  .perk-strip.show { display: flex; }
+  .perk-chip {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 12px; line-height: 1;
+    color: #17102b; background: var(--pc, #ffd166);
+    border: 2.5px solid #17102b;
+    box-shadow: 0 2px 0 #17102b, 0 0 10px var(--pc, #ffd166);
+  }
+  .perk-chip.used { opacity: .32; filter: grayscale(1); box-shadow: none; }
+
+  /* v4.11.0: 마일스톤 3택 특수능력 모달 */
+  .perk-modal { align-items: center; }
+  .perk-panel {
+    width: min(94%, 400px); padding: 14px 12px 12px; border-radius: 26px; text-align: center;
+    background: linear-gradient(170deg, #2c1f7a 0%, #150d4a 55%, #0b0632 100%);
+    border: 3px solid #17102b;
+    box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 44px rgba(255,209,102,.32), inset 0 1px 0 rgba(255,255,255,.2);
+    transform: scale(.9) translateY(10px); transition: transform .26s cubic-bezier(.2,1.4,.4,1);
+  }
+  .modal.show .perk-panel { transform: scale(1) translateY(0); }
+  .perk-kicker {
+    display: inline-block; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
+    font-size: 13px; letter-spacing: .02em; color: #17102b;
+    background: linear-gradient(180deg, #fff3a8, #ffd166); padding: 4px 12px 5px; border-radius: 999px;
+    border: 2.5px solid #17102b; box-shadow: 0 2px 0 #17102b;
+  }
+  .perk-title {
+    margin-top: 7px; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
+    font-size: 20px; color: #fff; text-shadow: 0 2px 0 #17102b;
+  }
+  .perk-cards { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .perk-card {
+    position: relative; width: 100%; min-height: 68px; display: flex; align-items: center; gap: 11px; text-align: left;
+    padding: 9px 11px 9px 10px; border-radius: 18px; cursor: pointer;
+    background: linear-gradient(160deg, #fbf8ff 0%, #ebe4ff 58%, #dff0ff 100%);
+    border: 3px solid #17102b; box-shadow: 0 4px 0 #17102b, 0 6px 14px rgba(0,0,0,.35);
+    transition: transform .08s ease, filter .12s ease;
+  }
+  .perk-card:active { transform: translateY(2px) scale(.985); filter: brightness(1.05); }
+  .perk-card .pc-badge {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 22px; color: #17102b;
+    background: radial-gradient(circle at 34% 28%, #ffffff 0%, var(--pc, #ffd166) 58%, rgba(0,0,0,.16) 140%);
+    border: 3px solid #17102b; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16);
+  }
+  .perk-card .pc-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .perk-card .pc-name { font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 17px; color: #241a5e; line-height: 1.15; }
+  .perk-card .pc-desc { font-size: 12.5px; font-weight: 600; color: #4e4790; line-height: 1.25; word-break: keep-all; }
+  .perk-foot { margin-top: 9px; font-size: 11.5px; font-weight: 600; color: #aab3ec; }
+
+  /* v4.11.0: GAME OVER — Just 1 Step Short! + 다음 목표 행성 + 큼직한 한 탭 재시작 버튼 */
+  .over-short {
+    margin: 3px auto 0; font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
+    font-size: 12.5px; letter-spacing: .06em; color: #ff3d7f; text-shadow: 0 1px 0 #fff;
+  }
+  .over-gap { margin: 2px auto 0; font-weight: 800; font-size: 14px; line-height: 1.2; color: #5a3bb0; }
+  .over-gap.new { color: #b35a00; }
+  .over-goal { margin: 1px auto 0; font-weight: 800; font-size: 14px; line-height: 1.2; color: #1769b0; }
+  .retry-btn.big { min-height: 58px; font-size: 21px; animation: retryPulse 1.1s ease-in-out infinite; }
+  .retry-btn.big:active { animation: none; transform: scale(.97); }
+  /* v4.11.0: 재시작 버튼 맥동은 글로우·밝기로만 — transform 스케일은 박스가 흔들려 탭 안정성(자동 탭)을 해친다 */
+  @keyframes retryPulse { 0%, 100% { box-shadow: 0 4px 0 #17102b, 0 0 0 0 rgba(255,209,102,0); filter: brightness(1); } 50% { box-shadow: 0 4px 0 #17102b, 0 0 16px 4px rgba(255,209,102,.75); filter: brightness(1.08); } }
+  @media (max-height: 700px) {
+    .over-gap, .over-goal { font-size: 13px; }
+    .over-short { font-size: 11.5px; }
+  }
+  /* v4.11.0: 게임오버 카드에 목표 2줄이 늘어난 만큼 위쪽 여백 압축 (320px 스크롤 0 유지) */
+  .over-row { margin-top: 6px; }
+  #overPlanet { width: 40px; height: 40px; }
+  .over-stats { margin-top: 2px; }
+  .over-actions { margin-top: 8px; gap: 6px; }
+  .record-badge { margin: 0 auto 0; }
+
+  /* v4.11.0: 320px 소형 화면 게임오버 카드 — 목표 2줄이 늘어난 만큼 압축해 스크롤 0 유지 */
+  @media (max-height: 700px) {
+    .over-inner { padding: 7px 12px 6px; }
+    .over-short { margin-top: 0; font-size: 11px; line-height: 1.1; }
+    .over-gap, .over-goal { margin-top: 0; font-size: 12.5px; line-height: 1.1; }
+    .over-row { margin-top: 3px; }
+    #overPlanet { width: 32px; height: 32px; }
+    .over-planet-name { font-size: 16px; }
+    .over-stats { margin-top: 0; font-size: 11px; }
+    .over-actions { margin-top: 4px; gap: 3px; }
+    .ad-btn { min-height: 38px; }
+    .retry-btn.big { min-height: 48px; font-size: 19px; }
+    .share-btn { min-height: 38px; }
+  }
 </style>
 </head>
 <body>
@@ -3310,6 +3442,7 @@
         <span class="mode-lbl" id="modeBadge">클래식</span>
       </button>
     </div>
+    <div id="feverGauge" aria-hidden="true" translate="no"><span class="fg-lbl" id="feverLbl">FEVER</span><span class="fg-track"><span class="fg-fill" id="feverFill"></span></span><span class="fg-pct" id="feverPct">0%</span></div>
     <div class="vs-bar" id="vsBar" aria-hidden="true">
       <div class="vs-head">
         <span class="vs-tag">VS</span>
@@ -3327,7 +3460,9 @@
     <div id="hint">좌우로 움직여 손을 떼면 드롭!</div>
     <!-- v4.9.4: 거대 블랙홀 10.0초 카운트다운 크레파스 배지 -->
     <div id="ghHud" class="gh-hud notranslate" aria-hidden="true" translate="no"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><ellipse cx="14" cy="14" rx="12.4" ry="5.2" fill="none" stroke="#ffd166" stroke-width="2.6" transform="rotate(-18 14 14)"/><circle cx="14" cy="14" r="6.2" fill="#0a0420" stroke="#17102b" stroke-width="2.6"/><path d="M8.8 12.2c1.4-2.2 4.2-3.1 6.8-2.4" stroke="#b388ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="ghSec">10.0s</span></div>
-    <div id="feverBadge" aria-hidden="true"><span aria-hidden="true">🔥</span><span>FEVER x2!</span><span class="fb-sec" id="feverSec">10.0s</span></div>
+    <div id="feverBadge" aria-hidden="true"><span id="feverBadgeTxt">피버! 2배</span><span class="fb-sec" id="feverSec">15.0s</span></div>
+    <!-- v4.11.0: 선택한 특수능력 HUD 스트립 (작은 아이콘 칩) -->
+    <div id="perkStrip" class="perk-strip" aria-hidden="true" translate="no"></div>
     <div class="over-card" id="overCard" aria-hidden="true">
       <div class="over-inner">
         <div class="over-title notranslate" id="overTitle" data-text="GAME OVER" translate="no">GAME OVER</div>
@@ -3336,6 +3471,9 @@
           <div class="rank-badge" id="rankBadge"><span class="rk-lbl">RANK</span><span id="rankVal">C</span></div>
         </div>
         <div class="record-badge" id="recordBadge">신기록!</div>
+        <div class="over-short" id="overShort">한 끗 차이!</div>
+        <div class="over-gap" id="overGap"></div>
+        <div class="over-goal" id="overGoal"></div>
         <div class="vs-result" id="vsResult" hidden>
           <span class="vs-res-badge" id="vsResBadge"></span>
           <span class="vs-res-info" id="vsResInfo"></span>
@@ -3349,7 +3487,7 @@
         <div class="over-stats" id="overStats"></div>
         <div class="over-actions">
           <button class="ad-btn" id="btnContinue" type="button">광고 보고 이어하기 (데모)</button>
-          <button class="retry-btn" id="btnRetry" type="button">다시 도전</button>
+          <button class="retry-btn big" id="btnRetry" type="button">다시 도전</button>
           <div class="vs-actions" id="vsActions" hidden>
             <button class="vs-act-btn rematch" id="btnVsRematch" type="button" data-i18n="vsRematch">⚔ 재대결</button>
             <button class="vs-act-btn other" id="btnVsOther" type="button" data-i18n="vsOther">🌍 다른 나라 도전</button>
@@ -3521,6 +3659,16 @@
   </div>
 
 
+  <!-- v4.11.0: 마일스톤 3택 특수능력 (PERK 3-CHOICE) 모달 — 물리 정지 후 카드 3장 중 1장 선택 -->
+  <div class="modal center perk-modal" id="perkModal" aria-hidden="true">
+    <div class="perk-panel" role="dialog" aria-label="특수능력 선택">
+      <div class="perk-kicker" id="perkKicker">MILESTONE!</div>
+      <div class="perk-title" id="perkTitle">특수능력 1개 선택!</div>
+      <div class="perk-cards" id="perkCards"></div>
+      <div class="perk-foot" id="perkFoot">이번 판 한정 · 최대 3회</div>
+    </div>
+  </div>
+
   <!-- v4.9.4: 웅장한 시네마틱 시작화면 — 2단 아치형 SVG 엠블럼 · 귀여운 히어로 태양 · 태양 뒤 행성 오빗 (첫 진입에만 표시, [▶ PLAY] 탭으로 시작) -->
   <div id="titleScreen" class="title-screen notranslate" translate="no" role="dialog" aria-label="COSMO DROP 시작화면">
     <div class="ts-inner">
@@ -3648,8 +3796,10 @@
      v4.9.8: 동종 행성 인력 ×1.5(1200→1800 · 90→135)
      v4.9.9: 태양 등장 중력 압축(SOLAR SHRINK — 새 태양 탄생 시 지구(6)~목성(9) 면적 -40% · 반지름 ×√0.6)
      v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION — 연쇄 폭발로 사라진 행성 가치 2^(tier-1) 합산 → 큰 행성 1개)
-     v4.10.1: 태양 등장 중력 압축 추가 축소(SOLAR SHRINK -30% more — v4.9.9 면적 -40% → 면적 ×0.42 = 총 -58% · 반지름 ×√0.42 ≈ 0.6481) */
-  const GAME_VERSION = '4.10.1';
+     v4.10.1: 태양 등장 중력 압축 추가 축소(SOLAR SHRINK -30% more — v4.9.9 면적 -40% → 면적 ×0.42 = 총 -58% · 반지름 ×√0.42 ≈ 0.6481)
+     v4.11.0: 은하 피버(게이지 100%→15.0s ×2 · 동종 중력 ×1.35 · 황금 오로라) · 마일스톤 3택 특수능력 · Just 1 Step Short! 게임오버 · 중성자별 PULSAR 연출
+              + [긴급] updateDanger 데드라인 무한 생존 버그 수정(속도 조건 제거 · 상단 클램프) · 블랙홀 흡수 점수 밸런스 완화(콤보 배율 제외 · 70×tier) */
+  const GAME_VERSION = '4.11.0';
 
   /* =====================================================================
      Helpers
@@ -3712,20 +3862,20 @@
   const ITEM_COLLAPSE = 0.16;
   const ITEM_PULL_R = 165;
   const ITEM_MAX_ABSORB = 4;
-  const ITEM_ABSORB_SCORE = 120;  // × planet tier × combo
+  const ITEM_ABSORB_SCORE = 70;   // v4.11.0: × planet tier (콤보 배율 제외 · 120→70 밸런스 완화)
   const NOVA_DUR = 2.2;           // super-nova black hole visible duration (~2.2s)
   const NOVA_BIRTH = 0.55;        // light-blast + shockwave collapse before the hole opens
   const NOVA_COLLAPSE = 0.26;
   const NOVA_PULL_R = 240;
   const NOVA_MAX_ABSORB = 8;
-  const NOVA_ABSORB_SCORE = 250;  // × planet tier × combo
+  const NOVA_ABSORB_SCORE = 250;  // × planet tier (v4.11.0: 콤보 배율 제외)
   /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 0.3% 확률(v4.9.1: 0.3% → 0.3%), 블랙홀 아이템의 정확히 2배 파워 */
   const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
   const NEUTRON_CHANCE = 0.003;     // 0.3% 등장 확률 (v4.9.1)
   const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
   const NEUTRON_PULL_R = ITEM_PULL_R * 2;            // 330 = 블랙홀 아이템(165)의 2배
   const NEUTRON_MAX_ABSORB = ITEM_MAX_ABSORB * 2;    // 8개 = 2×4, 두 파도(4+4) 연쇄 흡입
-  const NEUTRON_ABSORB_SCORE = ITEM_ABSORB_SCORE * 2;  // 행성당 240 × tier × combo × 피버
+  const NEUTRON_ABSORB_SCORE = ITEM_ABSORB_SCORE * 2;  // v4.11.0: 행성당 140 × tier × 피버 (콤보 배율 제외)
 
   /* =====================================================================
      DOM
@@ -3793,6 +3943,21 @@
   const adDesc = document.getElementById('adDesc');
   const adCount = document.getElementById('adCount');
   const adCancel = document.getElementById('adCancel');
+  // v4.11.0 refs: 은하 피버 게이지 · 3택 특수능력 · 게임오버 목표 · 중성자별 연출
+  const feverGaugeEl = document.getElementById('feverGauge');
+  const feverLbl = document.getElementById('feverLbl');
+  const feverFill = document.getElementById('feverFill');
+  const feverPct = document.getElementById('feverPct');
+  const feverBadgeTxt = document.getElementById('feverBadgeTxt');
+  const perkStrip = document.getElementById('perkStrip');
+  const perkModal = document.getElementById('perkModal');
+  const perkKicker = document.getElementById('perkKicker');
+  const perkTitle = document.getElementById('perkTitle');
+  const perkCards = document.getElementById('perkCards');
+  const perkFoot = document.getElementById('perkFoot');
+  const overShort = document.getElementById('overShort');
+  const overGap = document.getElementById('overGap');
+  const overGoal = document.getElementById('overGoal');
   // v4 refs: global ranking
   const btnRank = document.getElementById('btnRank');
   const globalBadge = document.getElementById('globalBadge');
@@ -4134,7 +4299,27 @@
       globalOffline: '오프라인 · 랭킹 미반영',
       globalHint: '탭해서 랭킹에 등록',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
-      feverBanner: '🔥 FEVER x2!',
+      feverBanner: '피버! 2배',
+      feverBadgeTxt: '피버! 2배',
+      feverGaugeLbl: 'FEVER',
+      /* ---- v4.11.0: GALAXY FEVER · 3택 특수능력 · 게임오버 목표 · PULSAR ---- */
+      perkTitle: '특수능력 1개 선택!',
+      perkFoot: '이번 판 한정 · 최대 3회',
+      perkMsEarth: '첫 지구 탄생!',
+      perkMsChain: '첫 연쇄 융합!',
+      perkMsFever: '첫 피버 타임 완료!',
+      perkMsJupiter: '첫 목성 도달!',
+      perkChosen: function (n) { return '능력 획득! ' + n; },
+      perkShieldBanner: '비상 블랙홀 발동!',
+      overShort: '한 끗 차이!',
+      overGapBest: function (n) { return '최고 기록까지 ' + n + '점 부족!'; },
+      overGapNew: function (n) { return '신기록! +' + n + '점!'; },
+      overGapTie: '최고 기록과 동점!',
+      overGoal: function (target, cur, n) { return target + '까지 ' + cur + ' ' + n + '개 부족!'; },
+      overGoalReady: function (target, cur) { return target + '까지 ' + cur + ' 합체 직전!'; },
+      overGoalMax: function (n) { return '빅뱅까지 태양 ' + n + '개 부족!'; },
+      overGoalMaxReady: '태양 3개 빅뱅 직전!',
+      neutronArrival: '중성자별 출현!',
       toastBgmOn: '♪ 우주 전자비트 BGM ON',
       toastBgmOff: '♪ BGM OFF',
       shareBtn: '도전장 복사',
@@ -4349,7 +4534,27 @@
       globalOffline: 'Offline · not ranked',
       globalHint: 'Tap to enter the ranking',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
-      feverBanner: '🔥 FEVER x2!',
+      feverBanner: 'FEVER! x2',
+      feverBadgeTxt: 'FEVER! x2',
+      feverGaugeLbl: 'FEVER',
+      /* ---- v4.11.0: GALAXY FEVER · 3-choice perks · game-over goal · PULSAR ---- */
+      perkTitle: 'Pick 1 Power-Up!',
+      perkFoot: 'This run only · up to 3 picks',
+      perkMsEarth: 'First Earth born!',
+      perkMsChain: 'First Chain Fusion!',
+      perkMsFever: 'First Fever cleared!',
+      perkMsJupiter: 'First Jupiter reached!',
+      perkChosen: function (n) { return 'POWER UP! ' + n; },
+      perkShieldBanner: 'EMERGENCY BLACK HOLE!',
+      overShort: 'JUST 1 STEP SHORT!',
+      overGapBest: function (n) { return n + ' points to best!'; },
+      overGapNew: function (n) { return 'NEW RECORD! +' + n + ' pts!'; },
+      overGapTie: 'Tied with best!',
+      overGoal: function (target, cur, n) { return n + ' more ' + cur + ' to ' + target + '!'; },
+      overGoalReady: function (target, cur) { return 'Merge ready for ' + target + '!'; },
+      overGoalMax: function (n) { return n + ' more Suns to Big Bang!'; },
+      overGoalMaxReady: 'One merge from BIG BANG!',
+      neutronArrival: 'PULSAR!',
       toastBgmOn: '♪ Space Electro-Beat BGM ON',
       toastBgmOff: '♪ BGM OFF',
       shareBtn: 'Copy Challenge',
@@ -4558,9 +4763,8 @@
   let continueUsed = false;
   let shopOpen = false, adDemo = null, adTimerId = null, toastTimerId = null;
 
-  /* ---- v4.1 runtime: fever time (5-combo → 10s ×2) ---- */
-  const FEVER_DUR = 10;
-  const FEVER_COMBO = 5;
+  /* ---- v4.1 runtime: fever time — v4.11.0 GALAXY FEVER (게이지 100% → 15.0s ×2) ---- */
+  const FEVER_DUR = 15;
   let feverT = 0, feverCount = 0, lastFeverSec = '';
   let lastShareText = '', lastShareOk = false;
   let gainLog = [], coinLog = [], gainMeta = null;   // inspection ring buffers (last 16)
@@ -4719,6 +4923,62 @@
   const CHAIN_FUSE_WAVE_LIFE = 0.72;      // 황금-보라 응축 링 수명 (초)
   const CHAIN_FUSE_POP_DUR = 0.5;         // 융합 행성 스케일 팝 애니메이션 (초)
   const HAPTIC_CHAINFUSE = [14, 16, 24];  // v4.10.0: 연쇄 융합 햅틱 (기존 haptic 스팸 스로틀 준수)
+
+  /* =====================================================================
+     v4.11.0: ⚡ 은하 피버 타임 (GALAXY FEVER) — 피버 게이지 100% → 15.0초 ×2
+       · 연쇄 콤보/융합으로 상단 피버 게이지(0~100%)가 차오른다
+         합체 +5 + 콤보×2 · 트리플 +6 · 연쇄 융합 +10 · 충격파 파괴 +4 · 조석 파괴 +2
+       · 100% 도달 → 15.0초 피버: 점수 ×2(feverMul) · 동종 중력 인력 부스트 ×1.35
+         · 배경 황금-오로라 네온(drawFeverAurora) · BGM 재생 속도 ×1.15 (setBgmFever — 같은 단일 루프 소스)
+         · 대형 배너 KO '피버! 2배' / EN 'FEVER! x2'
+       · 종료 후 게이지 0으로 리셋 → 다시 100%까지 채우면 재발동
+     ===================================================================== */
+  const FEVER_GAUGE_MAX = 100;
+  const FEVER_GAIN_MERGE = 5;          // 합체 기본
+  const FEVER_GAIN_COMBO = 2;          // 콤보 1단계당 추가
+  const FEVER_GAIN_TRIPLE = 6;         // 트리플 점프 보너스
+  const FEVER_GAIN_CHAINFUSE = 10;     // 연쇄 융합 보너스
+  const FEVER_GAIN_BREAK = 4;          // 충격파 동반 파괴 보너스
+  const FEVER_GAIN_TIDAL = 2;          // 조석 파괴 보너스
+  const FEVER_GRAV_BOOST = 1.35;       // 피버 중 동종 중력 인력 부스트
+  const FEVER_BANNER_DUR = 2.0;
+  /* =====================================================================
+     v4.11.0: 🃏 마일스톤 3택 특수능력 (PERK 3-CHOICE) — 판당 최대 3회
+       · 마일스톤 달성 순간 물리 정지 + 카드 3장 중 1장 선택 모달
+       · 선택 능력은 즉시 물리/점수에 작동하고 HUD(#perkStrip)에 작게 표시 · 새 게임 시 초기화
+     ===================================================================== */
+  const PERK_MAX_PICKS = 3;
+  const PERK_GRAV_COMP_MUL = Math.sqrt(0.9);   // 면적 -10% → 반지름 ×√0.9 ≈ 0.9487
+  const PERK_GOLDEN_MUL = 1.25;                // 모든 합체 점수 +25%
+  const PERK_MAGNET_MUL = 1.25;                // 같은 단계 인력 +25%
+  const PERK_CHAIN_MUL = 1.25;                 // 연쇄 융합 가치 +25%
+  const PERK_FEVER_RATE_MUL = 1.35;            // 피버 게이지 충전 +35%
+  const PERKS = [
+    { id: 'compressor', color: '#7df9ff', ko: { name: '중력 압축기', desc: '앞으로 새로 생기는 지구~목성 크기 -10%', badge: '압' }, en: { name: 'Gravity Compressor', desc: 'New Earth~Jupiter spawn 10% smaller', badge: 'C' } },
+    { id: 'golden', color: '#ffd166', ko: { name: '황금 파동', desc: '모든 합체 점수 +25%', badge: '금' }, en: { name: 'Golden Wave', desc: 'All merge scores +25%', badge: 'G' } },
+    { id: 'magnet', color: '#ff7be0', ko: { name: '자석 코어', desc: '같은 단계 행성 인력 +25%', badge: '자' }, en: { name: 'Magnet Core', desc: 'Same-tier gravity pull +25%', badge: 'M' } },
+    { id: 'shield', color: '#b388ff', ko: { name: '비상 블랙홀', desc: '데드라인 위기 시 1회 자동 정리 방패', badge: '방' }, en: { name: 'Emergency Black Hole', desc: '1x auto-clear shield at the deadline', badge: 'S' } },
+    { id: 'chain', color: '#ff9f1c', ko: { name: '연쇄 증폭', desc: '연쇄 융합 가치 +25%', badge: '연' }, en: { name: 'Chain Amplifier', desc: 'Chain fusion value +25%', badge: 'A' } },
+    { id: 'feverboost', color: '#9dff7a', ko: { name: '피버 부스터', desc: '피버 게이지 충전 속도 +35%', badge: '피' }, en: { name: 'Fever Booster', desc: 'Fever gauge charge speed +35%', badge: 'F' } }
+  ];
+  const PERK_MILESTONES = [
+    { id: 'earth', key: 'perkMsEarth', test: function () { return maxTierThisGame >= 6; } },
+    { id: 'chain', key: 'perkMsChain', test: function () { return chainFusionCount >= 1; } },
+    { id: 'fever', key: 'perkMsFever', test: function () { return feverCount >= 1 && feverT <= 0; } },
+    { id: 'jupiter', key: 'perkMsJupiter', test: function () { return maxTierThisGame >= 9; } }
+  ];
+  /* =====================================================================
+     v4.11.0: 💥 중성자별 '대박 등장' 연출 (NEUTRON ARRIVAL) — 등장 순간 1회
+       · 0.22초 히트스톱 정지 → 화이트 플래시 1회 → 어두운 비네트
+       · 딥 서브베이스 드롭 + 펄서 쉬머 SFX (클리핑 0) → 회전 청백색 펄서 제트 2줄기
+         + 이중 충격파 링 → 강한 화면 쉐이크 → 대형 임팩트 배너 KO '중성자별 출현!' / EN 'PULSAR!'
+       · NEUTRON_CHANCE(0.3%) 등 게임 밸런스는 그대로
+     ===================================================================== */
+  const NEUTRON_ARRIVAL_HITSTOP = 0.22;   // 등장 순간 히트스톱 정지 (초)
+  const NEUTRON_ARRIVAL_DUR = 1.60;       // 전체 연출 수명 (초)
+  const NEUTRON_JET_LIFE = 1.25;          // 회전 펄서 제트 2줄기 수명 (초)
+  const NEUTRON_JET_LEN = 250;            // 제트 최대 길이 (px)
+  const NEUTRON_VIGNETTE_A = 0.66;        // 어두운 비네트 최대 농도
   /* =====================================================================
      v4.9.4: 태양 2개 완성 → 초신성 대폭발 + 10.0초 거대 블랙홀
      ===================================================================== */
@@ -4733,6 +4993,20 @@
   const GIANT_PULL_ACC = 5200;       // 보드 전역 초강력 구심 가속 (아이템 블랙홀 pull 대비 ~5배)
   const GIANT_SPIN_RATE = 3.4;       // 소용돌이 팔 회전 속도 (rad/s)
   const HAPTIC_SUPERNOVA = [30, 22, 45, 22, 65];   // 초신성 대폭발 단계별 진동
+  /* =====================================================================
+     v4.11.0: ☀️☀️ 태양 2개 이진성 시퀀스 (SUN BINARY GLARE → COLLISION → SUPERMASSIVE HOLE)
+       · 화면에 태양(tier 10)이 2개 이상 존재하면 위치·장애물 무관 즉시 시작 (접촉을 기다리지 않는다)
+       · 1막 노려봄 & 적열(SUPER_GLARE_DUR 1.45s): 두 태양이 서로 정면을 노려보며(face 'glare' · 몸을 상대 쪽으로 회전)
+         표면이 황금 → 주황 → 시뻘건 적색으로 달아오르고(heatT 0→1) 붉은 플라즈마 아크 · 열기 링 · 표면 스파크
+       · 2막 급가속 끌어당김 → 정면 충돌(SUPER_DRAG_DUR 0.45s): 다른 행성을 밀어내며 중앙으로 돌진
+         → 충돌 히트스톱(0.07s) + 화이트/레드 섬광 + 강한 셰이크 + 다중 충격파 링 + 묵직한 저음 붐
+       · 3막 초신성 + 10.0초 거대 블랙홀(규칙 그대로): 칠흑 사건의 지평선 · 황금-보라-적색 강착원반 · 중력 렌즈
+         · 소용돌이 + 스파게티화 스트레칭으로 빨려 들어가는 흡수 모션
+     ===================================================================== */
+  const SUPER_GLARE_DUR = 1.45;          // 1막: 서로 노려봄 & 적열 (1.3~1.8초)
+  const SUPER_DRAG_DUR = 0.45;           // 2막: 급가속 끌어당김 → 정면 충돌
+  const SUPER_COLLIDE_HITSTOP = 0.07;    // 충돌 순간 짧은 히트스톱 (초)
+  const SUPER_HEAT_COLS = ['#ff3b30', '#ff6a1a', '#ffb02e', '#ffe066'];
   let supernovaSeq = null;           // { phase: 'charge'|'hole'|'pop', t, x, y }
   let supernovaLock = false;         // 연속 재발동 방지 락 (시퀀스 종료까지 true)
   let giantHole = null;              // { x, y, t, dur, R, disk, spin, born, list, absorbed, gainTotal, autoT }
@@ -4772,6 +5046,19 @@
   let chainFusionCount = 0;       // 연쇄 융합 발동 횟수
   let chainFuseWaves = [];        // [{ x, y, t, max, seed, tier }] 황금-보라 응축 링
   let chainFusionLast = null;     // 마지막 정산 결과 (테스트 · 디버그용 요약)
+
+  /* v4.11.0: 은하 피버 게이지 · 3택 특수능력 · 중성자별 등장 연출 상태 */
+  let feverGauge = 0;             // 0~100
+  let feverQueued = false;        // 100% 도달 → 다음 step 시작 시 startFever()
+  let lastFeverFillW = '', lastFeverPctTxt = '';
+  let perks = [];                 // 이번 판 선택한 능력 id (최대 3)
+  let perkPicks = 0;
+  let perkMilestonesHit = {};     // milestone id → true
+  let perkChoice = null;          // { milestone, cards:[id,id,id] } — 열려 있으면 물리 정지
+  let shieldReady = false;        // 비상 블랙홀 방패 (1회)
+  let shieldUsedCount = 0;
+  let neutronArrival = null;      // { t, x, y, burst, ring2, jetsDrawn }
+  let neutronArrivalCount = 0;
   let popups = [];
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
@@ -5168,6 +5455,17 @@
     tone(360, 0.5, { type: 'triangle', vol: 0.07, to: 1520, delay: 0.03 });
     tone(880, 0.45, { type: 'sine', vol: 0.05, to: 1760, delay: 0.12 });
   }
+  /* v4.11.0: 태양 이진성 노려봄·적열 — 낮게 끓어오르는 그르렁 + 지지직 불꽃 (볼륨 낮게) */
+  function sfxSunGlare() {
+    tone(58, 1.45, { type: 'sawtooth', vol: 0.085, to: 112, attack: 0.12 });
+    tone(87, 1.3, { type: 'triangle', vol: 0.06, to: 130, delay: 0.05 });
+    noiseBurst(1.35, { vol: 0.05, type: 'bandpass', f0: 320, f1: 1900, q: 1.4, delay: 0.05 });
+  }
+  /* v4.11.0: 두 태양 급가속 돌진 — 짧은 저음 휘익 */
+  function sfxSunRush() {
+    noiseBurst(0.42, { vol: 0.13, type: 'bandpass', f0: 280, f1: 3200, q: 1.1 });
+    tone(96, 0.4, { type: 'sawtooth', vol: 0.09, to: 260, attack: 0.01 });
+  }
   /* v4.9.4: 거대 블랙홀 흡수 팝 — 흡수할수록 음이 상승 */
   function sfxGiantSuck(n) {
     if (!sfxGate('giantSuck')) return;   // v4.9.6: 거대 블랙홀 흡수 고동시성 스로틀
@@ -5230,6 +5528,31 @@
     tone(164, 0.4, { type: 'triangle', vol: 0.09, to: 52 });
     tone(1320, 0.16, { type: 'square', vol: 0.045, to: 660, delay: 0.01 });
     [880, 1174.7, 1568].forEach(function (f, i) { tone(f, 0.2, { type: 'sine', vol: 0.055, delay: 0.08 + i * 0.05 }); });
+  }
+  /* v4.11.0: 중성자별 '대박 등장' 연출 — 딥 서브베이스 드롭 + 펄서 쉬머 (클리핑 0, 보이스 상한 12 준수) */
+  function sfxNeutronArrival() {
+    /* 딥 서브베이스 드롭: 118 → 28 Hz 사인 + 196 → 49 Hz 트라이앵글 */
+    tone(118, 1.35, { type: 'sine', vol: 0.2, to: 28, attack: 0.008 });
+    tone(196, 0.5, { type: 'triangle', vol: 0.09, to: 49, delay: 0.02 });
+    /* 펄서 쉬머: 높은 배음 반짝임 + 하이패스 노이즈 */
+    [1568, 2093, 2637].forEach(function (f, i) { tone(f, 0.16, { type: 'sine', vol: 0.042, delay: 0.05 + i * 0.055, to: f * 1.06 }); });
+    noiseBurst(0.5, { vol: 0.065, type: 'highpass', f0: 4200, f1: 6800, delay: 0.03 });
+  }
+  function sfxNeutronArrivalBurst() {
+    noiseBurst(0.34, { vol: 0.15, type: 'bandpass', f0: 2600, f1: 500, q: 0.9 });
+    tone(132, 0.4, { type: 'sawtooth', vol: 0.085, to: 44, attack: 0.004 });
+    tone(1174.66, 0.22, { type: 'triangle', vol: 0.055, to: 2349.3, delay: 0.01 });
+  }
+  /* v4.11.0: 3택 특수능력 — 열림/선택 짧은 차임 (작은 볼륨) */
+  function sfxPerkOpen() {
+    tone(523.25, 0.16, { type: 'triangle', vol: 0.09, to: 783.99, attack: 0.006 });
+    tone(659.25, 0.2, { type: 'sine', vol: 0.07, delay: 0.07 });
+    tone(987.77, 0.24, { type: 'sine', vol: 0.06, delay: 0.14 });
+  }
+  function sfxPerkPick() {
+    tone(783.99, 0.14, { type: 'sine', vol: 0.1, to: 1567.98, attack: 0.005 });
+    tone(1174.66, 0.22, { type: 'triangle', vol: 0.07, delay: 0.05 });
+    noiseBurst(0.18, { vol: 0.05, type: 'highpass', f0: 3600, delay: 0.02 });
   }
   function sfxNeutronSuck(idx) {
     if (!sfxGate('neutronSuck')) return;   // v4.9.6: 고동시성 스로틀
@@ -6079,6 +6402,62 @@
     g.restore();
   }
 
+  /* v4.11.0: 태양 이진성 '노려보는' 얼굴 — 찌푸린 사선 눈썹 · 적열해 빛나는 눈동자 · 이를 악문 입 · 분노 핏대 */
+  function drawSunGlareFace(g, R, b, now) {
+    const hk = clamp(b.heatT || 0, 0, 1);
+    const ink = '#2a0603';
+    const ex = R * 0.3, ey = -R * 0.03;
+    const jit = Math.sin(now * 46 + (b.id || 1) * 1.7) * R * 0.014 * (0.5 + hk);
+    g.save();
+    g.translate(jit, 0);
+    /* 기존 웃는/으르렁 얼굴을 덮는 밝은 화염 바탕 */
+    g.fillStyle = 'rgba(255,190,84,' + (0.22 + 0.3 * hk).toFixed(3) + ')';
+    g.beginPath(); g.ellipse(0, ey, R * 0.58, R * 0.44, 0, 0, TAU); g.fill();
+    for (let s = -1; s <= 1; s += 2) {
+      /* 날카로운 사선 눈썹 (정면으로 노려보는 찌푸림) */
+      g.strokeStyle = ink; g.lineCap = 'round';
+      g.lineWidth = Math.max(3, R * (0.098 + 0.025 * hk));
+      g.beginPath();
+      g.moveTo(s * (ex + R * 0.18), ey - R * 0.37);
+      g.lineTo(s * (ex - R * 0.15), ey - R * 0.115);
+      g.stroke();
+      /* 빛나는 눈동자 */
+      g.save();
+      g.translate(s * ex, ey + R * 0.01); g.rotate(s * -0.26);
+      const gx = (b.gazeX || 0) * R * 0.045;   // v4.11.0: 상대 태양 쪽으로 쏠린 눈동자
+      g.fillStyle = '#fffbe8';
+      g.beginPath(); g.ellipse(0, 0, R * 0.14, R * 0.095, 0, 0, TAU); g.fill();
+      g.strokeStyle = ink; g.lineWidth = Math.max(1.2, R * 0.05); g.stroke();
+      g.fillStyle = hk > 0.35 ? '#ff3b30' : '#ff7a1a';
+      g.beginPath(); g.arc(-s * R * 0.02 + gx, R * 0.008, R * 0.06, 0, TAU); g.fill();
+      g.fillStyle = '#17102b';
+      g.beginPath(); g.arc(-s * R * 0.02 + gx, R * 0.008, R * 0.03, 0, TAU); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(-s * R * 0.02 - R * 0.022 + gx, R * 0.008 - R * 0.024, R * 0.021, 0, TAU); g.fill();
+      g.restore();
+    }
+    /* 이를 악문 사각 입 */
+    g.fillStyle = ink;
+    g.beginPath();
+    g.moveTo(-R * 0.23, R * 0.2); g.lineTo(R * 0.23, R * 0.2);
+    g.lineTo(R * 0.18, R * 0.36); g.lineTo(-R * 0.18, R * 0.36);
+    g.closePath(); g.fill();
+    g.fillStyle = '#fff6e8';
+    for (let i = -2; i <= 2; i++) g.fillRect(i * R * 0.075 - R * 0.026, R * 0.215, R * 0.05, R * 0.112);
+    g.strokeStyle = ink; g.lineWidth = Math.max(1, R * 0.02);
+    g.beginPath(); g.moveTo(-R * 0.2, R * 0.275); g.lineTo(R * 0.2, R * 0.275); g.stroke();
+    /* 양쪽에 치솟는 분노 핏대 (만화식) */
+    for (let s = -1; s <= 1; s += 2) {
+      g.save();
+      g.translate(s * R * 0.62, -R * 0.62);
+      g.rotate((s < 0 ? -1 : 1) * 0.18);
+      g.strokeStyle = 'rgba(220,30,10,0.95)'; g.lineWidth = Math.max(1.6, R * 0.045);
+      for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(R * 0.02, R * 0.02); g.quadraticCurveTo(R * 0.1, R * 0.02, R * 0.13, R * 0.055); g.stroke(); }
+      g.restore();
+    }
+    g.restore();
+  }
+
   function drawSigFace(g, R, tier, now, id, blink) {
     const ink = faceInk(tier);
     g.save();
@@ -6311,6 +6690,7 @@
 
   function drawLiveFace(g, R, tier, face, b, now) {
     switch (face) {
+      case 'glare': drawSunGlareFace(g, R, b, now); return;   // v4.11.0: 태양 이진성 노려보는 얼굴
       case 'danger': drawPanicFace(g, R, b.faceK || 0.8, now, b.id); return;
       case 'happy': drawFaceHappy(g, R, tier, now, b.id); return;
       case 'hurt': drawFaceHurt(g, R, tier); return;
@@ -7029,6 +7409,42 @@
     }
   }
 
+  /* v4.11.0: GALAXY FEVER — 황금-오로라 네온 배경 (3줄기 오로라 커튼 + 골드 글로우 + 네온 프레임) */
+  function drawFeverAurora(t, w, h) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gold = ctx.createRadialGradient(w * 0.5, h * 0.12, 0, w * 0.5, h * 0.12, Math.max(w, h) * 0.78);
+    gold.addColorStop(0, 'rgba(255,214,90,0.34)');
+    gold.addColorStop(0.45, 'rgba(255,140,60,0.16)');
+    gold.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = gold;
+    ctx.fillRect(0, 0, w, h);
+    const cols = ['255,209,102', '255,123,224', '125,249,255'];
+    for (let r = 0; r < 3; r++) {
+      const yBase = h * (0.16 + r * 0.15);
+      const amp = h * (0.045 + 0.02 * r);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w + w / 22; x += w / 22) {
+        const yy = yBase + Math.sin(x / w * 5.2 + t * (1.1 + r * 0.35) + r * 1.7) * amp + Math.sin(x / w * 11 + t * 0.6 + r) * amp * 0.35;
+        ctx.lineTo(Math.min(w, x), yy);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, yBase - amp * 2, 0, h * 0.9);
+      g.addColorStop(0, 'rgba(' + cols[r] + ',0)');
+      g.addColorStop(0.35, 'rgba(' + cols[r] + ',' + (0.15 + 0.04 * Math.sin(t * 3 + r)).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + cols[r] + ',0)');
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+    ctx.strokeStyle = 'rgba(255,230,140,' + (0.35 + 0.3 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+    ctx.restore();
+  }
+
   function drawBackground(t, dt) {
     const w = cv.width, h = cv.height;
     ctx.fillStyle = bgGrad;
@@ -7051,6 +7467,9 @@
       ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU); ctx.fill();
     }
     ctx.restore();
+
+    /* v4.11.0: 은하 피버 타임 — 황금-오로라 네온 배경 */
+    if (feverT > 0) drawFeverAurora(t, w, h);
 
     for (const s of stars) {
       const tw = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph);
@@ -7452,7 +7871,7 @@
   }
 
   /* ---- rewarded-ad demo modal ---- */
-  function isPaused() { return titleOpen || shopOpen || !!adDemo || rankOpen || menuOpen || nativeAdPaused; }
+  function isPaused() { return titleOpen || shopOpen || !!adDemo || rankOpen || menuOpen || nativeAdPaused || !!perkChoice; }
   function adTitleFor(purpose) {
     return purpose === 'revive' ? t('adTitleRevive') : purpose === 'shake' ? t('adTitleShake') : t('adTitleHole');
   }
@@ -9204,6 +9623,11 @@
     recordBadge.innerHTML = icoText('trophy', t('record'));
     overPlanetLbl.textContent = t('overPlanetLbl');
     btnRetry.textContent = t('retry');
+    /* v4.11.0: 피버 배지/게이지 라벨 · 특수능력 스트립/모달 문구 언어 반영 */
+    if (feverBadgeTxt) feverBadgeTxt.textContent = t('feverBadgeTxt');
+    if (feverLbl) feverLbl.textContent = t('feverGaugeLbl');
+    renderPerkStrip();
+    if (perkChoice) renderPerkChoice();
     btnLang.setAttribute('aria-label', lang === 'en' ? 'Switch language KO / EN' : '언어 전환 KO / EN');
     btnShop.setAttribute('aria-label', t('shopTitle'));
     if (btnMenu) { btnMenu.setAttribute('aria-label', t('menuLabel')); btnMenu.title = t('menuLabel'); }
@@ -9224,6 +9648,7 @@
     if (state === 'over') {
       overPlanetName.textContent = tierName(Math.max(1, maxTierThisGame));
       overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
+      updateOverGoalUi();   // v4.11.0: 게임오버 목표 문구도 언어 전환에 맞춰 갱신
     }
     if (adDemo) {
       adLabel.textContent = t('adLabel');
@@ -9266,6 +9691,7 @@
       tideT: 0, tideKind: 0, tidalDestroyed: false,   // v4.9.4: 조석 파괴 반짝임 타이머
       solarShrunk: false, shrinkT: 0, shrinkDur: 0, shrinkFrom: 0, shrinkTo: 0, shrinkGlowT: 0,   // v4.9.9: 태양 등장 중력 압축(1회)
       fromChainFusion: false, fuseGlowT: 0, fusePopT: 0,   // v4.10.0: 연쇄 폭발 행성 융합 결과 · 황금-보라 글로우 · 스케일 팝
+      heatT: 0, glareT: 0,   // v4.11.0: 태양 이진성 적열(0→1) · 노려봄 유지 시간
       face: 'idle', faceK: 0
     };
   }
@@ -9405,6 +9831,7 @@
 
   function tidalDisrupt(s, kind) {
     const x = s.x, y = s.y;
+    addFeverGauge(FEVER_GAIN_TIDAL);   // v4.11.0: 조석 파괴 피버 게이지
     /* v4.10.0: 연쇄 윈도우 안(combo >= 2 · gameTime - lastMergeTime <= 1.05)에서 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
     if (chainActive && combo >= 2 && gameTime - lastMergeTime <= CHAIN_FUSION_WINDOW && !chainFusionGuardBlocked()) {
       chainDestroyCount++;
@@ -9508,6 +9935,7 @@
     pendingMerges = pendingMerges.filter(function (pr) { return pr[0] !== t && pr[1] !== t; });
     bodies = bodies.filter(function (b) { return b !== t; });
     shockBreakCount++;
+    addFeverGauge(FEVER_GAIN_BREAK);   // v4.11.0: 충격파 동반 파괴 피버 게이지
     /* v4.10.0: 연쇄 폭발 — 충격파로 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
     if (chainActive) {
       chainDestroyCount++;
@@ -9649,7 +10077,7 @@
   function chainFusionAdd(value, count, x, y) {
     if (!chainActive) return false;
     if (chainFusionGuardBlocked()) return false;
-    chainLostValue += value;
+    chainLostValue += value * perkChainValueMul();   // v4.11.0: 연쇄 증폭 +25%
     chainLostCount += count;
     chainSumX += x * count;
     chainSumY += y * count;
@@ -9705,6 +10133,8 @@
     nb.fuseGlowT = CHAIN_FUSE_GLOW_LIFE;
     nb.fusePopT = 0.0001;
     bodies.push(nb);
+    applyPerkCompressor(nb);                  // v4.11.0: 중력 압축기 — 새로 생기는 지구~목성 크기 -10%
+    addFeverGauge(FEVER_GAIN_CHAINFUSE);      // v4.11.0: 연쇄 융합 성공 피버 게이지
     chainFusionCount++;
     chainFuseWaves.push({ x: nb.x, y: nb.y, t: 0, max: CHAIN_FUSE_WAVE_LIFE, seed: Math.random() * TAU, tier: newTier });
     if (chainFuseWaves.length > 4) chainFuseWaves.splice(0, chainFuseWaves.length - 4);
@@ -9803,28 +10233,55 @@
     return n;
   }
 
+  /* v4.11.0: 화면의 태양(tier 10) 중 가장 가까운 두 개를 고른다 (2개면 그 둘) */
+  function pickBinarySuns() {
+    const suns = [];
+    for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === 10) suns.push(b);
+    if (suns.length < 2) return null;
+    let best = null, bd = Infinity;
+    for (let i = 0; i < suns.length; i++) for (let j = i + 1; j < suns.length; j++) {
+      const d = Math.hypot(suns[j].x - suns[i].x, suns[j].y - suns[i].y);
+      if (d < bd) { bd = d; best = [suns[i], suns[j]]; }
+    }
+    return best;
+  }
+
   function beginSupernova(cx, cy) {
     if (supernovaSeq || supernovaLock) return false;
+    const pair = pickBinarySuns();
     let sx = 0, sy = 0, n = 0;
     for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === 10) { sx += b.x; sy += b.y; n++; }
-    const x = (cx !== undefined && cx !== null) ? cx : (n ? sx / n : WORLD_W / 2);
-    const y = (cy !== undefined && cy !== null) ? cy : (n ? sy / n : (DEAD_Y + WORLD_H) / 2);
-    supernovaSeq = { phase: 'charge', t: 0, x: clamp(x, 24, WORLD_W - 24), y: clamp(y, DEAD_Y + 34, WORLD_H - 26) };
+    const x = (cx !== undefined && cx !== null) ? cx : (pair ? (pair[0].x + pair[1].x) / 2 : (n ? sx / n : WORLD_W / 2));
+    const y = (cy !== undefined && cy !== null) ? cy : (pair ? (pair[0].y + pair[1].y) / 2 : (n ? sy / n : (DEAD_Y + WORLD_H) / 2));
+    const mx = clamp(x, 24, WORLD_W - 24), my = clamp(y, DEAD_Y + 34, WORLD_H - 26);
+    /* v4.11.0: ☀️☀️ 이진성 시퀀스 — 1막 노려봄·적열(charge) → 2막 끌어당김 돌진 → 충돌(detonateSupernova) */
+    supernovaSeq = {
+      phase: 'charge', act: 1, t: 0, x: mx, y: my,
+      sunA: pair ? pair[0].id : 0, sunB: pair ? pair[1].id : 0,
+      ax: pair ? pair[0].x : mx, ay: pair ? pair[0].y : my,
+      bx: pair ? pair[1].x : mx, by: pair ? pair[1].y : my,
+      glare: 0, drag: 0, dragT: 0, heat: 0, hit: false, arcSeed: Math.random() * TAU
+    };
     supernovaLock = true;
-    /* 빛모임: 남아 있는 태양들을 중심으로 끌어당기며 빛을 모은다 */
-    for (const b of bodies) {
-      if (b.dead || b.absorbed || b.tier !== 10) continue;
-      const dx = supernovaSeq.x - b.x, dy = supernovaSeq.y - b.y;
-      b.vx += dx * 1.6; b.vy += dy * 1.6;
+    if (pair) {
+      for (const b of pair) { b.heatT = 0.001; b.glareT = 0.001; b.omega = 0; }
+      /* 첫 프레임부터 서로를 정면으로 노려본다 */
+      const dxab = pair[1].x - pair[0].x, dyab = pair[1].y - pair[0].y;
+      pair[0].angle = clamp(Math.atan2(dxab, -dyab), -0.42, 0.42);
+      pair[1].angle = clamp(Math.atan2(-dxab, dyab), -0.42, 0.42);
+      pair[0].gazeX = dxab >= 0 ? 1 : -1; pair[1].gazeX = -pair[0].gazeX;   // v4.11.0: 상대를 향한 눈동자 시선
     }
     sfxSupernovaCharge();
+    sfxSunGlare();
     haptic([16, 40, 16]);
     return true;
   }
 
+
   function detonateSupernova(sq) {
     sq.phase = 'hole';
     sq.t = 0;
+    sq.hit = true;
     let cleared = 0;
     for (const b of bodies) {
       if (b.dead) continue;
@@ -9858,9 +10315,13 @@
     spawnRing(mx, my, 64, '#ffd166', 9, 1.0);
     spawnRing(mx, my, 42, '#ffffff', 7, 0.55);
     spawnRing(mx, my, 30, '#ff9f1c', 6, 1.2);
-    flash = Math.max(flash, 0.85);
-    shakeMag = Math.max(shakeMag, 26);
-    triggerHitstop(0.05, mx, my);
+    /* v4.11.0: 정면 충돌 — 화이트/레드 섬광 + 강한 셰이크 + 다중 충격파 링 */
+    spawnRing(mx, my, 20, '#ffffff', 15, 0.42);
+    spawnRing(mx, my, 34, '#ff3b30', 12, 0.7);
+    spawnRing(mx, my, 54, '#ff9f1c', 9, 1.0);
+    flash = Math.max(flash, 0.95);
+    shakeMag = Math.max(shakeMag, 32);
+    triggerHitstop(SUPER_COLLIDE_HITSTOP, mx, my);
     sfxSupernova();
     haptic(HAPTIC_SUPERNOVA);
     /* 10.0초 거대 블랙홀 출현 (화면 중앙) */
@@ -9874,23 +10335,117 @@
 
   function updateSupernova(dt) {
     if (!supernovaSeq && !supernovaLock) {
+      /* v4.11.0: 태양(tier 10)이 2개 이상이면 위치·장애물 무관 즉시 이진성 시퀀스 시작 */
       if (aliveSunCount() >= 2) beginSupernova();
     }
     const sq = supernovaSeq;
     if (!sq) return;
     sq.t += dt;
     if (sq.phase === 'charge') {
-      /* 빛모임: 바깥에서 중심으로 모여드는 황금 파티클 */
-      if (Math.random() < 0.8) {
-        const a = Math.random() * TAU, rr = 84 + Math.random() * 96;
-        particles.push({
-          x: sq.x + Math.cos(a) * rr, y: sq.y + Math.sin(a) * rr,
-          vx: -Math.cos(a) * rr * 1.9, vy: -Math.sin(a) * rr * 1.9,
-          r: 1.2 + Math.random() * 1.6, life: 0, max: 0.34,
-          color: Math.random() < 0.5 ? '#fff3b0' : '#ffd166', grav: 0, drag: 0.99
-        });
+      const A = sq.sunA ? bodies.find(function (b) { return b.id === sq.sunA; }) : null;
+      const B = sq.sunB ? bodies.find(function (b) { return b.id === sq.sunB; }) : null;
+      if (sq.act === 1) {
+        /* ---- 1막: 서로 정면을 노려보며 적열 (SUPER_GLARE_DUR 1.45s) ---- */
+        sq.glare = clamp(sq.t / SUPER_GLARE_DUR, 0, 1);
+        sq.heat = sq.glare;
+        const heat = sq.glare;
+        if (A && B && !A.dead && !B.dead) {
+          sq.ax = A.x; sq.ay = A.y; sq.bx = B.x; sq.by = B.y;
+          sq.x = clamp((A.x + B.x) / 2, 24, WORLD_W - 24);
+          sq.y = clamp((A.y + B.y) / 2, DEAD_Y + 34, WORLD_H - 26);
+          const dxab = B.x - A.x, dyab = B.y - A.y;
+          /* 서로 정면으로 노려보며 상대 방향으로 얼굴(몸)을 돌린다 */
+          const ta = clamp(Math.atan2(dxab, -dyab), -0.42, 0.42), tb = clamp(Math.atan2(-dxab, dyab), -0.42, 0.42);
+          A.angle += (ta - A.angle) * Math.min(1, dt * 10);
+          B.angle += (tb - B.angle) * Math.min(1, dt * 10);
+          A.gazeX = dxab >= 0 ? 1 : -1; B.gazeX = -A.gazeX;
+          A.omega = 0; B.omega = 0;
+          /* 분노 진동 (적열할수록 커진다) */
+          const vib = 0.5 + 1.6 * heat;
+          A.x += Math.sin(sq.t * 70 + 1.3) * vib * dt * 16;
+          B.x += Math.sin(sq.t * 70 + 4.1) * vib * dt * 16;
+          /* 적열: 표면 온도 0→1 · 열기 링 · 표면 스파크 */
+          A.heatT = Math.max(A.heatT || 0, 0.08 + 0.92 * heat);
+          B.heatT = Math.max(B.heatT || 0, 0.08 + 0.92 * heat);
+          A.glareT = B.glareT = sq.t;
+          for (let k = 0; k < 2; k++) {
+            const sun = (k === 0) ? A : B;
+            if (Math.random() < 0.3 + 0.6 * heat) {
+              const a = Math.random() * TAU, rr = sun.r * (0.8 + Math.random() * 0.22);
+              particles.push({
+                x: sun.x + Math.cos(a) * rr, y: sun.y + Math.sin(a) * rr,
+                vx: Math.cos(a) * (30 + Math.random() * 60) + (Math.random() - 0.5) * 30,
+                vy: -46 - Math.random() * 96 * heat,
+                r: 1.1 + Math.random() * 1.7, life: 0, max: 0.32 + Math.random() * 0.34,
+                color: SUPER_HEAT_COLS[(Math.random() * SUPER_HEAT_COLS.length) | 0], grav: -20, drag: 0.96
+              });
+            }
+          }
+          /* 적열 후반: 두 태양 사이 중앙으로 모여드는 불씨 (충돌 예고) */
+          if (heat > 0.5 && Math.random() < 0.9) {
+            const pa = Math.random() * TAU, pr = 60 + Math.random() * 70;
+            particles.push({
+              x: sq.x + Math.cos(pa) * pr, y: sq.y + Math.sin(pa) * pr * 0.8,
+              vx: -Math.cos(pa) * pr * 2.4, vy: -Math.sin(pa) * pr * 1.9,
+              r: 1.3 + Math.random() * 1.8, life: 0, max: 0.3,
+              color: Math.random() < 0.5 ? '#ff3b30' : '#ffd166', grav: 0, drag: 0.99
+            });
+          }
+        }
+        if (sq.t >= SUPER_GLARE_DUR) {
+          /* ---- 2막 시작: 급가속 끌어당김 — 두 태양이 물리를 벗어나 서로에게 돌진 ---- */
+          sq.act = 2; sq.drag = 0; sq.dragT = 0;
+          if (A && B && !A.dead && !B.dead) {
+            sq.ax = A.x; sq.ay = A.y; sq.bx = B.x; sq.by = B.y;
+            A.absorbed = true; B.absorbed = true;   // 키네마틱 돌진 — 합체·충돌·위험 판정에서 분리
+            A.vx = A.vy = 0; B.vx = B.vy = 0;
+            A.drawScale = 1; B.drawScale = 1;
+          }
+          /* 두 태양이 아직 있으면 돌진, 이미 합쳐졌으면 빈 2막(0.45s) 뒤 충돌 폭발 — 타이밍은 항상 1.45 + 0.45s */
+          sfxSunRush();
+        }
+      } else if (sq.act === 2) {
+        /* ---- 2막: 강한 인력으로 급가속 → 중앙 정면 충돌 (SUPER_DRAG_DUR 0.45s) ---- */
+        sq.dragT = clamp((sq.t - SUPER_GLARE_DUR) / SUPER_DRAG_DUR, 0, 1);
+        sq.drag = sq.dragT;
+        const e = sq.dragT * sq.dragT * (3 - 2 * sq.dragT);
+        const midX = sq.x, midY = sq.y;
+        for (const S of [A, B]) {
+          if (!S || S.dead) continue;
+          const isA = (S === A);
+          const x0 = isA ? sq.ax : sq.bx, y0 = isA ? sq.ay : sq.by;
+          S.x = x0 + (midX - x0) * e + Math.sin(sq.t * 80 + (isA ? 0 : 2)) * 0.6 * (1 - e);
+          S.y = y0 + (midY - y0) * e + Math.cos(sq.t * 77 + (isA ? 0 : 2)) * 0.6 * (1 - e);
+          S.heatT = 1;
+          for (let i = 0; i < 2; i++) particles.push({
+            x: S.x + (Math.random() - 0.5) * S.r, y: S.y + (Math.random() - 0.5) * S.r,
+            vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.5) * 70,
+            r: 1.4 + Math.random() * 2.2, life: 0, max: 0.3 + Math.random() * 0.3,
+            color: i ? '#ff3b30' : '#ffe066', grav: 0, drag: 0.94
+          });
+        }
+        /* 다른 행성들을 밀어낸다 — 돌진 경로에 있는 행성은 튕겨 나간다 */
+        if (A && B) {
+          for (const o of bodies) {
+            if (o === A || o === B || o.dead || o.absorbed) continue;
+            for (const S of [A, B]) {
+              const ddx = o.x - S.x, ddy = o.y - S.y;
+              const dd = Math.hypot(ddx, ddy) || 1;
+              const reach = S.r + o.r + 26;
+              if (dd < reach) {
+                const pw = (reach - dd) / reach;
+                o.vx += (ddx / dd) * 900 * pw * (0.4 + sq.dragT);
+                o.vy += (ddy / dd) * 900 * pw * (0.4 + sq.dragT) - 120 * pw;
+              }
+            }
+          }
+        }
+        if (sq.dragT >= 1) {
+          if (A) { A.x = midX; A.y = midY; }
+          if (B) { B.x = midX; B.y = midY; }
+          detonateSupernova(sq);   // 정면 충돌 → 대폭발 + 10.0초 초대형 블랙홀
+        }
       }
-      if (sq.t >= SUPERNOVA_CHARGE) detonateSupernova(sq);
     } else if (sq.phase === 'pop') {
       if (sq.t >= GIANT_HOLE_POP) {
         supernovaSeq = null;
@@ -9905,6 +10460,7 @@
       }
     }
   }
+
 
   function showGiantHoleHud(on) {
     if (!ghHud) return;
@@ -9953,9 +10509,9 @@
       const d = Math.max(10, Math.hypot(dx, dy));
       gh.list.push({
         b: b, t: -(Math.min(4, gh.list.length) * 0.05),
-        dur: clamp(0.5 + d / 620, 0.5, 1.2), dist: d,
+        dur: clamp(0.5 + d / 640, 0.5, 1.15), dist: d,
         ang: Math.atan2(dy, dx), dir: (gh.list.length % 2 === 0 ? 1 : -1),
-        turns: 2.0 + (gh.list.length % 3) * 0.32, scored: false, gain: 0
+        turns: 2.7 + (gh.list.length % 3) * 0.42, scored: false, gain: 0   // v4.11.0: 더 강한 소용돌이
       });
     }
     for (const ent of gh.list) {
@@ -9972,6 +10528,9 @@
       /* 중심에 가까울수록 중심 방향으로 길쭉하게 늘어난다 (tidal stretch) */
       ent.b.gStretch = 1 + 2.1 * Math.pow(e, 2.2);
       ent.b.gAng = ang;
+      /* v4.11.0: 더 길쭉하게(스파게티화) + 더 작아지며 어둠 속으로 빨려 들어간다 */
+      ent.b.gStretch += 1.8 * Math.pow(e, 2.6);
+      ent.b.drawScale = Math.max(0.02, Math.pow(1 - e, 1.45));
       if (Math.random() < 0.45 + e * 0.35) {
         particles.push({
           x: ent.b.x, y: ent.b.y, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90,
@@ -10472,9 +11031,44 @@
     }
   }
 
-  /* ---- v4.1: 5-combo fever time — 10s of double score & star coins ---- */
+  /* ---- v4.1: fever time — v4.11.0 GALAXY FEVER: 게이지 100% → 15.0초 ×2 ---- */
   // (v4.2: score popups show a ×2 badge while fever is active)
   function feverMul() { return feverT > 0 ? 2 : 1; }
+  function hasPerk(id) { return perks.indexOf(id) >= 0; }
+  function perkById(id) { for (let i = 0; i < PERKS.length; i++) if (PERKS[i].id === id) return PERKS[i]; return null; }
+  function perkName(p) { const d = (lang === 'en' ? p.en : p.ko); return d.name; }
+  function perkDesc(p) { const d = (lang === 'en' ? p.en : p.ko); return d.desc; }
+  function perkBadge(p) { const d = (lang === 'en' ? p.en : p.ko); return d.badge; }
+  function perkMergeScoreMul() { return hasPerk('golden') ? PERK_GOLDEN_MUL : 1; }
+  function perkGravMul() { return hasPerk('magnet') ? PERK_MAGNET_MUL : 1; }
+  function perkChainValueMul() { return hasPerk('chain') ? PERK_CHAIN_MUL : 1; }
+  function feverGaugeRate() { return hasPerk('feverboost') ? PERK_FEVER_RATE_MUL : 1; }
+  function feverGravMul() { return feverT > 0 ? FEVER_GRAV_BOOST : 1; }
+  function updateFeverGaugeUi() {
+    const pct = clamp(feverGauge, 0, FEVER_GAUGE_MAX);
+    if (feverFill) {
+      const w = pct.toFixed(1) + '%';
+      if (w !== lastFeverFillW) { feverFill.style.width = w; lastFeverFillW = w; }
+    }
+    if (feverPct) {
+      const txt = feverT > 0 ? Math.max(0, feverT).toFixed(1) + 's' : Math.round(pct) + '%';
+      if (txt !== lastFeverPctTxt) { feverPct.textContent = txt; lastFeverPctTxt = txt; }
+    }
+    if (feverGaugeEl) {
+      feverGaugeEl.classList.toggle('full', feverGauge >= FEVER_GAUGE_MAX);
+      feverGaugeEl.classList.toggle('active', feverT > 0);
+    }
+  }
+  /* v4.11.0: 피버 게이지 충전 — 100% 도달 시 feverQueued → 다음 step() 시작에서 startFever() */
+  function addFeverGauge(n) {
+    if (state !== 'playing' || feverT > 0) return 0;
+    if (!(n > 0)) return 0;
+    const gained = n * feverGaugeRate();
+    feverGauge = Math.min(FEVER_GAUGE_MAX, feverGauge + gained);
+    if (feverGauge >= FEVER_GAUGE_MAX) feverQueued = true;
+    updateFeverGaugeUi();
+    return gained;
+  }
   function updateFeverUi() {
     if (!feverBadge) return;
     const on = feverT > 0;
@@ -10486,29 +11080,205 @@
     } else {
       lastFeverSec = '';
     }
+    updateFeverGaugeUi();
   }
   function startFever() {
     feverT = FEVER_DUR;
+    feverGauge = FEVER_GAUGE_MAX;
+    feverQueued = false;
     setBgmFever(true);       // v4.9.7: 같은 단일 소스의 재생 속도만 ×1.15 (새 소스/타이머 0)
     feverCount++;
     lastFeverSec = '';
     if (stage) stage.classList.add('fever');
     updateFeverUi();
-    showBanner(t('feverBanner'), '#ff9be6', 1.5, 32, { kind: 'fever' });
+    /* v4.11.0: 대형 배너 KO '피버! 2배' / EN 'FEVER! x2' — 황금-오로라 팔레트 */
+    showBanner(t('feverBanner'), '#ffd166', FEVER_BANNER_DUR, 34, { kind: 'fever', tier: 5, comicPal: 5, exclaim: 'x2!' });
     sfxFever();
-    /* v4.9.2: 피버 돌입 진동은 이 합체를 일으킨 연쇄 패턴(combo>=2 체인 / 트리플 / 빅뱅)이 대신한다 */
+    flash = Math.max(flash, 0.34);
+    shakeMag = Math.max(shakeMag, 10);
+    haptic([18, 26, 18, 26, 36]);
   }
   function endFever() {
     const had = feverT > 0 || (stage && stage.classList.contains('fever'));
     feverT = 0;
     setBgmFever(false);      // v4.9.7: 재생 속도 1.0 복귀
     if (stage) stage.classList.remove('fever');
-    if (had) updateFeverUi();
+    feverGauge = 0;              // v4.11.0: 종료 후 게이지 0 리셋 → 다시 100%까지 채우면 재발동
+    feverQueued = false;
+    updateFeverUi();
+    if (had) lastFeverSec = '';
   }
   function bumpCombo() {
     if (gameTime - lastMergeTime <= 1.05) combo = Math.min(combo + 1, 8); else combo = 1;
     lastMergeTime = gameTime;
-    if (combo >= FEVER_COMBO && feverT <= 0 && state === 'playing') startFever();
+    /* v4.11.0: 연쇄 콤보로 피버 게이지 충전 (기본 +5 + 콤보×2) — 100%에서 startFever() */
+    addFeverGauge(FEVER_GAIN_MERGE + FEVER_GAIN_COMBO * combo);
+  }
+
+  /* ---- v4.11.0: 🃏 마일스톤 3택 특수능력 (PERK 3-CHOICE) ---- */
+  function renderPerkStrip() {
+    if (!perkStrip) return;
+    let html = '';
+    for (let i = 0; i < perks.length; i++) {
+      const p = perkById(perks[i]);
+      if (!p) continue;
+      const used = (p.id === 'shield' && !shieldReady) ? ' used' : '';
+      html += '<span class="perk-chip' + used + '" data-perk="' + p.id + '" style="--pc:' + p.color + '" title="' + perkName(p) + '">' + perkBadge(p) + '</span>';
+    }
+    perkStrip.innerHTML = html;
+    perkStrip.classList.toggle('show', perks.length > 0);
+  }
+  function renderPerkChoice() {
+    if (!perkCards || !perkChoice) return;
+    if (perkTitle) perkTitle.textContent = t('perkTitle');
+    if (perkFoot) perkFoot.textContent = t('perkFoot');
+    if (perkKicker) {
+      let ms = null;
+      for (let i = 0; i < PERK_MILESTONES.length; i++) if (PERK_MILESTONES[i].id === perkChoice.milestone) ms = PERK_MILESTONES[i];
+      perkKicker.textContent = ms ? t(ms.key) : t('perkTitle');
+    }
+    let html = '';
+    for (let i = 0; i < perkChoice.cards.length; i++) {
+      const p = perkById(perkChoice.cards[i]);
+      if (!p) continue;
+      html += '<button class="perk-card" type="button" data-perk="' + p.id + '" data-idx="' + i + '" style="--pc:' + p.color + '">'
+        + '<span class="pc-badge">' + perkBadge(p) + '</span>'
+        + '<span class="pc-body"><span class="pc-name">' + perkName(p) + '</span><span class="pc-desc">' + perkDesc(p) + '</span></span>'
+        + '</button>';
+    }
+    perkCards.innerHTML = html;
+    if (perkModal) perkModal.setAttribute('aria-label', t('perkTitle'));
+  }
+  /* 마일스톤 3장 무작위 (아직 없는 능력 중) → 물리 정지 + 모달 */
+  function openPerkChoice(milestoneId) {
+    if (perkChoice) return false;
+    if (perkPicks >= PERK_MAX_PICKS) return false;
+    const pool = [];
+    for (let i = 0; i < PERKS.length; i++) if (!hasPerk(PERKS[i].id)) pool.push(PERKS[i].id);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    const cards = pool.slice(0, 3);
+    if (cards.length < 3) return false;
+    perkChoice = { milestone: milestoneId || '', cards: cards };
+    renderPerkChoice();
+    if (perkModal) { perkModal.classList.add('show'); perkModal.setAttribute('aria-hidden', 'false'); }
+    sfxPerkOpen();
+    haptic([12, 24, 12]);
+    return true;
+  }
+  function choosePerk(idx) {
+    if (!perkChoice) return false;
+    const id = perkChoice.cards[idx];
+    if (!id || hasPerk(id)) return false;
+    perks.push(id);
+    perkPicks++;
+    if (id === 'shield') shieldReady = true;
+    perkChoice = null;
+    if (perkModal) { perkModal.classList.remove('show'); perkModal.setAttribute('aria-hidden', 'true'); }
+    renderPerkStrip();
+    const p = perkById(id);
+    addPopup(WORLD_W / 2, BANNER_Y, tf('perkChosen', p ? perkName(p) : id), '#fff3a8', 21, 1.25, {
+      burst: true, kind: 'perkPick', tier: 4, glow: p ? p.color : '#ffd166', deep: '#2a0a4a',
+      sparks: 10, ring: true, comboN: 0, comicPal: 5, exclaim: 'GET!', fill: 0.62
+    });
+    sfxPerkPick();
+    haptic([10, 16, 10]);
+    updateFeverGaugeUi();
+    return true;
+  }
+  /* 마일스톤 검사 — step() 에서 매 프레임 호출 (state playing · 모달 닫힘 · 판당 최대 3회) */
+  function checkPerkMilestones() {
+    if (state !== 'playing' || perkChoice) return false;
+    if (perkPicks >= PERK_MAX_PICKS) return false;
+    for (let i = 0; i < PERK_MILESTONES.length; i++) {
+      const m = PERK_MILESTONES[i];
+      if (perkMilestonesHit[m.id]) continue;
+      if (!m.test()) continue;
+      perkMilestonesHit[m.id] = true;
+      if (perkPicks < PERK_MAX_PICKS) return openPerkChoice(m.id);
+      return false;
+    }
+    return false;
+  }
+  function resetPerksAll() {
+    perks = []; perkPicks = 0; perkMilestonesHit = {}; perkChoice = null; shieldReady = false; shieldUsedCount = 0;
+    if (perkModal) { perkModal.classList.remove('show'); perkModal.setAttribute('aria-hidden', 'true'); }
+    renderPerkStrip();
+  }
+  /* 중력 압축기 — 새로 생기는 지구(6)~목성(9) 행성의 2D 면적 -10% (반지름 ×√0.9) */
+  function applyPerkCompressor(nb) {
+    if (!nb || !hasPerk('compressor')) return nb;
+    if (nb.tier < 6 || nb.tier > 9) return nb;
+    setBodyRadius(nb, nb.r * PERK_GRAV_COMP_MUL);
+    nb.perkSized = true;
+    return nb;
+  }
+  function perkShieldReady() { return hasPerk('shield') && shieldReady; }
+  /* 비상 블랙홀 — 데드라인 위기(gameOver 직전) 1회 자동 정리 방패 */
+  function triggerEmergencyShield() {
+    if (!perkShieldReady()) return false;
+    shieldReady = false; shieldUsedCount++;
+    overT = 0; dangerTick = 0;
+    renderPerkStrip();
+    const hx = WORLD_W / 2, hy = clamp((DEAD_Y + WORLD_H) / 2 + 30, DEAD_Y + 60, WORLD_H - 80);
+    const h = makeHole('item', hx, hy);
+    h.maxAbsorb = 99; h.pullR = 520; h.dur = 1.15; h.birth = 0.02; h.emergency = true;
+    holes.push(h);
+    flash = Math.max(flash, 0.5); shakeMag = Math.max(shakeMag, 16);
+    spawnRing(hx, hy, 28, '#b388ff', 9, 0.7);
+    spawnRing(hx, hy, 46, '#e8fbff', 6, 0.95);
+    spawnBurst(hx, hy, 8, 28);
+    showBanner(t('perkShieldBanner'), '#e8d8ff', 1.7, 26, { kind: 'hole', tier: 4 });
+    sfxBlackHoleBurst();
+    haptic([30, 20, 50, 20, 40]);
+    updateTools();
+    return true;
+  }
+  /* ---- v4.11.0: 💥 중성자별 '대박 등장' 연출 (NEUTRON ARRIVAL) ---- */
+  function startNeutronArrival() {
+    const nr = NEUTRON_DROP_R;
+    const nx = clamp(aimX, nr + 1, WORLD_W - nr - 1);
+    neutronArrival = { t: 0, x: nx, y: DROP_Y, burst: false, ring2: false, jetsDrawn: 0 };
+    neutronArrivalCount++;
+    triggerHitstop(NEUTRON_ARRIVAL_HITSTOP, nx, DROP_Y);   // 0.22초 히트스톱 정지
+    flash = Math.max(flash, 0.55);
+    sfxNeutronArrival();                                   // 딥 서브베이스 드롭 + 펄서 쉬머
+    haptic([24, 18, 46]);
+    return neutronArrival;
+  }
+  function neutronArrivalBurst(na) {
+    na.burst = true;
+    flash = Math.max(flash, 0.3);
+    shakeMag = Math.max(shakeMag, 26);                     // 강한 화면 쉐이크
+    spawnRing(na.x, na.y, 18, '#ffffff', 13, 0.5);
+    spawnRing(na.x, na.y, 30, '#7df9ff', 10, 0.85);        // 이중 충격파 링
+    spawnBurst(na.x, na.y, 10, 42);
+    for (let i = 0; i < 26; i++) {
+      const a = Math.random() * TAU, sp = 60 + Math.random() * 220;
+      particles.push({
+        x: na.x, y: na.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20,
+        r: 1.2 + Math.random() * 2.0, life: 0, max: 0.4 + Math.random() * 0.5,
+        color: (i % 3 === 0) ? '#ffffff' : '#8cf2ff', grav: 16, drag: 0.93, twinkle: true, twPh: Math.random() * TAU
+      });
+    }
+    if (particles.length > 560) particles.splice(0, particles.length - 560);
+    /* 대형 임팩트 배너 KO '중성자별 출현!' / EN 'PULSAR!' */
+    showBanner(t('neutronArrival'), '#e8fbff', 2.1, 34, { kind: 'neutronArrival', tier: 5, comicPal: 0, exclaim: 'PULSAR!' });
+    sfxNeutronArrivalBurst();
+    haptic([34, 20, 58, 20, 42]);
+  }
+  function updateNeutronArrival(dt) {
+    const na = neutronArrival;
+    if (!na) return;
+    const prev = na.t;
+    na.t += dt;
+    if (prev < NEUTRON_ARRIVAL_HITSTOP && na.t >= NEUTRON_ARRIVAL_HITSTOP) neutronArrivalBurst(na);
+    if (prev < 0.36 && na.t >= 0.36) {
+      na.ring2 = true;
+      spawnRing(na.x, na.y, 24, '#ffffff', 8, 0.55);
+      spawnRing(na.x, na.y, 40, '#4fd8ff', 7, 0.95);
+      shakeMag = Math.max(shakeMag, 16);
+    }
+    if (na.t >= NEUTRON_ARRIVAL_DUR) neutronArrival = null;
   }
 
   /* =====================================================================
@@ -10683,8 +11453,10 @@
           /* v4.9.4: 토성급 이상 3기 클러스터 — 근접 범위 확대 + 강한 끌림(토성급 클러스터 중력) */
           const cluster = c.tier >= CLUSTER_TIER_MIN;
           const extra = cluster ? Math.max(CLUSTER_GAP_MIN, rs * CLUSTER_GAP_K) : Math.max(LOS_PULL_MIN_GAP, rs * LOS_PULL_GAP_K);
-          const kk = clamp(1 - (dNear - rs) / extra, 0, 1);
+          let kk = clamp(1 - (dNear - rs) / extra, 0, 1);
           if (kk <= 0) continue;
+          /* v4.11.0: 은하 피버 동종 중력 부스트 ×1.35 · 자석 코어 ×1.25 — 인력 세기(kk)에 곱한다 */
+          kk = clamp(kk * feverGravMul() * perkGravMul(), 0, 1.7);
           /* v4.9.6: 지구급 이상 미세 개별 중력 — 기본 중력 × tierGravMul(c.tier) (tier 1~5는 1.00 · 6~10은 1.04/1.07/1.11/1.16/1.22) */
           const gmul = tierGravMul(c.tier);
           const pullMul = cluster ? CLUSTER_PULL_MUL : 1;
@@ -10894,6 +11666,8 @@
           collideWall(b, 0, -1, b.y + b.r - WORLD_H);
           if (b.y > WORLD_H - b.r) b.y = WORLD_H - b.r;
         }
+        /* v4.11.0: [긴급 버그 수정] 상단 하드 클램프 — 압착된 행성이 화면 위로 뚫고 나가지 못하게 (top ≥ -10) */
+        if (b.y - b.r < -10) { b.y = b.r - 10; if (b.vy < 0) b.vy = 0; }
       }
     }
   }
@@ -10935,9 +11709,10 @@
     nb.happyT = 0.55;            // v4.7: 합체 직후 0.55초 행복 별눈 표정
     nb.sx = 0.94; nb.sy = 1.08;  // v4.7: 젤리 킥 → 스프링으로 말랑 복원
     bodies.push(nb);
+    applyPerkCompressor(nb);     // v4.11.0: 중력 압축기 — 새로 생기는 지구~목성 크기 -10%
 
     const fm = feverMul();
-    const gain = Math.round(MERGE_SCORE[nt] * combo * fm);
+    const gain = Math.round(MERGE_SCORE[nt] * combo * fm * perkMergeScoreMul());   // v4.11.0: 황금 파동 합체 점수 +25%
     gainMeta = { kind: 'merge', tier: nt };
     addScore(gain);
     addCoins((1 + Math.floor(nt / 3) + (combo >= 2 ? 1 : 0)) * fm, nt >= 5 || combo >= 2);
@@ -11009,6 +11784,7 @@
     progressDaily('m', 3);
     /* v4.10.0: 연쇄 합체(combo >= 2) — 트리플로 소비된 3개분(쌍 1개분 2^(pairTier-1)) 을 융합 에너지로 누적 */
     chainFusionNoteMerge(tier, 3, mx, my);
+    addFeverGauge(FEVER_GAIN_TRIPLE);   // v4.11.0: 트리플 점프 피버 게이지 보너스
     /* v4.9.4: 토성급(8·9) 3기 클러스터 폭발 — 20% 확률로 태양(10) 대진화 (기존 트리플 +2로 이미 태양이어도 SUPER SUN 연출) */
     const sup = superSunUpgrade(tier, Math.min(tier + 2, 10));
     const nt = sup.nt;
@@ -11019,9 +11795,10 @@
     nb.happyT = 0.6;             // 트리플 점프 직후 행복 별눈
     nb.sx = 0.9; nb.sy = 1.14;   // 한 단계 더 큰 젤리 킥
     bodies.push(nb);
+    applyPerkCompressor(nb);     // v4.11.0: 중력 압축기 — 새로 생기는 지구~목성 크기 -10%
     const fm = feverMul();
     /* 기본 2개 합체 점수의 2.5배 보너스 × 콤보 × 피버 */
-    const gain = Math.round(MERGE_SCORE[nt] * 2.5 * combo * fm);
+    const gain = Math.round(MERGE_SCORE[nt] * 2.5 * combo * fm * perkMergeScoreMul());   // v4.11.0: 황금 파동 합체 점수 +25%
     gainMeta = { kind: 'triple', tier: nt };
     addScore(gain);
     addCoins((2 + Math.floor(nt / 3) + (combo >= 2 ? 1 : 0)) * fm, true);
@@ -11114,7 +11891,8 @@
     let danger = false;
     for (const b of bodies) {
       if (b.dead || b.absorbed) continue;
-      if (b.age > 0.7 && (b.y - b.r) < DEAD_Y && Math.hypot(b.vx, b.vy) < 45 && b.vy > -60) {
+      /* v4.11.0: [긴급 버그 수정] 속도 정지 <45 조건 제거 — 압착된 기둥이 진동해도 2.5초가 누적된다 (하강 중 vy < -60 만 제외) */
+      if (b.age > 0.7 && (b.y - b.r) < DEAD_Y && b.vy > -60) {
         danger = true; break;
       }
     }
@@ -11122,7 +11900,11 @@
       overT += dt;
       dangerTick -= dt;
       if (dangerTick <= 0) { dangerTick = 0.5; sfxWarn(clamp(overT / 2.5, 0, 1)); }
-      if (overT >= 2.5) gameOver();
+      if (overT >= 2.5) {
+        /* v4.11.0: 비상 블랙홀 방패가 있으면 1회 자동 정리 후 계속, 없으면 게임오버 */
+        if (perkShieldReady()) triggerEmergencyShield();
+        else gameOver();
+      }
     } else {
       overT = Math.max(0, overT - dt * 2.5);
       dangerTick = 0;
@@ -11147,6 +11929,7 @@
     const rec = score > prevBest && score > 0;
     overScore.textContent = fmt(score);
     recordBadge.classList.toggle('show', rec);
+    updateOverGoalUi();   // v4.11.0: Just 1 Step Short! — 최고 기록까지 남은 점수 / 다음 목표 행성까지 부족한 단계
     const rk = cosmicRank(score);
     rankVal.textContent = rk.id;
     /* v4.9.2: 크레파스 배지 — 등급 색은 CSS 변수로만 전달(굵은 잉크 외곽선·그레인 유지) */
@@ -11404,8 +12187,8 @@
       const b = arr[i].b;
       b.dead = true;
       bumpCombo();
-      /* 블랙홀 아이템의 2배 점수 × 단계 × 콤보 × 피버(×2) */
-      const gain = Math.round(NEUTRON_ABSORB_SCORE * b.tier * combo * fm);
+      /* v4.11.0: 블랙홀 아이템의 2배 점수 × 단계 × 피버(×2) — 콤보 배율 제외 */
+      const gain = Math.round(NEUTRON_ABSORB_SCORE * b.tier * fm);
       sum += gain;
       gainMeta = { kind: 'neutron', tier: b.tier };
       addScore(gain);
@@ -11469,14 +12252,14 @@
     bumpCombo();
     const fm = feverMul();
     const base = h.kind === 'nova' ? NOVA_ABSORB_SCORE : ITEM_ABSORB_SCORE;
-    const gain = Math.round(base * b.tier * combo * fm);
+    const gain = Math.round(base * b.tier * fm);   // v4.11.0: 흡수 점수에서 콤보 배율 제외 (피버 ×2만 적용)
     ent.gain = gain;
     h.gainTotal += gain;
     gainMeta = { kind: 'absorb', tier: b.tier };
     addScore(gain);
     addCoins((h.kind === 'nova' ? 3 : 2) * fm, false);
     const comboTag = combo >= 2 ? 'x' + combo + '! ' : '';
-    addScorePopup(h.x + (Math.random() * 2 - 1) * 14, h.y - h.R * 0.55 - 12, gain, 17 + Math.min(10, b.tier), 0.86, { prefix: comboTag, boost: h.kind === 'nova' ? 0.5 : 0, fill: clamp(0.48 + b.tier * 0.04, 0.48, 0.84) });
+    addScorePopup(h.x + (Math.random() * 2 - 1) * 14, h.y - h.R * 0.55 - 12, gain, 17 + Math.min(10, b.tier), 0.86, { prefix: '', boost: h.kind === 'nova' ? 0.5 : 0, fill: clamp(0.48 + b.tier * 0.04, 0.48, 0.84) });
     spawnBurst(b.x, b.y, Math.min(b.tier, 8), 6 + b.tier);
     sfxHoleSuck(Math.min(7, b.tier));
   }
@@ -11607,6 +12390,8 @@
   function step(dt, nowSec) {
     gameTime += dt;
     if (state !== 'playing') { updateVisuals(dt, nowSec); return; }
+    if (perkChoice) { updateVisuals(dt, nowSec); return; }   // v4.11.0: 3택 선택 모달 동안 게임 물리 정지
+    if (feverQueued && feverT <= 0) { feverQueued = false; startFever(); }   // v4.11.0: 게이지 100% → 15.0초 GALAXY FEVER
 
     if (feverT > 0) {
       feverT = Math.max(0, feverT - dt);
@@ -11647,6 +12432,7 @@
         currentTier = nextTier;
         nextTier = pickDropTier();
         drawNextPreview();
+        if (currentTier === NEUTRON_STAR) startNeutronArrival();   // v4.11.0: 중성자별 등장 순간 대박 연출 (PULSAR!)
         if (mode === 'challenge') { dropTimer = RUSH_TIME; lastTickSec = RUSH_TIME + 1; }
       }
     }
@@ -11662,10 +12448,12 @@
     }
 
     if (supernovaSeq || giantHole) { overT = 0; dangerTick = 0; } else updateDanger(dt);
+    checkPerkMilestones();                 // v4.11.0: 마일스톤 달성 → 3택 특수능력 모달 (물리 정지)
     updateVisuals(dt, nowSec);
   }
 
   function updateVisuals(dt, nowSec) {
+    updateNeutronArrival(dt);   // v4.11.0: 중성자별 '대박 등장' 연출 타임라인 (히트스톱 → 플래시/비네트 → 제트 → 충격파)
     // particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -12233,7 +13021,8 @@
   function computeFaces() {
     for (const b of bodies) {
       if (b.dead) continue;
-      if (b.absorbed) { b.face = 'idle'; continue; }
+      if (b.absorbed) { b.face = (b.glareT > 0) ? 'glare' : 'idle'; continue; }   // v4.11.0: 돌진 중인 태양도 노려보는 얼굴
+      if (b.glareT > 0) { b.face = 'glare'; continue; }
       if (b.happyT > 0) b.face = 'happy';
       else if (b.hurtT > 0) b.face = 'hurt';
       else if (panicMap[b.id]) { b.face = 'danger'; b.faceK = panicMap[b.id]; }
@@ -12313,11 +13102,26 @@
     }
     ctx.scale(sc * jsx, sc * jsy);
     ctx.drawImage(spr, -b.r * K, -b.r * K, b.r * 2 * K, b.r * 2 * K);
+    /* v4.11.0: 이진성 적열 — 표면이 황금 → 주황 → 시뻘건 적색으로 달아오른다 */
+    if ((b.heatT || 0) > 0.001) {
+      const hk = clamp(b.heatT, 0, 1);
+      const pulse = 0.86 + 0.14 * Math.sin(now * 26 + b.id * 1.9);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, b.r * 0.99, 0, TAU); ctx.clip();
+      const hg = ctx.createRadialGradient(0, -b.r * 0.1, b.r * 0.1, 0, 0, b.r);
+      hg.addColorStop(0, 'rgba(255,236,140,' + (0.16 * hk).toFixed(3) + ')');
+      hg.addColorStop(0.45, 'rgba(255,96,20,' + (0.5 * hk * pulse).toFixed(3) + ')');
+      hg.addColorStop(0.85, 'rgba(210,18,8,' + (0.82 * hk * pulse).toFixed(3) + ')');
+      hg.addColorStop(1, 'rgba(150,4,0,' + (0.9 * hk).toFixed(3) + ')');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(0, 0, b.r, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
     /* v4.7: 살아있는 표정(v4.1 패닉 표정 포함) + astro_cat 바이저 오버레이 */
-    drawLiveFace(ctx, b.r, b.tier, b.absorbed ? 'idle' : (b.face || 'idle'), b, now);
+    drawLiveFace(ctx, b.r, b.tier, (b.absorbed && b.face !== 'glare') ? 'idle' : (b.face || 'idle'), b, now);
     if (visorSprites[b.tier] && !b.absorbed) ctx.drawImage(visorSprites[b.tier], -b.r * K, -b.r * K, b.r * 2 * K, b.r * 2 * K);
     ctx.restore();
-    if (b.tier === 10 && !b.absorbed) drawSunFlares(b, now, sc);
+    if (b.tier === 10 && (!b.absorbed || b.glareT > 0)) drawSunFlares(b, now, sc);
   }
 
   /* =====================================================================
@@ -12345,6 +13149,7 @@
     if (kind === 'bigbang') return 5;
     if (kind === 'supersun') return 5;
     if (kind === 'chainFuse') return 6;
+    if (kind === 'neutronArrival') return 0;
     if (kind === 'neutron') return 0;
     if (kind === 'hole' || kind === 'holeplus' || kind === 'fever' || kind === 'vs') return 4;
     if (kind === 'appear') {
@@ -12369,6 +13174,7 @@
     if (kind === 'hole') return ko ? '팡!' : 'BOOM!';
     if (kind === 'holeplus' || kind === 'triple' || kind === 'bigbang' || kind === 'neutron' || kind === 'supersun') return 'BOOM!';
     if (kind === 'chainFuse') return 'FUSE!';
+    if (kind === 'neutronArrival') return ko ? 'PULSAR!' : 'BOOM!';
     if (kind === 'fever' || kind === 'vs') return 'BOOM!';
     if (ti >= 4) return 'BOOM!';
     if (ti >= 2) return ko ? '팡!' : 'POP!';
@@ -12749,34 +13555,97 @@
   }
 
   /* v4.9.4: 초신성 빛모임 비트 — 중심으로 모여드는 황금 빛줄기 + 커지는 코어 */
+  /* v4.11.0: ☀️☀️ 이진성 연출 — 1막 적열 후광·열기 링 + 붉은 플라즈마 아크, 2막 돌진 잔상 */
   function drawSupernovaCharge(now) {
     const sq = supernovaSeq;
     if (!sq || sq.phase !== 'charge') return;
-    const k = clamp(sq.t / SUPERNOVA_CHARGE, 0, 1);
-    ctx.save();
-    ctx.translate(sq.x, sq.y);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * TAU + now * 0.7;
-      const r0 = 165 * (1 - 0.6 * k), r1 = r0 + 52;
-      const g = ctx.createLinearGradient(Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * r1, Math.sin(a) * r1);
-      g.addColorStop(0, 'rgba(255,240,180,' + (0.45 * k + 0.18).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(255,240,180,0)');
-      ctx.strokeStyle = g; ctx.lineWidth = 2.6 + k * 2.6; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.stroke();
+    const A = sq.sunA ? bodies.find(function (b) { return b.id === sq.sunA; }) : null;
+    const B = sq.sunB ? bodies.find(function (b) { return b.id === sq.sunB; }) : null;
+    if (!A || !B) return;
+    const heat = clamp(sq.heat || 0, 0, 1);
+    /* 1) 두 태양의 적열 후광 + 열기 링 2겹 (맥동) */
+    for (const s of [A, B]) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.globalCompositeOperation = 'lighter';
+      const hr = s.r * (1.45 + 0.4 * heat + 0.05 * Math.sin(now * 18 + s.id));
+      const hg = ctx.createRadialGradient(0, 0, s.r * 0.7, 0, 0, hr);
+      hg.addColorStop(0, 'rgba(255,90,20,' + (0.28 + 0.36 * heat).toFixed(3) + ')');
+      hg.addColorStop(0.55, 'rgba(255,40,20,' + (0.18 + 0.26 * heat).toFixed(3) + ')');
+      hg.addColorStop(1, 'rgba(255,40,20,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(0, 0, hr, 0, TAU); ctx.fill();
+      for (let i = 0; i < 2; i++) {
+        const rr = s.r * (1.08 + 0.1 * i + 0.05 * Math.sin(now * (9 + i * 3) + s.id));
+        ctx.strokeStyle = 'rgba(255,' + (90 - i * 40) + ',' + (30 + i * 20) + ',' + (0.3 + 0.5 * heat).toFixed(3) + ')';
+        ctx.lineWidth = 2.4 + 2.4 * heat + i;
+        ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke();
+      }
+      ctx.restore();
     }
-    const cr = 16 + 74 * k;
-    const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr * 2.2);
-    cg.addColorStop(0, 'rgba(255,255,250,' + (0.55 + 0.4 * k).toFixed(3) + ')');
-    cg.addColorStop(0.45, 'rgba(255,236,150,' + (0.45 * k).toFixed(3) + ')');
-    cg.addColorStop(1, 'rgba(255,180,60,0)');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cr * 2.2, 0, TAU); ctx.fill();
+    /* 2) 두 태양 사이 긴장감 있는 붉은 에너지 번개/플라즈마 아크 3줄 */
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist, ny = dx / dist;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let k = 0; k < 3; k++) {
+      const seed = (sq.arcSeed || 0) + k * 2.37;
+      const flick = 0.55 + 0.45 * Math.sin(now * (22 + k * 5) + seed);
+      const amp = (10 + 20 * heat) * (0.6 + 0.4 * flick) + k * 4;
+      const segs = 9;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const env = Math.sin(u * Math.PI);
+        const off = (i === 0 || i === segs) ? 0 : Math.sin(u * 17 + now * (30 + k * 7) + seed) * amp * env * (0.6 + 0.4 * Math.sin(now * 13 + i + k));
+        const px = A.x + dx * u + nx * off, py = A.y + dy * u + ny * off;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = k === 0 ? 'rgba(255,90,60,' + (0.45 + 0.45 * heat * flick).toFixed(3) + ')' : 'rgba(255,170,80,' + (0.28 + 0.35 * heat * flick).toFixed(3) + ')';
+      ctx.lineWidth = (k === 0 ? 5 : 3) + 2.5 * heat;
+      ctx.stroke();
+      if (k === 0) {
+        ctx.strokeStyle = 'rgba(255,246,220,' + (0.55 + 0.4 * flick).toFixed(3) + ')';
+        ctx.lineWidth = 1.6 + 1.2 * heat;
+        ctx.stroke();
+      }
+    }
+    /* 3) 중앙에 모여드는 불씨 — 적열 후반일수록 커진다 */
+    const cr = 8 + 42 * heat * heat;
+    const cg = ctx.createRadialGradient(sq.x, sq.y, 0, sq.x, sq.y, cr * 2.1);
+    cg.addColorStop(0, 'rgba(255,250,230,' + (0.4 + 0.55 * heat).toFixed(3) + ')');
+    cg.addColorStop(0.4, 'rgba(255,120,40,' + (0.32 * heat).toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(255,60,20,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(sq.x, sq.y, cr * 2.1, 0, TAU); ctx.fill();
     ctx.restore();
+    /* 4) 2막 — 두 태양의 돌진 궤적 잔상 (중앙으로 빨려드는 빨간/금색 빛줄기) */
+    if (sq.act === 2) {
+      const k = clamp(sq.dragT || 0, 0, 1);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (const s of [A, B]) {
+        const vx = sq.x - s.x, vy = sq.y - s.y;
+        const vd = Math.hypot(vx, vy) || 1;
+        const len = 30 + 130 * k;
+        const g = ctx.createLinearGradient(s.x, s.y, s.x - vx / vd * len, s.y - vy / vd * len);
+        g.addColorStop(0, 'rgba(255,240,200,' + (0.8 * k + 0.15).toFixed(3) + ')');
+        g.addColorStop(0.4, 'rgba(255,80,30,' + (0.55 * k).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,60,20,0)');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = s.r * 0.9 * (0.5 + 0.5 * k);
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - vx / vd * len, s.y - vy / vd * len); ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   /* v4.9.4: 10.0초 거대 블랙홀 — 코어 r=52 + 반경 205 다중 나선 아크레시션 소용돌이 5팔
      (보라·딥 인디고·마젠타·시안·골드) + 중력 왜곡 파동 링 3개 + 굵은 크레파스 잉크 림 */
-  const GIANT_ARM_COLORS = ['#8a4dff', '#3b1d8a', '#ff5fd0', '#5fe8ff', '#ffd166'];
+  const GIANT_ARM_COLORS = ['#ff3b30', '#ff9f1c', '#ffd166', '#b388ff', '#8a4dff', '#ff5fd0'];   // v4.11.0: 적색-주황-황금-보라-마젠타 강착원반
   function drawGiantHole(now) {
     const gh = giantHole;
     if (!gh) return;
@@ -12814,7 +13683,7 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const ARMS = 5, rIn = R * 1.2, rOut = DISK;
+    const ARMS = 6, rIn = R * 1.12, rOut = DISK;
     for (let a = 0; a < ARMS; a++) {
       const base = gh.spin + (a / ARMS) * TAU;
       ctx.strokeStyle = GIANT_ARM_COLORS[a % GIANT_ARM_COLORS.length];
@@ -12861,6 +13730,179 @@
     ctx.restore();
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.beginPath(); ctx.ellipse(-R * 0.32, -R * 0.4, R * 0.2, R * 0.1, -0.5, 0, TAU); ctx.fill();
+    /* v4.11.0: 초대형 블랙홀 임팩트 — 칠흑 사건의 지평선 + 적열 내곽 원반 + 광자 링 + 중력 렌즈 아크 */
+    ctx.save();
+    const eh = ctx.createRadialGradient(0, 0, R * 0.1, 0, 0, R * 0.985);
+    eh.addColorStop(0, '#000000');
+    eh.addColorStop(0.82, '#000000');
+    eh.addColorStop(0.96, '#0c0308');
+    eh.addColorStop(1, 'rgba(40,8,22,0)');
+    ctx.fillStyle = eh;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.985, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    /* 적열 내곽 원반 3겹 (사건의 지평선 바로 밖, 빠르게 회전) */
+    ctx.save();
+    ctx.rotate(-gh.spin * 1.6);
+    for (let a = 0; a < 3; a++) {
+      ctx.strokeStyle = a === 0 ? 'rgba(255,70,30,0.78)' : (a === 1 ? 'rgba(255,150,60,0.62)' : 'rgba(255,220,140,0.5)');
+      ctx.lineWidth = Math.max(2, R * (0.12 - a * 0.025));
+      ctx.beginPath(); ctx.arc(0, 0, R * (1.22 + a * 0.13), a * 2.1, a * 2.1 + Math.PI * 1.35); ctx.stroke();
+    }
+    ctx.restore();
+    /* 광자 링 — 사건의 지평선 경계의 가느다란 밝은 고리 */
+    const pr = R * (1.035 + 0.01 * Math.sin(gh.spin * 6));
+    ctx.strokeStyle = 'rgba(255,236,180,0.92)'; ctx.lineWidth = Math.max(2.2, R * 0.07);
+    ctx.beginPath(); ctx.arc(0, 0, pr, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,120,60,0.62)'; ctx.lineWidth = Math.max(4, R * 0.14);
+    ctx.beginPath(); ctx.arc(0, 0, pr + 2.5, 0, TAU); ctx.stroke();
+    /* 중력 렌즈 아크 — 지평선 위·아래로 휘어 보이는 배경 별빛 */
+    ctx.globalAlpha = 0.85 * (0.55 + 0.45 * endK);
+    ctx.strokeStyle = 'rgba(255,226,170,0.7)'; ctx.lineWidth = Math.max(2, R * 0.075);
+    ctx.beginPath(); ctx.ellipse(0, -R * 0.16, R * 1.58, R * 0.42, 0, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();
+    ctx.strokeStyle = 'rgba(190,150,255,0.5)'; ctx.lineWidth = Math.max(1.4, R * 0.05);
+    ctx.beginPath(); ctx.ellipse(0, R * 0.22, R * 1.42, R * 0.3, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* v4.11.0: 💥 중성자별 '대박 등장' 연출 — 플래시 1회 → 어두운 비네트 → 회전 청백색 펄서 제트 2줄기 */
+  function drawNeutronArrival(now) {
+    const na = neutronArrival;
+    if (!na) return;
+    const t = na.t, x = na.x, y = na.y;
+    /* 1) 회전 청백색 펄서 에너지 제트 2줄기 (히트스톱 종료 0.22초 후부터) */
+    const jt = t - NEUTRON_ARRIVAL_HITSTOP;
+    na.jetsDrawn = 0;
+    if (jt >= 0 && jt < NEUTRON_JET_LIFE) {
+      const grow = 1 - Math.pow(1 - clamp(jt / 0.16, 0, 1), 3);
+      const alpha = clamp(1 - (jt - 0.5) / 0.7, 0, 1);
+      const ang = jt * 10.5 + 0.35;
+      const len = 34 + NEUTRON_JET_LEN * grow;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalCompositeOperation = 'lighter';
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, 48);
+      cg.addColorStop(0, 'rgba(255,255,255,' + (0.95 * alpha).toFixed(3) + ')');
+      cg.addColorStop(0.35, 'rgba(140,242,255,' + (0.7 * alpha).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(60,170,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, TAU); ctx.fill();
+      for (let k = 0; k < 2; k++) {
+        ctx.save();
+        ctx.rotate(ang + k * Math.PI);
+        const beam = ctx.createLinearGradient(0, 0, len, 0);
+        beam.addColorStop(0, 'rgba(255,255,255,' + (0.98 * alpha).toFixed(3) + ')');
+        beam.addColorStop(0.3, 'rgba(160,246,255,' + (0.8 * alpha).toFixed(3) + ')');
+        beam.addColorStop(0.7, 'rgba(80,200,255,' + (0.42 * alpha).toFixed(3) + ')');
+        beam.addColorStop(1, 'rgba(60,160,255,0)');
+        ctx.fillStyle = beam;
+        const w0 = 8 + 6 * (1 - grow), w1 = 10 + 26 * grow;
+        ctx.beginPath(); ctx.moveTo(0, -w0); ctx.lineTo(len, -w1); ctx.lineTo(len, w1); ctx.lineTo(0, w0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.92 * alpha).toFixed(3) + ')';
+        ctx.lineWidth = 2.5 + 2 * grow; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.96, 0); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * alpha).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(len * 0.96, 0, 3.5 + 3 * grow, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      na.jetsDrawn = 2;
+    }
+    /* 2) 어두운 비네트 (히트스톱 동안 차오르고, 끝나면 서서히 걷힌다) */
+    let vig = 0;
+    if (t < NEUTRON_ARRIVAL_HITSTOP) vig = NEUTRON_VIGNETTE_A * clamp(t / 0.05, 0, 1);
+    else vig = NEUTRON_VIGNETTE_A * (1 - clamp((t - NEUTRON_ARRIVAL_HITSTOP) / 0.62, 0, 1));
+    if (vig > 0.01) {
+      ctx.save();
+      const R0 = Math.min(WORLD_W, WORLD_H) * 0.12, R1 = Math.hypot(WORLD_W, WORLD_H) * 0.62;
+      const g = ctx.createRadialGradient(x, y, R0, x, y, R1);
+      g.addColorStop(0, 'rgba(3,1,14,' + (vig * 0.32).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(3,1,14,' + (vig * 0.8).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(1,0,8,' + vig.toFixed(3) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(-20, -20, WORLD_W + 40, WORLD_H + 40);
+      ctx.restore();
+    }
+    /* 3) 화이트 플래시 1회 (첫 0.055초) */
+    if (t < 0.055) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.92 * (1 - t / 0.055)).toFixed(3) + ')';
+      ctx.fillRect(-20, -20, WORLD_W + 40, WORLD_H + 40);
+      ctx.restore();
+    }
+  }
+
+  /* v4.11.0: 초대형 블랙홀 중력 렌즈 — 배경 시공간 그리드·별빛이 중심으로 휘어져 소용돌이로 빨려든다 (픽셀 공간) */
+  function drawGiantLens(nowSec, ox, oy) {
+    const gh = giantHole;
+    if (!gh) return;
+    const w = cv.width, h = cv.height;
+    const hx = gh.x * SX + ox, hy = gh.y * SY + oy;
+    const born = clamp(gh.born / 0.45, 0, 1);
+    const endK = clamp((gh.dur - gh.t) / 0.4, 0, 1);
+    const k = born * (0.35 + 0.65 * endK);
+    const R0 = gh.R * SX * 1.05;
+    const reach = Math.hypot(w, h) * 0.62;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    /* 1) 시공간 그리드 — 동심 링 + 방사형 선이 블랙홀 쪽으로 휘어 말려든다 */
+    for (let i = 1; i <= 7; i++) {
+      const rr = R0 * (1.35 + i * 0.5) * (1 + 0.04 * Math.sin(nowSec * 2.2 + i));
+      if (rr > reach * 1.15) continue;
+      const tilt = 0.36 * (i / 7) * Math.cos(nowSec * 0.9 + i * 0.5);
+      ctx.strokeStyle = i <= 2 ? 'rgba(255,120,70,' + (0.34 * k).toFixed(3) + ')' : 'rgba(160,110,255,' + (0.24 * k).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1.2, (2.4 - i * 0.16) * dpr);
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr, rr * (1 - 0.1 * (i / 7)), tilt + gh.spin * 0.18, 0, TAU); ctx.stroke();
+    }
+    for (let i = 0; i < 28; i++) {
+      const a0 = (i / 28) * TAU + gh.spin * 0.5;
+      const bend = 1.15 * (0.6 + 0.4 * Math.sin(nowSec * 1.6 + i));
+      ctx.beginPath();
+      for (let s2 = 0; s2 <= 12; s2++) {
+        const u = s2 / 12;
+        const rr = reach * (1 - u) * (1 - 0.1 * u) + R0 * 1.02 * u;
+        const ang = a0 + bend * Math.pow(u, 2.2);
+        const px = hx + Math.cos(ang) * rr, py = hy + Math.sin(ang) * rr * 0.9;
+        if (s2 === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = (i % 3 === 0) ? 'rgba(255,140,80,' + (0.2 * k).toFixed(3) + ')' : 'rgba(150,110,255,' + (0.16 * k).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1, 1.6 * dpr);
+      ctx.stroke();
+    }
+    /* 2) 배경 별들 — 직선이 아니라 소용돌이 곡선으로 중심에 빨려든다 */
+    const starN = Math.min(stars.length, 110);
+    for (let i = 0; i < starN; i++) {
+      const s = stars[i];
+      const sx = s.x * w, sy = s.y * h;
+      const dx = hx - sx, dy = hy - sy;
+      const d = Math.hypot(dx, dy) || 1;
+      const f = clamp(1 - d / reach, 0, 1);
+      if (f <= 0.02) continue;
+      const ang0 = Math.atan2(sy - hy, sx - hx);
+      const swirl = 0.9 * f * f * k;
+      ctx.beginPath();
+      for (let st = 0; st <= 4; st++) {
+        const tt = st / 4;
+        const rr = d * (1 - 0.3 * f * tt);
+        const ang = ang0 + swirl * tt;
+        const px = hx + Math.cos(ang) * rr, py = hy + Math.sin(ang) * rr;
+        if (st === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(' + s.c + ',' + (0.1 + 0.55 * f * k).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1, s.r * dpr * 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+    /* 3) 바깥을 어둠으로 누르는 비네트 — 블랙홀 존재감 */
+    ctx.save();
+    const vg = ctx.createRadialGradient(hx, hy, R0 * 1.8, hx, hy, Math.max(w, h) * 0.72);
+    vg.addColorStop(0, 'rgba(4,1,14,0)');
+    vg.addColorStop(0.5, 'rgba(4,1,14,' + (0.25 * k).toFixed(3) + ')');
+    vg.addColorStop(1, 'rgba(2,0,8,' + (0.6 * k).toFixed(3) + ')');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
 
@@ -13115,6 +14157,7 @@
     }
     drawBackground(nowSec);
     drawWarp(nowSec, ox, oy);
+    drawGiantLens(nowSec, ox, oy);   // v4.11.0: 초대형 블랙홀 중력 렌즈 (시공간 그리드·별빛 휘어짐)
     ctx.setTransform(SX, 0, 0, SY, ox, oy);
     if (punchT > 0) {
       const z = 1 + 0.02 * (punchT / PUNCH_DUR);
@@ -13153,6 +14196,11 @@
 
     drawSupernovaCharge(nowSec);   // v4.9.4: 태양 2개 빛모임
     drawGiantHole(nowSec);         // v4.9.4: 10.0초 거대 블랙홀
+    /* v4.11.0: 빨려 들어가는 행성·파편은 원반 위에 그려야 '블랙홀로 빨려드는' 모습이 보인다 (소용돌이·스파게티화) */
+    if (giantHole && giantHole.list) {
+      for (const ent of giantHole.list) if (ent.b && !ent.b.dead) drawBody(ent.b, nowSec);
+    }
+    drawNeutronArrival(nowSec);    // v4.11.0: 중성자별 '대박 등장' 연출 (제트·비네온·플래시)
 
     drawEffects();
 
@@ -13165,6 +14213,37 @@
       ctx.fillStyle = 'rgba(255,238,196,' + Math.min(0.82, flash * 0.82).toFixed(3) + ')';
       ctx.fillRect(0, 0, cv.width, cv.height);
     }
+  }
+
+  /* v4.11.0: GAME OVER — Just 1 Step Short! (최고 기록까지 남은 점수 / 신기록 + 다음 목표 행성까지 부족한 단계) */
+  function overGoalInfo() {
+    const pt = Math.max(1, maxTierThisGame);
+    if (pt >= 10) {
+      let suns = 0;
+      for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === 10) suns++;
+      const need = 3 - suns;
+      if (need <= 0) return t('overGoalMaxReady');
+      return tf('overGoalMax', Math.max(1, need));
+    }
+    const target = tierName(pt + 1), cur = tierName(pt);
+    let have = 0;
+    for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === pt) have++;
+    const need = 2 - have;
+    if (need <= 0) return tf('overGoalReady', target, cur);
+    return tf('overGoal', target, cur, need);
+  }
+  function updateOverGoalUi() {
+    const rec = score > prevBest && score > 0;
+    if (overShort) overShort.textContent = t('overShort');
+    if (overGap) {
+      if (rec) { overGap.textContent = tf('overGapNew', fmt(Math.max(0, score - prevBest))); overGap.classList.add('new'); }
+      else {
+        const gap = prevBest - score;
+        overGap.textContent = gap > 0 ? tf('overGapBest', fmt(gap)) : t('overGapTie');
+        overGap.classList.remove('new');
+      }
+    }
+    if (overGoal) overGoal.textContent = overGoalInfo();
   }
 
   /* =====================================================================
@@ -13485,6 +14564,8 @@
     shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
     resetChainFusionAll();                          // v4.10.0: 연쇄 융합 상태·버퍼·응축 링·카운터 완전 초기화
+    resetPerksAll();                                // v4.11.0: 3택 특수능력·방패·모달 초기화
+    feverGauge = 0; feverQueued = false; neutronArrival = null;   // v4.11.0: 피버 게이지·중성자별 연출 초기화
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -13716,6 +14797,12 @@
   });
   adCancel.addEventListener('click', function () { cancelAdDemo(); });
   adModal.addEventListener('click', function (e) { if (e.target === adModal) cancelAdDemo(); });
+  if (perkCards) perkCards.addEventListener('click', function (e) {
+    const card = e.target && e.target.closest ? e.target.closest('.perk-card') : null;
+    if (!card || !perkChoice) return;
+    audioReady();
+    choosePerk(parseInt(card.getAttribute('data-idx'), 10) || 0);
+  });
 
   /* v4 ranking controls */
   btnRank.addEventListener('click', function () { audioReady(); openRank(); });
@@ -13833,7 +14920,7 @@
     const nowSec = ts / 1000;
     if (punchT > 0) punchT = Math.max(0, punchT - dt);
     if (isPaused()) { acc = 0; render(nowSec); return; }
-    if (hitstopT > 0) { hitstopT = Math.max(0, hitstopT - dt); render(nowSec); return; }
+    if (hitstopT > 0) { hitstopT = Math.max(0, hitstopT - dt); updateNeutronArrival(dt); render(nowSec); return; }
     acc += dt;
     let guard = 0;
     while (acc >= STEP && guard < 5) { step(STEP, nowSec); acc -= STEP; guard++; }
@@ -13899,6 +14986,14 @@
         globalBadge: (globalBadge && !globalBadge.hidden) ? globalBadge.textContent : '',
         globalBadgeKind: globalBadgeState.kind, timeMaxTier: timeMaxTier,
         feverT: feverT, feverActive: feverT > 0, feverCount: feverCount, feverMul: feverMul(),
+        feverGauge: feverGauge, feverGaugeMax: FEVER_GAUGE_MAX, feverQueued: feverQueued, feverGravBoost: feverGravMul(), feverGaugeRateVal: feverGaugeRate(), feverDur: FEVER_DUR,
+        perks: perks.slice(), perkPicks: perkPicks, perkChoice: perkChoice ? { milestone: perkChoice.milestone, cards: perkChoice.cards.slice() } : null,
+        perkMilestonesHit: Object.keys(perkMilestonesHit), shieldReady: shieldReady, shieldUsedCount: shieldUsedCount, perkMaxPicks: PERK_MAX_PICKS,
+        perkGravCompMul: PERK_GRAV_COMP_MUL, perkGoldenMul: PERK_GOLDEN_MUL, perkMagnetMul: PERK_MAGNET_MUL, perkChainMul: PERK_CHAIN_MUL, perkFeverRateMul: PERK_FEVER_RATE_MUL,
+        neutronArrival: neutronArrival ? { t: Math.round(neutronArrival.t * 1000) / 1000, x: neutronArrival.x, y: neutronArrival.y, burst: !!neutronArrival.burst, ring2: !!neutronArrival.ring2, jetsDrawn: neutronArrival.jetsDrawn || 0 } : null,
+        neutronArrivalCount: neutronArrivalCount, neutronArrivalHitstop: NEUTRON_ARRIVAL_HITSTOP, neutronArrivalDur: NEUTRON_ARRIVAL_DUR, neutronJetLife: NEUTRON_JET_LIFE,
+        overGoalText: overGoal ? overGoal.textContent : '', overGapText: overGap ? overGap.textContent : '', overShortText: overShort ? overShort.textContent : '',
+        itemAbsorbScore: ITEM_ABSORB_SCORE, neutronAbsorbScore: NEUTRON_ABSORB_SCORE,
         bgmOn: bgmOn, bgmPlaying: !!bgm, bgmRunning: !!(actx && actx.state === 'running'),
         bgmKind: bgm ? bgm.kind : '', bgmBpm: bgm ? bgm.bpm : 0,
         bgmFever: !!(bgm && bgm.fever), bgmPlaybackRate: bgm ? ((bgm.src && bgm.src.playbackRate) ? bgm.src.playbackRate.value : (bgm.playbackRate || 1)) : 0,
@@ -13944,7 +15039,7 @@
         signatures: SIG_FACE_NAMES.slice(),
         comicPeak: COMIC_PEAK,
         bodies: bodies.map(function (b) {
-          return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
+          return { perk: !!b.perkSized, heat: Math.round((b.heatT || 0) * 1000) / 1000, glare: Math.round((b.glareT || 0) * 1000) / 1000, id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
             face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0,
             shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100,
             cf: !!b.fromChainFusion, fglow: Math.round((b.fuseGlowT || 0) * 1000) / 1000, fpop: Math.round((b.fusePopT || 0) * 1000) / 1000 };
@@ -13965,7 +15060,7 @@
         losPullAcc: LOS_PULL_ACC, losMaxApproach: LOS_MAX_APPROACH, clusterPullMul: CLUSTER_PULL_MUL, clusterApproachMul: CLUSTER_APPROACH_MUL,
         trioPairFollow: TRIO_PAIR_FOLLOW, clusterPairFollow: CLUSTER_PAIR_FOLLOW, losPullGapK: LOS_PULL_GAP_K, losBlockK: LOS_BLOCK_K,
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
-        supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y } : null,
+        supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y, act: supernovaSeq.act || 0, glare: Math.round((supernovaSeq.glare || 0) * 1000) / 1000, drag: Math.round((supernovaSeq.drag || 0) * 1000) / 1000, heat: Math.round((supernovaSeq.heat || 0) * 1000) / 1000, hit: !!supernovaSeq.hit, sunA: supernovaSeq.sunA || 0, sunB: supernovaSeq.sunB || 0 } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble
       };
     },
