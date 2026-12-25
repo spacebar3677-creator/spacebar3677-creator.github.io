@@ -3645,8 +3645,9 @@
      enableIAP:false 무료+광고 전용 유지)
      v4.9.7: BGM 근본 해결 — 사전 렌더링 단일 루프(bgm-loop.ogg) AudioBufferSourceNode · 실시간 스케줄러 폐기
      + 지구급 이상 개별 중력(tier 6~10: 1.04/1.07/1.11/1.16/1.22)
-     v4.9.8: 태양 등장 폭발(SOLAR BLAST — 새 태양 탄생 시 화면 최대 행성 1개 폭발 · tier×400) + 동종 행성 인력 ×1.5(1200→1800 · 90→135) */
-  const GAME_VERSION = '4.9.8';
+     v4.9.8: 동종 행성 인력 ×1.5(1200→1800 · 90→135)
+     v4.9.9: 태양 등장 중력 압축(SOLAR SHRINK — 새 태양 탄생 시 지구(6)~목성(9) 면적 -40% · 반지름 ×√0.6) */
+  const GAME_VERSION = '4.9.9';
 
   /* =====================================================================
      Helpers
@@ -4020,7 +4021,7 @@
       bigbang: '빅뱅! 올클리어!',
       superSun: '태양 대진화!',
       breakPop: function (s) { return '파괴! +' + s; },
-      solarPop: function (s) { return '태양 폭발! +' + s; },
+      shrinkPop: '중력 압축! -40%',
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
       neutronTag: '0.3%! 중성자별',
@@ -4234,7 +4235,7 @@
       bigbang: 'BIG BANG! ALL CLEAR!',
       superSun: 'SUPER SUN!',
       breakPop: function (s) { return 'BREAK! +' + s; },
-      solarPop: function (s) { return 'SOLAR BLAST! +' + s; },
+      shrinkPop: 'SOLAR SHRINK! -40%',
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
       neutronTag: '0.3%! Neutron Star',
@@ -4664,21 +4665,25 @@
   const BREAK_SCORE_PER_TIER = 350;    // 보너스 점수 = target.tier × 350
   const HAPTIC_SHOCKBREAK = [18, 15, 28];   // v4.9.5: 충격파 동반 파괴 햅틱
   /* =====================================================================
-     v4.9.8: 태양 등장 폭발 (SOLAR BLAST)
+     v4.9.9: 태양 등장 중력 압축 (SOLAR SHRINK)
        · 새 태양(tier 10)이 생성될 때(목성 2개 합체 · 토성/목성 트리플 · SUPER SUN 대진화 모두)
-         화면에 있던 일반 행성 중 가장 큰 1개가 폭발한다
-       · 안전 가드(최우선): 새 태양으로 태양이 2개 이상(aliveSunCount() >= 2)이 되면 기존
-         초신성 + 10.0초 거대 블랙홀이 우선 — 이 단일 행성 폭발 규칙은 발동하지 않는다
-       · 대상: 새 태양(id 제외) · tier 1~9 · 삭제/흡수 중이 아닌 행성 중 tier 최대 1개,
-         같은 tier가 여러 개면 새 태양과의 유클리드 거리가 가장 가까운 행성 1개
-       · 화면에 다른 일반 행성이 없으면 조용히 넘어간다
-       · v4.9.5 접촉형 동반 파괴(pairTier >= 6)보다 우선 — 태양 탄생 시 중복 폭발 0
-       · 보너스 점수 target.tier × 400 · 크레파스 팝업 '태양 폭발! +score' / 'SOLAR BLAST! +score'
-       · 새 태양 → 대상 황금빛 태양 플레어 빔(solarBeams) + 대상 폭발 파티클/링 + 쉐이크 + 진동
+         현재 화면에 살아 있는 지구(6)·해왕성(7)·토성(8)·목성(9)의 2D 면적(체감 부피)이 40% 줄어든다
+       · 안전 가드(최우선): 새 태양으로 태양이 2개 이상(aliveSunCount() >= 2)이 되거나
+         초신성/거대 블랙홀 시퀀스 중이면 기존 초신성 + 10.0초 거대 블랙홀이 우선 — 축소하지 않는다
+       · 반지름 배율 SOLAR_SHRINK_MUL = √0.6 ≈ 0.7746 (면적 ×0.6 = -40%, 반지름 ≈ -22.5%)
+       · 한 행성당 1회 제한(b.solarShrunk === true 는 다시 줄이지 않음) — 새로 합체·생성된 행성은 정상 크기
+       · 0.30초 ease-out 으로 b.r 을 목표 반지름까지 줄인다 — 충돌·벽·바닥·데드라인·렌더가 모두 같은 b.r 을 쓴다
+         (질량 b.m = r² 비례 · invM/invI 도 함께 갱신)
+       · 새 태양에서 퍼지는 황금빛 압축 파동 링(solarShrinkWaves) + 대상 수축 글로우 + 크레파스 팝업
+         KO '중력 압축! -40%' / EN 'SOLAR SHRINK! -40%' · 기존 안전 SFX/진동(스로틀 · 보이스 상한 12 준수)
+       · 대상 행성이 0개면 조용히 넘어간다
      ===================================================================== */
-  const SOLAR_BLAST_PER_TIER = 400;        // 보너스 점수 = target.tier × 400 (v4.9.5 break 350보다 소폭 높게)
-  const SOLAR_BEAM_LIFE = 0.62;            // 황금빛 태양 플레어 빔 지속 시간 (초)
-  const HAPTIC_SOLARBLAST = [22, 16, 36];  // v4.9.8: 태양 등장 폭발 햅틱 (v4.9.2 haptic 스팸 가드 공유, 콤보 ≥ 2면 hapticComboPattern)
+  const SOLAR_SHRINK_MUL = Math.sqrt(0.6);   // 면적 -40% → 반지름 ×0.7745966692 (≈ -22.5%)
+  const SOLAR_SHRINK_MIN_TIER = 6;           // 지구
+  const SOLAR_SHRINK_MAX_TIER = 9;           // 목성
+  const SOLAR_SHRINK_DUR = 0.30;             // ease-out 축소 시간 (초) — 0.28~0.32
+  const SOLAR_SHRINK_WAVE_LIFE = 0.62;       // 새 태양에서 퍼지는 황금빛 압축 파동 링 수명 (초)
+  const SOLAR_SHRINK_GLOW_LIFE = 0.46;       // 대상 행성 수축 글로우 지속 시간 (초, 렌더 전용)
   /* =====================================================================
      v4.9.4: 태양 2개 완성 → 초신성 대폭발 + 10.0초 거대 블랙홀
      ===================================================================== */
@@ -4721,8 +4726,8 @@
   let rings = [];
   let sunRays = [];      // v4.9.4: SUPER SUN 황금 빛줄기 이펙트
   let shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴(SHOCKWAVE BREAK) 누적 횟수
-  let solarBeams = [];       // v4.9.8: [{ x0, y0, x1, y1, t, max, seed, tier }] 새 태양 → 폭발 대상 황금빛 태양 플레어 빔
-  let solarBlastCount = 0;   // v4.9.8: 태양 등장 폭발 누적 횟수
+  let solarShrinkWaves = []; // v4.9.9: [{ x, y, t, max, seed }] 새 태양에서 퍼져 나가는 황금빛 압축 파동 링
+  let solarShrinkCount = 0;  // v4.9.9: 태양 등장 중력 압축 발동 횟수
   let popups = [];
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
@@ -4768,7 +4773,7 @@
   let actx = null, master = null, masterComp = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
   /* v4.9.7: SFX 고동시성 가드 — 동시 발음 수 엄격 상한(12개) + 종류별 최소 간격 스로틀(35~50ms) */
   const SFX_MAX_VOICES = 12;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
-  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40, solarBlast: 50 };
+  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40, solarShrink: 50 };
   let sfxVoiceEnds = [];       // 살아 있는 발음이 끝나는 시각(actx.currentTime 기준)
   let sfxVoicePeak = 0;        // 관측용: 최대 동시 발음 수
   let sfxGateAt = {};          // SFX 종류별 마지막 발음 시각(performance.now ms)
@@ -5099,16 +5104,11 @@
     tone(620, 0.14, { type: 'sine', vol: 0.06, to: 210, delay: 0.02 });
     tone(1240, 0.16, { type: 'triangle', vol: 0.045, delay: 0.05 });
   }
-  /* v4.9.8: 태양 등장 폭발 — 황금빛 태양 플레어 휩 + 묵직한 폭발 (Web Audio 자체 합성) */
-  function sfxSolarBlast() {
-    if (!sfxGate('solarBlast')) return;   // v4.9.6/v4.9.8: 고동시성 스로틀
-    noiseBurst(0.5, { vol: 0.28, type: 'lowpass', f0: 2600, f1: 100 });
-    tone(174, 0.34, { type: 'triangle', vol: 0.16, to: 52, attack: 0.004 });
-    tone(96, 0.42, { type: 'sine', vol: 0.15, to: 38 });
-    noiseBurst(0.2, { vol: 0.11, type: 'bandpass', f0: 1200, f1: 360, q: 1.2, delay: 0.01 });
-    tone(740, 0.16, { type: 'sine', vol: 0.065, to: 1480, delay: 0.015 });
-    tone(1480, 0.2, { type: 'triangle', vol: 0.05, delay: 0.05 });
-    [1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f, 0.18, { type: 'sine', vol: 0.05, delay: 0.06 + 0.045 * i }); });
+  /* v4.9.9: 태양 등장 중력 압축 — 짧게 조여드는 저음 "웅—" (기존 tone/noiseBurst 합성 · 2보이스 · 스로틀) */
+  function sfxSolarShrink() {
+    if (!sfxGate('solarShrink')) return;   // v4.9.6/v4.9.9: 고동시성 스로틀
+    tone(260, 0.34, { type: 'triangle', vol: 0.14, to: 62, attack: 0.006 });
+    noiseBurst(0.26, { vol: 0.12, type: 'lowpass', f0: 1800, f1: 160 });
   }
   /* v4.9.4: 초신성 빛모임 — 고조되는 상승 스웰 */
   function sfxSupernovaCharge() {
@@ -9213,6 +9213,7 @@
       sx: 1, sy: 1, vsx: 0, vsy: 0, lastSqAt: -10,
       hurtT: 0, happyT: 0, blinkT: 0, blinkNext: 0.9 + Math.random() * 3.4, fallT: 0,
       tideT: 0, tideKind: 0, tidalDestroyed: false,   // v4.9.4: 조석 파괴 반짝임 타이머
+      solarShrunk: false, shrinkT: 0, shrinkDur: 0, shrinkFrom: 0, shrinkTo: 0, shrinkGlowT: 0,   // v4.9.9: 태양 등장 중력 압축(1회)
       face: 'idle', faceK: 0
     };
   }
@@ -9472,71 +9473,66 @@
   }
 
   /* =====================================================================
-     v4.9.8: 태양 등장 폭발 (SOLAR BLAST)
-       · pickSolarBlastTarget: 새 태양 제외 tier 1~9 생존 행성 중 tier 최대 1개
-         (동률이면 새 태양과의 유클리드 거리가 가장 가까운 행성) — 없으면 null
-       · trySolarBlast: 새 태양이 태어난 직후 호출. 가드(태양 ≥ 2 → 초신성 우선 · 시퀀스 중 금지 ·
-         대상 없음 → 조용히 넘어감)를 통과하면 대상 1개를 폭파하고 보너스 점수 target.tier × 400
+     v4.9.9: 태양 등장 중력 압축 (SOLAR SHRINK)
+       · setBodyRadius: b.r 을 바꾸고 질량 b.m = r² · invM · invI 를 같은 규칙으로 갱신 (물리·시각 단일 반지름)
+       · pickSolarShrinkTargets: 새 태양 제외 · 살아 있는(!dead && !absorbed) 지구(6)~목성(9) 행성 전부
+         (이미 축소된 b.solarShrunk === true 는 제외 — 한 행성당 1회)
+       · trySolarShrink: 새 태양이 태어난 직후 호출. 가드(초신성/거대 블랙홀 시퀀스 중 · aliveSunCount() >= 2)를
+         통과하면 대상의 반지름을 TIERS[tier].r × √0.6 (면적 0.6배 = -40%)로 0.30초 ease-out 축소한다
      ===================================================================== */
-  function pickSolarBlastTarget(newSun) {
-    if (!newSun || newSun.dead || newSun.absorbed || newSun.tier !== 10) return null;
-    let best = null, bestD = Infinity;
+  function setBodyRadius(b, r) {
+    const rr = Math.max(1, r);
+    b.r = rr;
+    b.m = rr * rr;
+    b.invM = 1 / b.m;
+    b.invI = 2 / (b.m * rr * rr);
+  }
+
+  function pickSolarShrinkTargets(newSun) {
+    const out = [];
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i];
       if (b === newSun || b.id === newSun.id) continue;   // 새 태양 자신 제외
       if (b.dead || b.absorbed) continue;                 // 삭제/흡수 중 제외
-      if (b.tier < 1 || b.tier >= 10) continue;           // 일반 행성(tier 1~9)만
-      const d = Math.hypot(b.x - newSun.x, b.y - newSun.y);
-      if (!best || b.tier > best.tier || (b.tier === best.tier && d < bestD)) { best = b; bestD = d; }
+      if (b.tier < SOLAR_SHRINK_MIN_TIER || b.tier > SOLAR_SHRINK_MAX_TIER) continue;   // 지구(6)~목성(9)만
+      if (b.solarShrunk) continue;                        // 한 행성당 1회 — 중복 축소 방지
+      out.push(b);
     }
-    return best;
+    return out;
   }
 
-  function trySolarBlast(newSun) {
+  function trySolarShrink(newSun) {
     if (!newSun || newSun.dead || newSun.absorbed || newSun.tier !== 10) return null;
     /* 안전 가드(최우선): 초신성 빛모임/거대 블랙홀 시퀀스 중이거나, 새 태양으로 태양이 2개 이상이 되면
-       기존 초신성 + 10.0초 거대 블랙홀이 우선 — 이 단일 행성 폭발은 발동하지 않는다 */
+       기존 초신성 + 10.0초 거대 블랙홀이 우선 — 이 중력 압축은 발동하지 않는다 */
     if (supernovaSeq || supernovaLock || giantHole) return null;
     if (aliveSunCount() >= 2) return null;
-    const t = pickSolarBlastTarget(newSun);
-    if (!t) return null;                                 // 화면에 다른 일반 행성 없음 → 조용히 넘어감
-    const x = t.x, y = t.y, tier = t.tier;
-    t.dead = true;
-    dropGraceOf(t);
-    pendingMerges = pendingMerges.filter(function (pr) { return pr[0] !== t && pr[1] !== t; });
-    bodies = bodies.filter(function (b) { return b !== t; });
-    solarBlastCount++;
-    /* 새 태양 → 대상으로 뻗는 황금빛 태양 플레어 빔 */
-    solarBeams.push({ x0: newSun.x, y0: newSun.y, x1: x, y1: y, t: 0, max: SOLAR_BEAM_LIFE, seed: Math.random() * TAU, tier: tier });
-    if (solarBeams.length > 4) solarBeams.splice(0, solarBeams.length - 4);
-    /* 대상 행성 폭발: 황금 충격파 링 + 화려한 폭발 파티클/빛가루 */
-    spawnRing(x, y, t.r * 0.55, '#ffffff', 13, 0.42);
-    spawnRing(x, y, t.r * 0.95, '#fff3b0', 11, 0.62);
-    spawnRing(x, y, t.r * 1.28, '#ffd166', 9, 0.9);
-    spawnRing(x, y, t.r * 1.55, '#ff9f1c', 7, 1.15);
-    spawnBreakDust(x, y, tier);
-    spawnBurst(x, y, Math.min(tier, 9), 20 + tier * 2);
-    spawnStardust(x, y, Math.min(tier, 10));
-    spawnScoreSparks(x, y, 16, '#ffd166', 5);
-    /* 가벼운 화면 쉐이크 + 짧은 히트스톱/플래시 */
-    flash = Math.max(flash, 0.36);
-    shakeMag = Math.max(shakeMag, 9 + tier * 1.2);
-    triggerHitstop(0.035, x, y);
-    /* 보너스 점수: target.tier × 400 (피버 배율만 적용) */
-    const fm = feverMul();
-    const gain = Math.round(tier * SOLAR_BLAST_PER_TIER * fm);
-    gainMeta = { kind: 'solar', tier: tier };
-    addScore(gain);
-    addCoins((1 + Math.floor(tier / 4)) * fm, true);
-    /* 크레파스 팝업: KO '태양 폭발! +3,200' / EN 'SOLAR BLAST! +3,200' */
-    addPopup(x, y - t.r * 0.35, tf('solarPop', fmt(gain)), '#fff3a8', 28, 1.3, {
-      burst: true, kind: 'solar', tier: 5, glow: '#ffd166', deep: '#4a1a00',
-      sparks: 16, ring: true, comboN: combo, comicPal: 5, exclaim: 'BOOM!', fill: 0.76
+    const targets = pickSolarShrinkTargets(newSun);
+    if (!targets.length) return null;                    // 대상 행성 0개 → 조용히 넘어감
+    solarShrinkCount++;
+    /* 새 태양에서 퍼져 나가는 황금빛 압축 파동 링 */
+    solarShrinkWaves.push({ x: newSun.x, y: newSun.y, t: 0, max: SOLAR_SHRINK_WAVE_LIFE, seed: Math.random() * TAU });
+    if (solarShrinkWaves.length > 4) solarShrinkWaves.splice(0, solarShrinkWaves.length - 4);
+    const shrunk = [];
+    for (let i = 0; i < targets.length; i++) {
+      const b = targets[i];
+      const from = b.r;
+      const to = TIERS[b.tier].r * SOLAR_SHRINK_MUL;     // 2D 면적 0.6배 = 반지름 ×√0.6
+      b.solarShrunk = true;                              // 1회 제한 — 재발동 시 다시 줄이지 않는다
+      b.shrinkFrom = from; b.shrinkTo = to;
+      b.shrinkT = 0.0001; b.shrinkDur = SOLAR_SHRINK_DUR;   // 0.30초 ease-out (updateVisuals)
+      b.shrinkGlowT = SOLAR_SHRINK_GLOW_LIFE;            // 짧은 수축 글로우 (렌더 전용)
+      shrunk.push({ id: b.id, tier: b.tier, from: Math.round(from * 100) / 100, to: Math.round(to * 100) / 100, x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10 });
+    }
+    flash = Math.max(flash, 0.16);
+    shakeMag = Math.max(shakeMag, 5);
+    /* 크레파스 팝업: KO '중력 압축! -40%' / EN 'SOLAR SHRINK! -40%' */
+    addPopup(newSun.x, newSun.y - newSun.r * 0.55, t('shrinkPop'), '#fff3a8', 24, 1.25, {
+      burst: true, kind: 'shrink', tier: 4, glow: '#ffd166', deep: '#4a1a00',
+      sparks: 12, ring: true, comboN: combo, comicPal: 2, exclaim: 'ZIP!', fill: 0.68
     });
-    sfxSolarBlast();
-    /* 진동: v4.9.2 콤보 진동 함수 재사용 (combo ≥ 2면 콤보 패턴, 아니면 태양 폭발 패턴) — haptic 스팸 가드가 스로틀 */
-    haptic(combo >= 2 ? hapticComboPattern(combo) : HAPTIC_SOLARBLAST);
-    return { id: t.id, tier: tier, gain: gain, x: x, y: y };
+    sfxSolarShrink();   // 기존 tone/noiseBurst + sfxGate 스로틀 · 보이스 상한 12 준수 (2보이스)
+    return { count: shrunk.length, targets: shrunk };
   }
 
   /* =====================================================================
@@ -10753,13 +10749,12 @@
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
     /* v4.9.5: 지구급 이상(pairTier >= 6) 같은 행성 2개 합체 → 붙어 있는 더 큰 행성 1개 충격파 파괴
-       v4.9.8: 새 태양(tier 10)이 태어나면 이번 태양 등장 폭발(화면 전체 최댓값 1개)이 우선 —
-               v4.9.5 접촉형 파괴는 발동하지 않는다(중복 폭발 0, pairTier === 9 포함) */
-    const sunBorn = (nt === 10);
-    const brokeT = sunBorn ? null : pickShockwaveBreak(a, b, tier, nb);
+       v4.9.9: v4.9.7 원래 동작으로 복원 — pickShockwaveBreak의 기존 가드
+               (초신성/거대 블랙홀 시퀀스 중 · aliveSunCount() >= 2)가 두 번째 태양 생성을 막는다 */
+    const brokeT = pickShockwaveBreak(a, b, tier, nb);
     if (superSun) {
-      /* v4.9.8: 태양 등장 폭발이 이 이벤트의 메인 연출 — 먼저 빔·폭발·진동을 터뜨린 뒤 SUPER SUN 연출을 얹는다 */
-      if (sunBorn) trySolarBlast(nb);
+      /* v4.9.9: 새 태양 탄생 → 지구~목성 중력 압축(면적 -40%). SUPER SUN 연출·진동은 그대로 유지 */
+      if (nt === 10) trySolarShrink(nb);
       presentSuperSun(mx, my, nt, combo);   // v4.9.4: SUPER SUN! 팝업 + 황금 빛줄기 + 진동
       if (brokeT) doShockwaveBreak(brokeT, tier, true);   // v4.9.5: SUPER SUN 진동이 메인 패턴
     } else {
@@ -10770,8 +10765,8 @@
       /* v4.9.5: 충격파 동반 파괴가 일어나면 파괴 햅틱 [18,15,28] 이 이벤트의 메인 패턴 */
       if (brokeT) doShockwaveBreak(brokeT, tier, false);
       else haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
-      /* v4.9.8: (방어) superSun 없이 태양이 태어나는 경로도 태양 등장 폭발 발동 */
-      if (sunBorn) trySolarBlast(nb);
+      /* v4.9.9: (방어) superSun 없이 태양이 태어나는 경로도 중력 압축 발동 */
+      if (nt === 10) trySolarShrink(nb);
     }
   }
 
@@ -10838,8 +10833,8 @@
       /* v4.9.4: 토성급 3기 클러스터 → 태양 대진화 SUPER SUN! */
       addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: 0.6, fill: 0.62 });
       if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.55 - 26, combo, 17 + combo * 1.6);
-      /* v4.9.8: 트리플 머지로 태어난 태양도 태양 등장 폭발 발동 (태양이 2개 이상이면 초신성 우선 가드가 막는다) */
-      if (nt === 10) trySolarBlast(nb);
+      /* v4.9.9: 트리플 머지로 태어난 태양도 중력 압축 발동 (태양이 2개 이상이면 초신성 우선 가드가 막는다) */
+      if (nt === 10) trySolarShrink(nb);
       presentSuperSun(mx, my, nt, combo);
     }
   }
@@ -11467,9 +11462,9 @@
       sunRays[i].t += dt;
       if (sunRays[i].t >= sunRays[i].max) sunRays.splice(i, 1);
     }
-    for (let i = solarBeams.length - 1; i >= 0; i--) {   // v4.9.8: 태양 등장 폭발 황금 플레어 빔 수명
-      solarBeams[i].t += dt;
-      if (solarBeams[i].t >= solarBeams[i].max) solarBeams.splice(i, 1);
+    for (let i = solarShrinkWaves.length - 1; i >= 0; i--) {   // v4.9.9: 태양 등장 중력 압축 황금 파동 링 수명
+      solarShrinkWaves[i].t += dt;
+      if (solarShrinkWaves[i].t >= solarShrinkWaves[i].max) solarShrinkWaves.splice(i, 1);
     }
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
@@ -11490,6 +11485,14 @@
         if (b.blinkNext <= 0) { b.blinkT = 0.12; b.blinkNext = 1.5 + Math.random() * 3.6; }
       }
       b.fallT = (!b.absorbed && b.vy > 260) ? 1 : 0;
+      /* v4.9.9: 태양 등장 중력 압축 — 0.30초 ease-out 으로 b.r 을 목표 반지름까지 줄인다 (물리·렌더 동일 b.r) */
+      if (b.shrinkT > 0 && b.shrinkDur > 0) {
+        b.shrinkT += dt;
+        const sk = clamp(b.shrinkT / b.shrinkDur, 0, 1);
+        if (sk >= 1) { setBodyRadius(b, b.shrinkTo); b.shrinkT = 0; }
+        else { setBodyRadius(b, lerp(b.shrinkFrom, b.shrinkTo, 1 - Math.pow(1 - sk, 3))); }
+      }
+      if (b.shrinkGlowT > 0) b.shrinkGlowT = Math.max(0, b.shrinkGlowT - dt);
       if (!b.absorbed) updateJelly(b, dt);
     }
     shakeMag *= Math.exp(-dt * 8.5);
@@ -12627,47 +12630,49 @@
   }
 
   function drawEffects() {
-    /* v4.9.8: 태양 등장 폭발 — 새 태양에서 대상 행성으로 뻗는 황금빛 태양 플레어 빔(0.14s에 쭉 뻗음) + 대상 섬광 */
-    for (const sb of solarBeams) {
-      const k = clamp(sb.t / sb.max, 0, 1);
-      const grow = 1 - Math.pow(1 - Math.min(1, k / 0.22), 2.2);
-      const fade = k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.45);
-      const ex = lerp(sb.x0, sb.x1, grow), ey = lerp(sb.y0, sb.y1, grow);
-      const bdx = sb.x1 - sb.x0, bdy = sb.y1 - sb.y0;
-      const blen = Math.max(1, Math.hypot(bdx, bdy));
-      const nx = -bdy / blen, ny = bdx / blen;
-      const wob = Math.sin(k * Math.PI * 5 + sb.seed) * (5 + 4 * grow);
-      const qmx = (sb.x0 + ex) * 0.5 + nx * wob, qmy = (sb.y0 + ey) * 0.5 + ny * wob;
+    /* v4.9.9: 태양 등장 중력 압축 — 새 태양에서 퍼져 나가는 황금빛 압축 파동 링 (3겹) */
+    for (const sw of solarShrinkWaves) {
+      const k = clamp(sw.t / sw.max, 0, 1);
+      const e = 1 - Math.pow(1 - k, 2.4);
+      const fade = 1 - k;
+      const baseR = lerp(24, WORLD_W * 0.92, e);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
-      /* 바깥 코로나(굵은 주황) → 중간 골드 → 안쪽 백열 코어 */
       const layers = [
-        { w: 30 + 22 * grow, a: 0.26, c: '#ff8a1f' },
-        { w: 16 + 12 * grow, a: 0.5, c: '#ffd166' },
-        { w: 6 + 5 * grow, a: 0.92, c: '#fffbe0' }
+        { k: 1.0, w: 13, a: 0.5, c: '#ffd166' },
+        { k: 0.82, w: 8, a: 0.78, c: '#fff3b0' },
+        { k: 0.64, w: 3.5, a: 0.95, c: '#fffbe0' }
       ];
       for (const L of layers) {
         ctx.globalAlpha = L.a * fade;
         ctx.strokeStyle = L.c;
-        ctx.lineWidth = L.w * (0.6 + 0.4 * grow);
+        ctx.lineWidth = Math.max(1, L.w * (0.5 + 0.5 * fade));
         ctx.beginPath();
-        ctx.moveTo(sb.x0, sb.y0);
-        ctx.quadraticCurveTo(qmx, qmy, ex, ey);
+        ctx.arc(sw.x, sw.y, baseR * L.k, 0, TAU);
         ctx.stroke();
       }
-      /* 대상 쪽 폭발 섬광 — 빔이 닿으면 원형 황금 글로우가 번진다 */
-      if (grow > 0.92) {
-        const gk = clamp((k - 0.22) / 0.55, 0, 1);
-        const rr = 26 + 46 * gk;
-        const gr = ctx.createRadialGradient(sb.x1, sb.y1, 2, sb.x1, sb.y1, rr);
-        gr.addColorStop(0, 'rgba(255,252,224,' + (0.9 * fade).toFixed(3) + ')');
-        gr.addColorStop(0.45, 'rgba(255,208,90,' + (0.55 * fade).toFixed(3) + ')');
-        gr.addColorStop(1, 'rgba(255,140,30,0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(sb.x1, sb.y1, rr, 0, TAU); ctx.fill();
-      }
+      ctx.restore();
+    }
+    /* v4.9.9: 태양 등장 중력 압축 — 대상 행성마다 짧은 수축 글로우 (축소 중·직후) */
+    for (const b of bodies) {
+      if (b.dead || b.absorbed || !(b.shrinkGlowT > 0)) continue;
+      const gk = clamp(b.shrinkGlowT / SOLAR_SHRINK_GLOW_LIFE, 0, 1);
+      const rr = b.r * (1.18 + 0.5 * gk);
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.globalCompositeOperation = 'lighter';
+      const sg = ctx.createRadialGradient(0, 0, b.r * 0.45, 0, 0, rr);
+      sg.addColorStop(0, 'rgba(255,246,190,0)');
+      sg.addColorStop(0.55, 'rgba(255,214,102,' + (0.44 * gk).toFixed(3) + ')');
+      sg.addColorStop(0.82, 'rgba(255,170,60,' + (0.30 * gk).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(255,140,30,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.fill();
+      ctx.globalAlpha = gk * 0.9;
+      ctx.strokeStyle = '#fff3b0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, b.r * (1.04 + 0.18 * gk), 0, TAU); ctx.stroke();
       ctx.restore();
     }
     /* v4.9.4: SUPER SUN 황금 빛줄기 — 부챗살 20줄기가 회전하며 퍼지고 잦아든다 */
@@ -13194,7 +13199,7 @@
     bodies = []; particles = []; rings = []; sunRays = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; neutronWaves = [];
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
     shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
-    solarBeams = []; solarBlastCount = 0;   // v4.9.8: 태양 등장 폭발 빔·카운터 초기화
+    solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -13655,12 +13660,14 @@
         comicPeak: COMIC_PEAK,
         bodies: bodies.map(function (b) {
           return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
-            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0 };
+            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0,
+            shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100 };
         }),
         particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
         shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
-        solarBlastCount: solarBlastCount, solarBlastPerTier: SOLAR_BLAST_PER_TIER, solarBeamLife: SOLAR_BEAM_LIFE, hapticSolarBlast: HAPTIC_SOLARBLAST.slice(),
-        solarBeams: solarBeams.map(function (s) { return { x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, t: Math.round(s.t * 1000) / 1000, max: s.max, tier: s.tier }; }),
+        solarShrinkCount: solarShrinkCount, solarShrinkMul: SOLAR_SHRINK_MUL, solarShrinkDur: SOLAR_SHRINK_DUR, solarShrinkWaveLife: SOLAR_SHRINK_WAVE_LIFE,
+        solarShrinkMinTier: SOLAR_SHRINK_MIN_TIER, solarShrinkMaxTier: SOLAR_SHRINK_MAX_TIER, solarShrinkGlowLife: SOLAR_SHRINK_GLOW_LIFE,
+        solarShrinkWaves: solarShrinkWaves.map(function (s) { return { x: s.x, y: s.y, t: Math.round(s.t * 1000) / 1000, max: s.max }; }),
         losPullAcc: LOS_PULL_ACC, losMaxApproach: LOS_MAX_APPROACH, clusterPullMul: CLUSTER_PULL_MUL, clusterApproachMul: CLUSTER_APPROACH_MUL,
         trioPairFollow: TRIO_PAIR_FOLLOW, clusterPairFollow: CLUSTER_PAIR_FOLLOW, losPullGapK: LOS_PULL_GAP_K, losBlockK: LOS_BLOCK_K,
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
