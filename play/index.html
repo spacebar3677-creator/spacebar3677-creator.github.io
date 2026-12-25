@@ -3155,19 +3155,27 @@
     75%  { transform: translate(-50%, -50%) translate(1.0%, 1.1%) rotate(3.2deg) scale(1.012, 0.988); }
     100% { transform: translate(-50%, -50%) translate(-1.1%, 0) rotate(-3.2deg) scale(0.982, 1.018); }
   }
-  /* v4.11.1: 본 게임 실제 태양(tier 10) — 크레파스 필터 없이 paintPlanet(10) 그대로 + 호흡 펄스 */
+  /* v4.11.3: v4.9.4~v4.11.0 원본 귀여운 크레파스 태양 복원 — 뾰족 크레파스 광선 회전(tsRaysSpin) + 크레파스 필터 + 호흡 펄스(4.2s) */
+  .ts-rays {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: 2; pointer-events: none;
+    filter: url(#crayon-edge);
+    animation: tsRaysSpin 34s linear infinite;
+    transform-origin: 50% 50%;
+  }
   .ts-sun-wrap {
     position: absolute; inset: 0; z-index: 4;
-    animation: tsSunBob 3.6s ease-in-out infinite;
+    filter: url(#crayon-edge);
+    animation: tsSunBob 4.2s ease-in-out infinite;
     transform-origin: 50% 50%;
-    will-change: transform;
   }
   .ts-sun { display: block; width: 100%; height: 100%; }
   .ts-sparks {
     position: absolute; inset: 0; width: 100%; height: 100%;
     z-index: 5; pointer-events: none;
   }
-  @keyframes tsSunBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.4%) scale(1.024); } }
+  @keyframes tsRaysSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes tsSunBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2.2%) scale(1.022); } }
 
   .ts-actions { flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px; padding-bottom: 2px; }
   .ts-play {
@@ -3605,7 +3613,7 @@
   </div>
 
 
-  <!-- v4.11.1: 시작화면 — 본 게임 실제 태양(tier 10) 히어로 · 태양을 무서워하는 배경 행성 8개 (첫 진입에만 표시, [▶ PLAY] 탭으로 시작) -->
+  <!-- v4.11.3: 시작화면 — 원본 귀여운 크레파스 태양(v4.9.4~v4.11.0 복원) 히어로 · 태양을 무서워하는 배경 행성 8개 · 로고 첫 O 미니 태양 동기화 (첫 진입에만 표시, [▶ PLAY] 탭으로 시작) -->
   <div id="titleScreen" class="title-screen notranslate" translate="no" role="dialog" aria-label="COSMO DROP 시작화면">
     <div class="ts-inner">
       <div class="ts-logo-wrap">
@@ -3632,12 +3640,13 @@
               <stop offset=".26" stop-color="#ffffff" stop-opacity=".26"/>
               <stop offset=".46" stop-color="#ffffff" stop-opacity="0"/>
             </linearGradient>
-            <radialGradient id="tsSunBody" cx=".36" cy=".32" r=".8">
-              <stop offset="0" stop-color="#fffef4"/>
-              <stop offset=".34" stop-color="#ffe86e"/>
-              <stop offset=".64" stop-color="#ffb41e"/>
-              <stop offset=".86" stop-color="#f26c0a"/>
-              <stop offset="1" stop-color="#c43e00"/>
+            <!-- v4.11.3: 로고 미니 태양 몸체 — 히어로 크레파스 태양과 같은 황금 팔레트 (#fffde9→#ffe978→#ffb92e→#f27a0e→#c94a00) -->
+            <radialGradient id="tsSunBody" cx=".34" cy=".30" r=".82">
+              <stop offset="0" stop-color="#fffde9"/>
+              <stop offset=".30" stop-color="#ffe978"/>
+              <stop offset=".62" stop-color="#ffb92e"/>
+              <stop offset=".86" stop-color="#f27a0e"/>
+              <stop offset="1" stop-color="#c94a00"/>
             </radialGradient>
             <linearGradient id="tsSunRay" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#fffbe0"/>
@@ -3645,6 +3654,13 @@
               <stop offset="1" stop-color="#ff8a1e"/>
             </linearGradient>
             <clipPath id="tsSunClip"><circle r="35.6"/></clipPath>
+            <!-- v4.11.3: 로고 미니 태양 귀여운 얼굴 부품 — 발그레 볼터치 + 분홍 혀 입 클립 -->
+            <radialGradient id="tsLogBlush" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff6070" stop-opacity=".62"/>
+              <stop offset=".55" stop-color="#ff6e7c" stop-opacity=".36"/>
+              <stop offset="1" stop-color="#ff6e7c" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="tsLogMouthClip"><path d="M-7.92 6.48 Q0 10.98 7.92 6.48 Q7.02 17.64 0 18.18 Q-7.02 17.64 -7.92 6.48 Z"/></clipPath>
             <g id="tsLogTop" font-family="Fredoka, 'Black Han Sans', Jua, Pretendard, sans-serif" font-weight="700" font-size="116" letter-spacing="1">
               <text id="tsLogTopC" text-anchor="end"><textPath id="tsLogTopCP" href="#tsLogArcTop" startOffset="0">C</textPath></text>
               <text id="tsLogTopSMO" text-anchor="start"><textPath id="tsLogTopSMOP" href="#tsLogArcTop" startOffset="0">SMO</textPath></text>
@@ -3660,7 +3676,7 @@
             <use href="#tsLogTop" y="10" stroke-width="32"/><use href="#tsLogBot" y="8" stroke-width="34"/>
             <use href="#tsLogTop" stroke-width="30"/><use href="#tsLogBot" stroke-width="32"/>
           </g>
-          <!-- v4.11.1: COSMO 첫 O = 본 게임 태양(tier 10) — 황금 코로나 회전 + 타오르는 표면 + v4.11.2 보스 입(꾹 다문 거만한 삐쭉 입)
+          <!-- v4.11.3: COSMO 첫 O = v4.9.4 크레파스 귀여운 태양 — 황금 코로나 회전 + 반짝이는 큰 눈 · 발그레 볼터치 · 활짝 웃는 분홍 혀 미소
                글자 면(3D 측면·골드 페이스) 뒤 레이어 → 더 커진 코로나 광선이 C·S 뒤로 빛난다 (scale 1.22) -->
           <g id="tsLogSunPos" transform="translate(135 76)">
             <g transform="scale(1.22)">
@@ -3674,24 +3690,25 @@
                   <ellipse cx="-14" cy="-16" rx="12" ry="5.5" fill="rgba(255,255,255,.4)" transform="rotate(-32 -14 -16)"/>
                 </g>
                 <circle r="36" fill="none" stroke="#17102b" stroke-width="6"/>
-                <g fill="none" stroke="#3a1406" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M-16.4 -12.2 L-7.0 -5.6" stroke-width="3.8"/>
-                  <path d="M16.4 -12.2 L7.0 -5.6" stroke-width="3.8"/>
+                <!-- v4.11.3: v4.9.4 크레파스 귀여운 태양 얼굴 — 발그레 볼터치 · 반짝이는 큰 눈 · 활짝 웃는 분홍 혀 미소 (선글라스·화난 눈썹·핏대 0) -->
+                <ellipse cx="-18.36" cy="9.0" rx="7.56" ry="4.86" fill="url(#tsLogBlush)"/>
+                <ellipse cx="18.36" cy="9.0" rx="7.56" ry="4.86" fill="url(#tsLogBlush)"/>
+                <ellipse cx="-11.34" cy="-3.6" rx="5.69" ry="7.02" fill="#2a1306" stroke="#17102b" stroke-width="1.22"/>
+                <ellipse cx="11.34" cy="-3.6" rx="5.69" ry="7.02" fill="#2a1306" stroke="#17102b" stroke-width="1.22"/>
+                <ellipse cx="-13.14" cy="-6.19" rx="2.45" ry="2.88" fill="#ffffff" transform="rotate(-18 -13.14 -6.19)"/>
+                <ellipse cx="9.54" cy="-6.19" rx="2.45" ry="2.88" fill="#ffffff" transform="rotate(-18 9.54 -6.19)"/>
+                <circle cx="-9.32" cy="-0.79" r="1.19" fill="#ffffff" fill-opacity=".82"/>
+                <circle cx="13.36" cy="-0.79" r="1.19" fill="#ffffff" fill-opacity=".82"/>
+                <path d="M-8.28 -8.86 Q-8.02 -7.46 -6.62 -7.2 Q-8.02 -6.94 -8.28 -5.54 Q-8.54 -6.94 -9.94 -7.2 Q-8.54 -7.46 -8.28 -8.86 Z" fill="#ffffff"/>
+                <path d="M8.28 -8.86 Q8.54 -7.46 9.94 -7.2 Q8.54 -6.94 8.28 -5.54 Q8.02 -6.94 6.62 -7.2 Q8.02 -7.46 8.28 -8.86 Z" fill="#ffffff"/>
+                <path d="M-7.92 6.48 Q0 10.98 7.92 6.48 Q7.02 17.64 0 18.18 Q-7.02 17.64 -7.92 6.48 Z" fill="#5a1c0a"/>
+                <g clip-path="url(#tsLogMouthClip)">
+                  <ellipse cx="0" cy="16.74" rx="4.25" ry="3.17" fill="#ff7f93"/>
+                  <ellipse cx="-1.08" cy="15.48" rx="1.8" ry="1.08" fill="rgba(255,190,200,.7)" transform="rotate(-11.5 -1.08 15.48)"/>
                 </g>
-                <g transform="translate(-10.8 -1.1) rotate(-11.5)"><ellipse rx="4.8" ry="3.3" fill="#fff8e8" stroke="#3a1406" stroke-width="1.7"/><circle cx="0.7" cy="0.3" r="2.0" fill="#2a1306"/><circle cx="0.1" cy="-0.35" r="0.7" fill="#ffffff"/></g>
-                <g transform="translate(10.8 -1.1) rotate(11.5)"><ellipse rx="4.8" ry="3.3" fill="#fff8e8" stroke="#3a1406" stroke-width="1.7"/><circle cx="-0.7" cy="0.3" r="2.0" fill="#2a1306"/><circle cx="-1.3" cy="-0.35" r="0.7" fill="#ffffff"/></g>
-                <!-- v4.11.2: 보스 입 — 꾹 다문 거만한 삐쭉 입 (처진 왼 입꼬리 · 삐쭉 볼록한 가운데 · 거만하게 치켜올린 오른 입꼬리 훅 · 아랫입술 그늘) -->
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M-10.26 14.40 C-9.54 12.42 -7.38 11.34 -4.50 11.70 C-1.62 12.06 1.26 12.78 4.14 11.70 C7.02 10.62 9.18 8.46 10.62 5.94 L11.34 4.50" stroke="#2E1608" stroke-width="2.95"/>
-                  <path d="M-7.20 16.92 Q-2.34 18.36 2.16 16.38" stroke="#3B1A08" stroke-opacity=".5" stroke-width="1.5"/>
-                  <path d="M8.57 11.45 Q10.26 10.66 10.80 9.00" stroke="#3B1A08" stroke-opacity=".42" stroke-width="1.2"/>
-                </g>
-                <g transform="translate(20.5 -20.5)" fill="none" stroke="#d2260c" stroke-width="1.9" stroke-linecap="round">
-                  <path d="M0.8 0.8 Q3.6 0.8 4.6 2"/>
-                  <path d="M0.8 0.8 Q3.6 0.8 4.6 2" transform="rotate(90)"/>
-                  <path d="M0.8 0.8 Q3.6 0.8 4.6 2" transform="rotate(180)"/>
-                  <path d="M0.8 0.8 Q3.6 0.8 4.6 2" transform="rotate(270)"/>
-                </g>
+                <path d="M-7.92 6.48 Q0 10.98 7.92 6.48 Q7.02 17.64 0 18.18 Q-7.02 17.64 -7.92 6.48 Z" fill="none" stroke="#17102b" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M-9.0 5.76 Q-8.1 5.04 -7.02 5.76" fill="none" stroke="#17102b" stroke-width="1.58" stroke-linecap="round"/>
+                <path d="M7.02 5.76 Q8.1 5.04 9.0 5.76" fill="none" stroke="#17102b" stroke-width="1.58" stroke-linecap="round"/>
               </g>
             </g>
           </g>
@@ -3728,7 +3745,7 @@
               <ellipse cx="200" cy="200" rx="168" ry="92" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.5 11" opacity=".42"/>
             </g>
           </svg>
-          <!-- v4.11.1: 본 게임 paintPlanet 렌더러 그대로의 배경 행성 8개 + '태양이 무서워!' 겁먹은 표정 -->
+          <!-- v4.11.3: 본 게임 paintPlanet 렌더러 그대로의 배경 행성 8개 + '태양이 무서워!' 겁먹은 표정 (그대로 유지) -->
           <canvas class="ts-planet ts-p-saturn" id="tsPlanetSaturn" width="320" height="320"></canvas>
           <canvas class="ts-planet ts-p-jupiter" id="tsPlanetJupiter" width="320" height="320"></canvas>
           <canvas class="ts-planet ts-p-earth" id="tsPlanetEarth" width="224" height="224"></canvas>
@@ -3737,8 +3754,9 @@
           <canvas class="ts-planet ts-p-mars" id="tsPlanetMars" width="160" height="160"></canvas>
           <canvas class="ts-planet ts-p-mercury" id="tsPlanetMercury" width="160" height="160"></canvas>
           <canvas class="ts-planet ts-p-moon" id="tsPlanetMoon" width="160" height="160"></canvas>
-          <!-- v4.11.1: 본 게임 실제 태양(tier 10) — 왕관·코로나 광선·표면 질감·표정 렌더러 그대로 -->
-          <div class="ts-sun-wrap"><canvas class="ts-sun" id="tsSun" width="960" height="960"></canvas></div>
+          <!-- v4.11.3: v4.9.4~v4.11.0 원본 귀여운 크레파스 태양 복원 — 뾰족 크레파스 광선(회전) + 크레파스 왕관 -->
+          <canvas class="ts-rays" id="tsRays" width="640" height="640"></canvas>
+          <div class="ts-sun-wrap"><canvas class="ts-sun" id="tsSun" width="640" height="640"></canvas></div>
           <!-- 반짝이 별들 -->
           <svg class="ts-sparks" viewBox="0 0 400 400" fill="#fff3b0" focusable="false" aria-hidden="true">
             <g transform="translate(48 84)"><path class="ts-spark ts-spark-1" d="M0 -10 Q2.2 -2.2 10 0 Q2.2 2.2 0 10 Q-2.2 2.2 -10 0 Q-2.2 -2.2 0 -10Z"/></g>
@@ -3795,8 +3813,13 @@
               · 타이틀 로고: COSMO 첫 O 만 본 게임 태양(1.22배) · 웅장한 3D 골드 타이포 · 두 번째 O·DROP O 는 글자 그대로
               · [제거] 마일스톤 3택 특수능력(팝업·HUD 스트립·정지 트리거·능력 보정) 완전 삭제 → 모든 능력 보정 1.0배
      v4.11.2: 시작화면 보스 태양 입술 리뉴얼 — 중앙 왕관 태양·타이틀 로고 첫 O 태양의 입을 '😤 꾹 다문 거만한 삐쭉 입'
-              (한쪽 입꼬리 치켜올린 갑질 보스 비웃음 + 아랫입술 그늘/볼륨선 + 미세 꿈틀)으로 교체 · 본 게임 tier 10 태양·v4.11.1 기능 그대로 */
-  const GAME_VERSION = '4.11.2';
+              (한쪽 입꼬리 치켜올린 갑질 보스 비웃음 + 아랫입술 그늘/볼륨선 + 미세 꿈틀)으로 교체 · 본 게임 tier 10 태양·v4.11.1 기능 그대로
+     v4.11.3: 시작화면 태양 = v4.9.4~v4.11.0 원본 귀여운 크레파스 태양 복원 (반짝이는 큰 눈·발그레 볼터치·활짝 웃는 분홍 혀 입·두꺼운 크레파스 윤곽선·크레파스 왕관·뾰족 크레파스 광선)
+              + 로고 첫 O 미니 태양 동기화(1.22배 · 같은 귀여운 얼굴) · 겁먹은 배경 행성 8개 유지 · 본 게임 tier 10 태양(sigSun) 그대로
+              + 동종 행성 인력 대폭 상향(LOS_PULL_ACC 4200 · LOS_MAX_APPROACH 280 · LOS_BLOCK_K 0.85) + 시야 뚫린 인접 동종 쌍 스냅 인력(0.45s 후 1→3×)
+              + 태양 탄생 시 '실제로 접촉한' 일반 행성(tier 1~9) 즉시 폭파(SOLAR NOVA · dist ≤ sun.r + p.r + 4) · 비접촉 지구~목성은 SOLAR SHRINK(-58%) 유지
+              + 태양 2개 이진성은 장애물 무관 무조건 충돌(돌진 관통·타임아웃 안전장치) → 초신성 → 10.0초 초대형 블랙홀 */
+  const GAME_VERSION = '4.11.3';
 
   /* =====================================================================
      Helpers
@@ -3852,13 +3875,13 @@
   const SUPERNOVA_SCORE = 4000;
   /* ---- black hole (super-nova & dropped item) ---- */
   const ORB_R = 21;               // dropped black-hole marble radius
-  const HOLE_ITEM_R = 26;         // item black hole core radius
+  const HOLE_ITEM_R = 34;         // v4.11.3: 블랙홀 아이템 3× 강화 (26 → 34) — item black hole core radius
   const HOLE_NOVA_R = 46;         // super-nova black hole core radius
-  const ITEM_HOLE_DUR = 1.2;      // item black hole lifetime
+  const ITEM_HOLE_DUR = 1.6;      // v4.11.3: 지속시간 (1.2 → 1.6s)
   const ITEM_BIRTH = 0.12;
   const ITEM_COLLAPSE = 0.16;
-  const ITEM_PULL_R = 165;
-  const ITEM_MAX_ABSORB = 4;
+  const ITEM_PULL_R = 235;        // v4.11.3: 흡입 범위 (165 → 235 · 면적 약 2배)
+  const ITEM_MAX_ABSORB = 8;      // v4.11.3: 흡수 개수 (4 → 8 · 2배)
   const ITEM_ABSORB_SCORE = 70;   // v4.11.0: × planet tier (콤보 배율 제외 · 120→70 밸런스 완화)
   const NOVA_DUR = 2.2;           // super-nova black hole visible duration (~2.2s)
   const NOVA_BIRTH = 0.55;        // light-blast + shockwave collapse before the hole opens
@@ -3870,8 +3893,8 @@
   const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
   const NEUTRON_CHANCE = 0.003;     // 0.3% 등장 확률 (v4.9.1)
   const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
-  const NEUTRON_PULL_R = ITEM_PULL_R * 2;            // 330 = 블랙홀 아이템(165)의 2배
-  const NEUTRON_MAX_ABSORB = ITEM_MAX_ABSORB * 2;    // 8개 = 2×4, 두 파도(4+4) 연쇄 흡입
+  const NEUTRON_PULL_R = 330;            // v4.11.3: 중성자별은 기존 밸런스 유지 (구 블랙홀 아이템 165의 2배) — 아이템 상향과 별개
+  const NEUTRON_MAX_ABSORB = 8;          // 8개 = 두 파도(4+4) 연쇄 흡입 · 기존 밸런스 유지
   const NEUTRON_ABSORB_SCORE = ITEM_ABSORB_SCORE * 2;  // v4.11.0: 행성당 140 × tier × 피버 (콤보 배율 제외)
 
   /* =====================================================================
@@ -4180,6 +4203,7 @@
       superSun: '태양 대진화!',
       breakPop: function (s) { return '파괴! +' + s; },
       shrinkPop: '중력 압축! -58%',
+      novaPop: '태양 폭발!',
       chainFusePop: function (n) { return '연쇄 융합! ' + n; },
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
@@ -4407,6 +4431,7 @@
       superSun: 'SUPER SUN!',
       breakPop: function (s) { return 'BREAK! +' + s; },
       shrinkPop: 'SOLAR SHRINK! -58%',
+      novaPop: 'SOLAR NOVA!',
       chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
@@ -4807,11 +4832,16 @@
   const SLOP = 0.06;
   /* v4.8.1: 시야 트인 동종 미세 중력 + 0.18초 트리플 합체 유예
      v4.9.1: 중력은 '가까운 동종 쌍 + 시야 트인 3번째' 트리플 후보일 때만 작동 — 같은 tier 2개만 있으면 0 */
-  const LOS_PULL_ACC = 1800;         // v4.9.8: 동종 행성 간 인력 ×1.5 (1200 → 1800) — 최대 미세 인력 가속도 (px/s²)
+  const LOS_PULL_ACC = 4200;         // v4.11.3: 동종 행성 인력 대폭 상향 (1800 → 4200) — '간섭물 없으면 더 강력하게' (이성우님 지시)
   const LOS_PULL_MIN_GAP = 45;       // 사거리 여유분 최소값: max(45, (rA+rB) * 0.95)
   const LOS_PULL_GAP_K = 0.95;       // 사거리 여유분 비율 (rA+rB)
-  const LOS_BLOCK_K = 0.92;          // 중간 차단: 다른 행성 중심이 선분 AB에서 rC * 0.92 이내
-  const LOS_MAX_APPROACH = 135;      // v4.9.8: ×1.5 (90 → 135) — 인력으로 만드는 최대 접근 속도 (px/s), 튀지 않게 클램프
+  const LOS_BLOCK_K = 0.85;          // v4.11.3: 중간 차단 여유 0.92 → 0.85 — 선분이 제3 행성과 실제로 겹칠 때만 막는다 (과대 오판 방지)
+  const LOS_MAX_APPROACH = 280;      // v4.11.3: 최대 접근 속도 135 → 280 (px/s) — 인력으로 만드는 접근 속도 상한
+  /* v4.11.3: 시야 뚫린 인접 동종 쌍 '스냅 인력' — 0.45초 넘게 합체 못 하고 버티면 인력 배수가 1 → SNAP_MUL_MAX(3.0)
+     까지 점증해 벽·바닥·옆 행성 마찰을 뚫고 반드시 붙어 합체한다 (인력 표시만 뜨고 안 합쳐지는 허수 상태 제거) */
+  const SNAP_HOLD_T = 0.45;
+  const SNAP_RAMP_T = 0.55;
+  const SNAP_MUL_MAX = 3.0;
   const GRACE_TIME = 0.18;           // 같은 tier 2개 접촉 시 트리플 합체 유예 (초)
   const GRACE_SKIN = 0.8;            // 유예 중 접촉으로 보는 여유(px)
   /* v4.9.1: 트리플 합류 미세 중력 — '가까운 쌍' 판정 여유분 max(18, (rA+rB)*0.30), A·B 미세 추종 비율 */
@@ -4869,6 +4899,9 @@
   const SOLAR_SHRINK_DUR = 0.30;             // ease-out 축소 시간 (초) — 0.28~0.32
   const SOLAR_SHRINK_WAVE_LIFE = 0.62;       // 새 태양에서 퍼지는 황금빛 압축 파동 링 수명 (초)
   const SOLAR_SHRINK_GLOW_LIFE = 0.46;       // 대상 행성 수축 글로우 지속 시간 (초, 렌더 전용)
+  /* v4.11.3: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '실제로 접촉한' 일반 행성(tier 1~9) 전부 즉시 폭파 */
+  const SOLAR_NOVA_PAD = 4;                  // 접촉 판정 여유(px): dist ≤ sun.r + p.r + 4 — 눈에 띄게 떨어진 행성은 절대 안 터진다
+  const SOLAR_NOVA_SCORE_PER_TIER = 350;     // 폭파 점수 = tier × 350 (피버 배율만 적용)
   /* =====================================================================
      v4.10.0: 연쇄 폭발 행성 융합 (CHAIN FUSION)
        · 연쇄 폭발(combo >= 2 로 이어지는 합체·파괴 연쇄)이 한 콤보 윈도우(1.05초) 안에 끝나면,
@@ -4956,6 +4989,8 @@
   const SUPER_GLARE_DUR = 1.45;          // 1막: 서로 노려봄 & 적열 (1.3~1.8초)
   const SUPER_DRAG_DUR = 0.45;           // 2막: 급가속 끌어당김 → 정면 충돌
   const SUPER_COLLIDE_HITSTOP = 0.07;    // 충돌 순간 짧은 히트스톱 (초)
+  const SUPER_RUSH_TIMEOUT = 1.0;        // v4.11.3: 2막 돌진 타임아웃 안전장치 (초) — 어떤 장애물이 있어도 이 시간 안에 반드시 중앙 충돌
+  const SUPER_PUSH_ACC = 2600;           // v4.11.3: 돌진 경로의 방해 행성을 밀어내는 속도 변화 (px/s) — 무거운 목성·토성도 확실히 치운다
   const SUPER_HEAT_COLS = ['#ff3b30', '#ff6a1a', '#ffb02e', '#ffe066'];
   let supernovaSeq = null;           // { phase: 'charge'|'hole'|'pop', t, x, y }
   let supernovaLock = false;         // 연속 재발동 방지 락 (시퀀스 종료까지 true)
@@ -4987,6 +5022,7 @@
   let shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴(SHOCKWAVE BREAK) 누적 횟수
   let solarShrinkWaves = []; // v4.9.9: [{ x, y, t, max, seed }] 새 태양에서 퍼져 나가는 황금빛 압축 파동 링
   let solarShrinkCount = 0;  // v4.9.9: 태양 등장 중력 압축 발동 횟수
+  let solarNovaCount = 0;    // v4.11.3: 태양 폭발(SOLAR NOVA) 발동 횟수
   /* v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION) 상태 */
   let chainActive = false;        // combo >= 2 연쇄가 진행 중인가
   let chainLostValue = 0;         // 연쇄로 사라진 가치 합 (2^(tier-1))
@@ -5007,6 +5043,7 @@
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
   let graceBodyMap = {};      // v4.8.1: 유예 중 몸체 id → 1 (반짝임 렌더용)
+  let snapHold = {};          // v4.11.3: 시야 뚫린 인접 동종 쌍이 합체 못 하고 버틴 시간 "idA_idB" → { a, b, t }
   let uidSeq = 1;
 
   let score = 0, displayScore = 0, best = storedBest;
@@ -6288,8 +6325,8 @@
     sigSunVein(g, R);
   }
 
-  /* v4.11.2: sigSun 공용 부품 — 본 게임 drawSigFace(10) 은 그대로 sigSun(으르렁 입)을 쓰고,
-     시작화면 보스 태양은 눈썹·눈(깜빡임)·화난 핏대만 공유하고 입은 drawTitleBossSunMouth 로 교체한다 */
+  /* v4.11.2: sigSun 공용 부품 — 본 게임 drawSigFace(10) 은 그대로 sigSun(으르렁 입)을 쓴다.
+     v4.11.3 시작화면은 v4.9.4 크레파스 귀여운 태양(paintTitleCuteSun)으로 복원 — 이 부품은 본 게임 전용 */
   function sigSunEyes(g, R, ink, blink) {
     const ex = R * 0.3, ey = -R * 0.03;
     for (let s = -1; s <= 1; s += 2) {
@@ -9981,6 +10018,83 @@
   }
 
   /* =====================================================================
+     v4.11.3: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '실제로 접촉한' 일반 행성(tier 1~9) 전부 즉시 폭파
+       · 새 태양(tier 10)이 태어나는 모든 경로(목성 2개 합체 · SUPER SUN · 트리플 · 연쇄 융합)에서 호출
+       · 접촉 판정: dist ≤ sun.r + p.r + SOLAR_NOVA_PAD(4px) — 여유 반경을 크게 잡지 않는다
+       · 다른 태양(tier 10)은 절대 폭파하지 않는다 — 두 번째 태양이면 이진성 대폭발(초신성)이 우선
+       · 살아남은 비접촉 지구~목성(6~9)은 기존 v4.10.1 SOLAR SHRINK(-58%) 그대로
+       · 점수: tier × 350 (피버 배율만) · 연출: 황금/주황 폭발 링 + 파편/불꽃 + 미세 셰이크 + '태양 폭발!' / 'SOLAR NOVA!'
+     ===================================================================== */
+  function pickSolarNovaTargets(newSun) {
+    const out = [];
+    const rs = newSun.r;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      if (b === newSun || b.id === newSun.id) continue;
+      if (b.dead || b.absorbed) continue;
+      if (!(b.tier >= 1 && b.tier <= 9)) continue;        // 다른 태양(10)은 절대 대상 아님
+      const rr = rs + b.r + SOLAR_NOVA_PAD;
+      const dx = b.x - newSun.x, dy = b.y - newSun.y;
+      if (dx * dx + dy * dy <= rr * rr) out.push(b);
+    }
+    return out;
+  }
+
+  function trySolarNova(newSun) {
+    if (!newSun || newSun.dead || newSun.absorbed || newSun.tier !== 10) return null;
+    /* 안전 가드(최우선): 초신성/거대 블랙홀 시퀀스 중이거나 태양이 2개 이상이면 이진성 대폭발이 우선 — 폭파하지 않는다 */
+    if (supernovaSeq || supernovaLock || giantHole) return null;
+    if (aliveSunCount() >= 2) return null;
+    const targets = pickSolarNovaTargets(newSun);
+    if (!targets.length) return null;
+    solarNovaCount++;
+    let cleared = 0, totalGain = 0;
+    const sx = newSun.x, sy = newSun.y;
+    for (let i = 0; i < targets.length; i++) {
+      const b = targets[i];
+      if (b.dead || b.absorbed) continue;                 // 같은 프레임 중복 폭파 방지
+      b.dead = true;
+      dropGraceOf(b);
+      cleared++;
+      const tier = b.tier, x = b.x, y = b.y;
+      /* 황금/주황 폭발 링 + 파편/불꽃 */
+      spawnRing(x, y, b.r * 0.6, '#ffffff', 10, 0.36);
+      spawnRing(x, y, b.r * 0.95, '#ffd166', 9, 0.6);
+      spawnRing(x, y, b.r * 1.22, '#ff9f1c', 7, 0.86);
+      spawnBreakDust(x, y, tier);
+      spawnBurst(x, y, Math.min(tier, 9), 12 + tier * 2);
+      spawnScoreSparks(x, y, 8, '#ffd166', 4);
+      const fm = feverMul();
+      const gain = Math.round(tier * SOLAR_NOVA_SCORE_PER_TIER * fm);
+      totalGain += gain;
+      gainMeta = { kind: 'nova', tier: tier };
+      addScore(gain);
+      addCoins(1 + Math.floor(tier / 4), tier >= 5);
+      addFeverGauge(FEVER_GAIN_BREAK);
+      if (chainActive) { chainDestroyCount++; chainFusionAdd(chainValueOf(tier), 1, x, y); }
+    }
+    if (cleared) {
+      pendingMerges = pendingMerges.filter(function (pr) { return !pr[0].dead && !pr[1].dead; });
+      bodies = bodies.filter(function (b) { return !b.dead; });
+    }
+    /* 태양 중심 폭발 연출: 황금/주황 링 + 불꽃 + 화면 미세 흔들림 */
+    spawnRing(sx, sy, newSun.r * 0.85, '#fff7d0', 12, 0.5);
+    spawnRing(sx, sy, newSun.r * 1.15, '#ffd166', 10, 0.8);
+    spawnRing(sx, sy, newSun.r * 1.38, '#ff9f1c', 8, 1.05);
+    spawnBurst(sx, sy, 10, 42);
+    flash = Math.max(flash, 0.26);
+    shakeMag = Math.max(shakeMag, 9);
+    triggerHitstop(0.03, sx, sy);
+    addPopup(sx, sy - newSun.r * 1.05, t('novaPop'), '#fff3a8', 26, 1.3, {
+      burst: true, kind: 'nova', tier: 5, glow: '#ff9f1c', deep: '#4a1a00',
+      sparks: 14, ring: true, comboN: combo, comicPal: 3, exclaim: 'BOOM!', fill: 0.82
+    });
+    sfxShockBreak();
+    haptic(HAPTIC_SHOCKBREAK);
+    return { count: cleared, gain: totalGain };
+  }
+
+  /* =====================================================================
      v4.10.0: 연쇄 폭발 행성 융합 (CHAIN FUSION)
        · chainValueOf: 행성 단계별 가치 2^(tier-1) — 1:1 · 2:2 · 3:4 · 4:8 · 5:16 · 6:32 · 7:64 · 8:128 · 9:256 · 10:512
        · chainFusionTierFor: totalVal → min(10, max(2, floor(log2(totalVal)) + 1))
@@ -10119,7 +10233,7 @@
     /* 결과가 태양(tier 10)이면 기존 v4.9.9 규칙 자동 연동 — 1개면 SOLAR SHRINK, 2개 이상이면 초신성 + 10.0초 거대 블랙홀 */
     if (newTier === 10) {
       if (aliveSunCount() >= 2) beginSupernova(nb.x, nb.y);
-      else trySolarShrink(nb);
+      else { trySolarNova(nb); trySolarShrink(nb); }
     }
     return result;
   }
@@ -10236,6 +10350,7 @@
     pendingMerges = [];
     graceMap = {};
     graceBodyMap = {};
+    snapHold = {};
     bodies = bodies.filter(function (b) { return !b.dead; });
     const mx = sq.x, my = sq.y;
     const fm = feverMul();
@@ -10349,8 +10464,9 @@
           sfxSunRush();
         }
       } else if (sq.act === 2) {
-        /* ---- 2막: 강한 인력으로 급가속 → 중앙 정면 충돌 (SUPER_DRAG_DUR 0.45s) ---- */
-        sq.dragT = clamp((sq.t - SUPER_GLARE_DUR) / SUPER_DRAG_DUR, 0, 1);
+        /* ---- 2막: 강한 인력으로 급가속 → 중앙 정면 충돌 (SUPER_DRAG_DUR 0.45s · 타임아웃 안전장치 SUPER_RUSH_TIMEOUT) ---- */
+        const rushT = sq.t - SUPER_GLARE_DUR;
+        sq.dragT = clamp(rushT / SUPER_DRAG_DUR, 0, 1);
         sq.drag = sq.dragT;
         const e = sq.dragT * sq.dragT * (3 - 2 * sq.dragT);
         const midX = sq.x, midY = sq.y;
@@ -10368,28 +10484,67 @@
             color: i ? '#ff3b30' : '#ffe066', grav: 0, drag: 0.94
           });
         }
-        /* 다른 행성들을 밀어낸다 — 돌진 경로에 있는 행성은 튕겨 나간다 */
-        if (A && B) {
-          for (const o of bodies) {
-            if (o === A || o === B || o.dead || o.absorbed) continue;
-            for (const S of [A, B]) {
-              const ddx = o.x - S.x, ddy = o.y - S.y;
-              const dd = Math.hypot(ddx, ddy) || 1;
-              const reach = S.r + o.r + 26;
-              if (dd < reach) {
-                const pw = (reach - dd) / reach;
-                o.vx += (ddx / dd) * 900 * pw * (0.4 + sq.dragT);
-                o.vy += (ddy / dd) * 900 * pw * (0.4 + sq.dragT) - 120 * pw;
-              }
+        /* v4.11.3: 다른 행성이 막고 있어도 무조건 돌파 — 태양은 absorbed(키네마틱)라 충돌로 막히지 않는다.
+           경로의 방해 행성은 강하게 밀려나고(관통), 늦게까지 남으면 충돌 파열로 제거한다 */
+        const ax0 = sq.ax, ay0 = sq.ay, bx0 = sq.bx, by0 = sq.by;
+        const abx = bx0 - ax0, aby = by0 - ay0, abl = Math.hypot(abx, aby) || 1;
+        const perpx = -aby / abl, perpy = abx / abl;      // 태양-태양 축의 수직 방향
+        let clearedBlocker = false;
+        for (let i = 0; i < bodies.length; i++) {
+          const o = bodies[i];
+          if (o === A || o === B || o.dead || o.absorbed) continue;
+          let pushed = false;
+          for (const S of [A, B]) {
+            if (!S || S.dead) continue;
+            const ddx = o.x - S.x, ddy = o.y - S.y;
+            const dd = Math.hypot(ddx, ddy) || 1;
+            const reach = S.r + o.r + 26;
+            if (dd < reach) {
+              const pw = (reach - dd) / reach;
+              const k = SUPER_PUSH_ACC * pw * (0.5 + sq.dragT);
+              o.vx += (ddx / dd) * k;
+              o.vy += (ddy / dd) * k - 140 * pw;
+              pushed = true;
+            }
+          }
+          /* 태양-태양 직선 경로(관통 회랑)에 걸친 행성: 축과 수직으로 강하게 밀어낸다 */
+          const t0 = ((o.x - ax0) * abx + (o.y - ay0) * aby) / (abl * abl);
+          if (t0 > -0.05 && t0 < 1.05) {
+            const px = ax0 + abx * t0, py = ay0 + aby * t0;
+            const off = Math.hypot(o.x - px, o.y - py);
+            if (off < o.r + 34) {
+              const sgn = ((o.x - px) * perpx + (o.y - py) * perpy) >= 0 ? 1 : -1;
+              const k2 = SUPER_PUSH_ACC * (0.55 + sq.dragT) * (1 - off / (o.r + 34));
+              o.vx += perpx * sgn * k2;
+              o.vy += perpy * sgn * k2;
+              pushed = true;
+            }
+          }
+          /* 돌진 후반까지 충돌점에 버티는 방해 행성(tier 1~9)은 충돌 파열로 제거 — 태양은 100% 정면 충돌한다 */
+          if (pushed && sq.dragT > 0.55 && o.tier < 10) {
+            const ddx = o.x - midX, ddy = o.y - midY;
+            if (Math.hypot(ddx, ddy) < (A ? A.r : 85) + o.r * 0.9) {
+              o.dead = true;
+              dropGraceOf(o);
+              clearedBlocker = true;
+              spawnRing(o.x, o.y, o.r * 0.7, '#ffd166', 8, 0.5);
+              spawnBreakDust(o.x, o.y, o.tier);
+              spawnBurst(o.x, o.y, Math.min(o.tier, 9), 12 + o.tier * 2);
             }
           }
         }
-        if (sq.dragT >= 1) {
-          if (A) { A.x = midX; A.y = midY; }
-          if (B) { B.x = midX; B.y = midY; }
+        if (clearedBlocker) {
+          pendingMerges = pendingMerges.filter(function (pr) { return !pr[0].dead && !pr[1].dead; });
+          bodies = bodies.filter(function (b) { return !b.dead; });
+        }
+        /* 타임아웃 안전장치 — 어떤 장애물이 있어도 SUPER_RUSH_TIMEOUT(1.0s) 안에 반드시 중앙 충돌 완료 */
+        if (sq.dragT >= 1 || rushT >= SUPER_RUSH_TIMEOUT) {
+          if (A && !A.dead) { A.x = midX; A.y = midY; }
+          if (B && !B.dead) { B.x = midX; B.y = midY; }
           detonateSupernova(sq);   // 정면 충돌 → 대폭발 + 10.0초 초대형 블랙홀
         }
       }
+
     } else if (sq.phase === 'pop') {
       if (sq.t >= GIANT_HOLE_POP) {
         supernovaSeq = null;
@@ -10398,6 +10553,7 @@
         pendingMerges = [];
         graceMap = {};
         graceBodyMap = {};
+        snapHold = {};
         sunRays = [];
         overT = 0; dangerTick = 0;
         if (!ready) spawnTimer = Math.min(spawnTimer, 0.05);   // 다음 대기 행성 1개가 깔끔하게 준비
@@ -11112,7 +11268,9 @@
     const rs = a.r + b.r;
     const d2 = dx * dx + dy * dy;
 
-    if (a.tier === b.tier) {
+    /* v4.11.3: 이진성 적열(charge) 중인 두 태양은 맞닿아도 합체하지 않고 탄성 충돌로 버틴다 — 눈싸움·적열 연출을 끝까지 보여준다 */
+    const binaryGlare = (a.tier === 10 && b.tier === 10 && supernovaSeq && supernovaSeq.phase === 'charge' && !supernovaSeq.hit);
+    if (a.tier === b.tier && !binaryGlare) {
       /* v4.8.1: 0.18초 트리플 유예 — 유예 중인 쌍은 살짝 맞닿은 거리(GRACE_SKIN)까지 접촉으로
          유지하고, 겹침·이탈을 부드럽게 잡아 쫀득하게 밀착시킨다(튕겨 나가지 않음). */
       const g = graceMap[graceKey(a.id, b.id)];
@@ -11299,6 +11457,54 @@
   }
 
   /* =====================================================================
+     v4.11.3: 시야 뚫린 인접 동종 쌍 '스냅 인력' (Clear-LOS Pair Snap Gravity)
+     — 이성우님 제보: 사이에 간섭물이 전혀 없는데도 금성 2개가 나란히 붙어 버티며 합체하지 않음.
+       v4.9.1 규칙은 같은 tier 가 '셋'일 때만 끌어당겨서, 2개만 있는 쌍은 중력 0 → 영원히 허수 대기.
+     — 이제 같은 tier 두 행성이 '가까운 쌍'(접촉·유예 중이거나 중심 거리 ≤ rs + max(18, rs×0.30))이고
+       사이 선분을 막는 제3의 행성이 없으면(losClear · 소행성 dust 는 무시) 둘이 서로를 강하게 끌어당긴다.
+     — 접근 상대속도는 LOS_MAX_APPROACH 로 클램프. 0.45초(SNAP_HOLD_T) 넘게 합체하지 못하고 버티면
+       배수가 1 → SNAP_MUL_MAX(3.0) 까지 SNAP_RAMP_T(0.55초) 동안 점증해 벽·바닥·옆 행성 마찰을 뚫고 붙는다.
+     ===================================================================== */
+  function applyPairSnapGravity(h) {
+    const n = bodies.length;
+    if (n < 2) { for (const k in snapHold) delete snapHold[k]; return; }
+    const alive = {};
+    for (let i = 0; i < n; i++) {
+      const a = bodies[i];
+      if (a.dead || a.absorbed || !(a.tier >= 1 && a.tier <= 9)) continue;   // v4.11.3: 태양(10)은 쌍 스냅 대신 이진성 시퀀스가 전담
+      for (let j = i + 1; j < n; j++) {
+        const b = bodies[j];
+        if (b.dead || b.absorbed || b.tier !== a.tier) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 1e-3) continue;
+        const rs = a.r + b.r;
+        const gapMax = Math.max(TRIO_PAIR_GAP_MIN, rs * TRIO_PAIR_GAP_K);
+        if (d > rs + gapMax) continue;                  // 가까운 쌍만
+        if (!losClear(a, b, d, true)) continue;          // 사이를 막는 행성이 없어야 (소행성 dust 는 무시)
+        const key = graceKey(a.id, b.id);
+        alive[key] = 1;
+        let sh = snapHold[key];
+        if (!sh || sh.a !== a || sh.b !== b) { sh = { a: a, b: b, t: 0 }; snapHold[key] = sh; }
+        sh.t += h;
+        const esc = sh.t <= SNAP_HOLD_T ? 0 : Math.min(1, (sh.t - SNAP_HOLD_T) / SNAP_RAMP_T);
+        const snapMul = 1 + (SNAP_MUL_MAX - 1) * esc;    // 1 → 3.0 점증 (스냅 에스컬레이션)
+        const kk = clamp(1 - (d - rs) / gapMax, 0.18, 1);
+        const gmul = tierGravMul(a.tier);
+        const maxApp = LOS_MAX_APPROACH * gmul * snapMul;
+        const nx = dx / d, ny = dy / d;
+        const vrel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;   // < 0 이면 서로 다가오는 중
+        if (vrel <= -maxApp) continue;                   // 이미 충분히 빠르게 접근 중
+        const dv = Math.min(LOS_PULL_ACC * gmul * snapMul * kk * h, (maxApp - vrel) * 0.5);
+        if (dv <= 0) continue;
+        a.vx += nx * dv; a.vy += ny * dv;
+        b.vx -= nx * dv; b.vy -= ny * dv;
+      }
+    }
+    for (const k in snapHold) { if (!alive[k]) delete snapHold[k]; }
+  }
+
+  /* =====================================================================
      v4.8.1: 0.18초 트리플 합체 유예 (Triple Grace Window)
      — 같은 tier 2개만 접촉하면 즉시 합치지 않고 GRACE_TIME(0.18s) 동안
        살짝 반짝이며 쫀득하게 밀착 대기. 그 안에 세 번째가 합류하면 즉시
@@ -11445,6 +11651,7 @@
       }
       /* v4.8.1: 시야 트인 동종 미세 중력 — 충돌 판정 전에 약하게 서로를 당긴다 */
       applySameTierGravity(h);
+      applyPairSnapGravity(h);   // v4.11.3: 시야 뚫린 인접 동종 쌍 직결 스냅 인력 (2개여도 강하게 끌어 합체)
       // pair + wall collisions: two sequential passes per substep so jammed stacks relax
       for (let it = 0; it < 2; it++) {
         const n = bodies.length;
@@ -11563,7 +11770,7 @@
     const brokeT = pickShockwaveBreak(a, b, tier, nb);
     if (superSun) {
       /* v4.9.9: 새 태양 탄생 → 지구~목성 중력 압축(면적 -58% · v4.10.1). SUPER SUN 연출·진동은 그대로 유지 */
-      if (nt === 10) trySolarShrink(nb);
+      if (nt === 10) { trySolarNova(nb); trySolarShrink(nb); }
       presentSuperSun(mx, my, nt, combo);   // v4.9.4: SUPER SUN! 팝업 + 황금 빛줄기 + 진동
       if (brokeT) doShockwaveBreak(brokeT, tier, true);   // v4.9.5: SUPER SUN 진동이 메인 패턴
     } else {
@@ -11575,7 +11782,7 @@
       if (brokeT) doShockwaveBreak(brokeT, tier, false);
       else haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
       /* v4.9.9: (방어) superSun 없이 태양이 태어나는 경로도 중력 압축 발동 */
-      if (nt === 10) trySolarShrink(nb);
+      if (nt === 10) { trySolarNova(nb); trySolarShrink(nb); }
     }
   }
 
@@ -11646,7 +11853,7 @@
       addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: 0.6, fill: 0.62 });
       if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.55 - 26, combo, 17 + combo * 1.6);
       /* v4.9.9: 트리플 머지로 태어난 태양도 중력 압축 발동 (태양이 2개 이상이면 초신성 우선 가드가 막는다) */
-      if (nt === 10) trySolarShrink(nb);
+      if (nt === 10) { trySolarNova(nb); trySolarShrink(nb); }
       presentSuperSun(mx, my, nt, combo);
     }
   }
@@ -11669,7 +11876,7 @@
       if (o !== a && o !== b && o !== c) spawnBurst(o.x, o.y, Math.min(o.tier, 8), 6 + o.tier);
     }
     pendingMerges = [];   // 같은 프레임 잔여 합체 제거 — 보드에 남는 행성 0
-    graceMap = {};        // v4.8.1: 유예 중이던 쌍도 모두 소비
+    graceMap = {}; snapHold = {};        // v4.8.1: 유예 중이던 쌍도 모두 소비
     supernovaSeq = null; supernovaLock = false;   // v4.9.4: 빅뱅(태양 3개)이 초신성 빛모임을 대신한다
     resetChainFusionBuffer();                     // v4.10.0: 빅뱅 올클리어 — 연쇄 융합 버퍼 비움 (융합 행성 없음)
     stopGiantRumble();
@@ -12038,11 +12245,11 @@
       h.list.push({
         b: b,
         t: -(i * 0.085),
-        dur: h.kind === 'nova' ? 0.62 : 0.6,
+        dur: h.kind === 'nova' ? 0.62 : 0.46,          // v4.11.3: 아이템 블랙홀 흡입 속도 0.6 → 0.46s (더 빠르게 빨려든다)
         dist: Math.max(1, Math.hypot(b.x - h.x, b.y - h.y)),
         ang: Math.atan2(b.y - h.y, b.x - h.x),
         dir: (i % 2 === 0 ? 1 : -1),
-        turns: h.kind === 'nova' ? 1.85 + (i % 3) * 0.28 : 1.45 + (i % 2) * 0.3,
+        turns: h.kind === 'nova' ? 1.85 + (i % 3) * 0.28 : 1.9 + (i % 2) * 0.32,   // v4.11.3: 아이템 소용돌이 회전 1.45 → 1.9 (더 화려하게)
         scored: false,
         gain: 0
       });
@@ -12804,7 +13011,7 @@
   function computeNear() {
     const map = {};
     const n = bodies.length;
-    if (n < 3) return map;
+    if (n < 2) return map;
     for (let i = 0; i < n; i++) {
       const a = bodies[i];
       if (a.dead || a.absorbed) continue;
@@ -12815,6 +13022,8 @@
         const dx = b.x - a.x, dy = b.y - a.y;
         const d = Math.sqrt(dx * dx + dy * dy);
         if (!pairIsClose(a, b, d)) continue;
+        /* v4.11.3: 시야가 뚫린 가까운 동종 쌍은 둘 다 '기대' 표정 — 이제 실제로 강하게 끌어 합체한다 */
+        if (losClear(a, b, d, true)) { map[a.id] = 1; map[b.id] = 1; }
         for (let k = 0; k < n; k++) {
           const c = bodies[k];
           if (c === a || c === b || c.dead || c.absorbed || c.tier !== a.tier) continue;
@@ -14081,7 +14290,7 @@
          (휘둥그레 눈 · 태양 쪽으로 쏠린 눈동자 · 치켜올린 눈썹 · 땀방울 뚝뚝 · O자/물결/악문 입)
        · 정적 베이스는 한 번만 구워 두고, 시작화면이 떠 있는 동안만 rAF 1개로 캔버스를 갱신한다
      ===================================================================== */
-  const TS_SUN_K = 1 / (2 * SPR_K);   // 본 게임 스프라이트와 같은 비율 (R = W / 3.5)
+  const TS_SUN_K = 0.285;     // v4.9.4 크레파스 태양 그대로 — 캔버스 한 변 대비 태양 반지름 비율 (R = W * 0.285)
   const TS_PLANETS = [
     // 캔버스 id, 단계, 반지름 비율, 겁먹은 표정 스타일(0~7)
     ['tsPlanetSaturn', 8, 0.272, 0],
@@ -14094,30 +14303,6 @@
     ['tsPlanetMoon', 2, 0.305, 7]
   ];
   let titleArt = null;   // { sunCv, sunG, sunBase, planets:[…], raf, lastTs, blinkT, blinkNext }
-
-  /* 본 게임이 태양 주위에 그리는 회전 불꽃 플레어(drawSunFlares)와 같은 로직 — 시작화면 캔버스용 */
-  function paintTitleSunFlares(g, R, now, id) {
-    g.save();
-    g.rotate(now * 0.5 + id * 0.7);
-    g.globalCompositeOperation = 'lighter';
-    const RR = R * (0.98 + 0.02 * Math.sin(now * 4));
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * TAU;
-      const len = RR * (0.14 + 0.1 * Math.sin(now * 3.4 + i * 1.9 + id));
-      const x0 = Math.cos(a) * RR * 0.92, y0 = Math.sin(a) * RR * 0.92;
-      const x1 = Math.cos(a) * (RR * 1.02 + len), y1 = Math.sin(a) * (RR * 1.02 + len);
-      const gr = g.createLinearGradient(x0, y0, x1, y1);
-      gr.addColorStop(0, 'rgba(255,210,90,0.5)');
-      gr.addColorStop(1, 'rgba(255,120,20,0)');
-      g.fillStyle = gr;
-      g.beginPath();
-      g.moveTo(Math.cos(a - 0.17) * RR * 0.92, Math.sin(a - 0.17) * RR * 0.92);
-      g.lineTo(x1, y1);
-      g.lineTo(Math.cos(a + 0.17) * RR * 0.92, Math.sin(a + 0.17) * RR * 0.92);
-      g.closePath(); g.fill();
-    }
-    g.restore();
-  }
 
   /* 본 게임 paintPlanet 로 정적 베이스(얼굴 제외)를 한 번만 굽는다 — 스킨은 void 고정 */
   function bakeTitlePlanet(cv, tier, rk) {
@@ -14231,79 +14416,215 @@
     g.restore();
   }
 
-  /* v4.11.2: 시작화면 보스 태양 입 — '😤 꾹 다문 거만한 삐쭉 입 (왕관 쓴 갑질 보스)'
-     · 기존 삼각 송곳니 입(▼▽▼)을 완전히 교체. 굵고 또렷한 잉크 선(#2E1608 계열)으로 꾹 다문 입술을 그리고,
-       왼쪽은 삐죽 내민 듯 묵직하게 내려앉고 오른쪽 입꼬리는 거만하게 치켜올라 훅 꺾인다 (비대칭 보스 비웃음)
-     · 미세 아랫입술 그늘/볼륨선(#3B1A08 반투명) + 입꼬리 주름으로 '입술'다운 무게감
-     · 살아 있는 미세 애니메이션 — 치켜올린 입꼬리가 천천히 오르내리고 아랫입술 그늘이 은은하게 맥동 */
-  function drawTitleBossSunMouth(g, R, now) {
-    const bink = 'rgba(46,22,8,0.97)';            // #2E1608 계열 — 굵은 본 입술 선
-    const tw = Math.sin(now * 2.4) * R * 0.010;   // 치켜올린 입꼬리의 미세한 거만한 꿈틀
-    const br = 0.5 + 0.5 * Math.sin(now * 2.4 + 0.9);
+  /* 황금 크레파스 코로나 빛살 16개 — 굵은 #17102b 테두리 (CSS가 천천히 회전) */
+  function paintTitleCorona(g, W) {
+    const R = W * TS_SUN_K;
+    const rnd = mulberry32(4242);
+    const gl = g.createRadialGradient(0, 0, R * 0.55, 0, 0, R * 1.62);
+    gl.addColorStop(0, 'rgba(255,214,110,0.82)');
+    gl.addColorStop(0.42, 'rgba(255,150,44,0.36)');
+    gl.addColorStop(1, 'rgba(255,120,20,0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R * 1.62, 0, TAU); g.fill();
+    const N = 16;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * TAU + 0.2;
+      const longRay = (i % 2 === 0);
+      const len = R * ((longRay ? 1.6 : 1.38) + 0.05 * rnd());
+      const half = longRay ? 0.158 : 0.128;
+      const r0 = R * 0.9;
+      const hw = Math.tan(half) * r0;
+      g.save();
+      g.rotate(a);
+      const grad = g.createLinearGradient(r0, 0, len, 0);
+      grad.addColorStop(0, '#fffbe0');
+      grad.addColorStop(0.34, '#ffe15a');
+      grad.addColorStop(0.72, '#ffb12a');
+      grad.addColorStop(1, '#ff8a1e');
+      g.fillStyle = grad;
+      g.strokeStyle = '#17102b';
+      g.lineWidth = Math.max(3, R * 0.046);
+      g.beginPath();
+      g.moveTo(r0, -hw);
+      g.quadraticCurveTo(r0 + (len - r0) * 0.55, -hw * 0.46, len, 0);
+      g.quadraticCurveTo(r0 + (len - r0) * 0.55, hw * 0.46, r0, hw);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      // 빛살 안쪽 밝은 하이라이트
+      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      g.lineWidth = Math.max(2, R * 0.03);
+      g.beginPath();
+      g.moveTo(r0 + R * 0.08, -hw * 0.46);
+      g.quadraticCurveTo(r0 + (len - r0) * 0.5, -hw * 0.22, len - R * 0.2, -R * 0.014);
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  /* 황금 왕관 — 굵은 #17102b 테두리 + 보석 (시작화면 태양 전용) */
+  function paintTitleCrown(g, R) {
+    const ink = '#17102b';
     g.save();
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    // 1) 아랫입술 그늘/볼륨선 — 삐쭉 내민 아랫입술 (본 선보다 가늘고 은은하게 맥동)
-    g.strokeStyle = 'rgba(59,26,8,' + (0.38 + 0.14 * br).toFixed(3) + ')';
-    g.lineWidth = R * (0.038 + 0.008 * br);
+    g.translate(0, -R * 0.96);
+    g.rotate(-0.055);
+    const w = R * 0.98, h = R * 0.62;
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    const cg = g.createLinearGradient(0, -h, 0, 0);
+    cg.addColorStop(0, '#fffbe0');
+    cg.addColorStop(0.4, '#ffd54a');
+    cg.addColorStop(1, '#e08c0c');
+    g.fillStyle = cg;
+    g.strokeStyle = ink;
+    g.lineWidth = Math.max(4, R * 0.078);
     g.beginPath();
-    g.moveTo(-R * 0.200, R * 0.470);
-    g.quadraticCurveTo(-R * 0.065, R * 0.510 + tw * 0.6, R * 0.060, R * 0.455);
-    g.stroke();
-    // 2) 꾹 다문 메인 입술 선 — 왼 입꼬리는 처지고, 가운데는 삐쭉 볼록하게 내려앉다가, 오른 입꼬리는 거만하게 치켜올라 훅
-    g.strokeStyle = bink;
-    g.lineWidth = R * 0.082;
-    g.beginPath();
-    g.moveTo(-R * 0.285, R * 0.400);
-    g.bezierCurveTo(-R * 0.265, R * 0.345, -R * 0.205, R * 0.315, -R * 0.125, R * 0.325);
-    g.bezierCurveTo(-R * 0.045, R * 0.335, R * 0.035, R * 0.355, R * 0.115, R * 0.325);
-    g.bezierCurveTo(R * 0.195, R * 0.295, R * 0.255, R * 0.235 + tw, R * 0.295, R * 0.165 + tw);
-    g.lineTo(R * 0.315, R * 0.125 + tw * 1.4);
-    g.stroke();
-    // 3) 입꼬리 주름 — 치켜올린 오른쪽 입꼬리 옆의 짧은 거만한 주름
-    g.strokeStyle = 'rgba(59,26,8,0.42)';
-    g.lineWidth = R * 0.032;
-    g.beginPath();
-    g.moveTo(R * 0.238, R * 0.318 + tw);
-    g.quadraticCurveTo(R * 0.285, R * 0.296 + tw, R * 0.300, R * 0.250 + tw);
-    g.stroke();
+    g.moveTo(-w * 0.5, 0);
+    g.lineTo(-w * 0.63, -h * 0.78);
+    g.lineTo(-w * 0.28, -h * 0.44);
+    g.lineTo(0, -h);
+    g.lineTo(w * 0.28, -h * 0.44);
+    g.lineTo(w * 0.63, -h * 0.78);
+    g.lineTo(w * 0.5, 0);
+    g.closePath();
+    g.fill(); g.stroke();
+    // 밴드
+    g.fillStyle = 'rgba(196,112,10,0.85)';
+    g.fillRect(-w * 0.49, -h * 0.2, w * 0.98, h * 0.2);
+    g.strokeStyle = ink; g.lineWidth = Math.max(2.5, R * 0.04);
+    g.strokeRect(-w * 0.49, -h * 0.2, w * 0.98, h * 0.2);
+    // 보석 3개
+    const gems = [[0, -h * 0.56, '#ff5f86', R * 0.085], [-w * 0.31, -h * 0.36, '#6ff0ff', R * 0.06], [w * 0.31, -h * 0.36, '#6ff0ff', R * 0.06]];
+    for (const gm of gems) {
+      g.fillStyle = gm[2];
+      g.strokeStyle = ink;
+      g.lineWidth = Math.max(2, R * 0.032);
+      g.beginPath(); g.arc(gm[0], gm[1], gm[3], 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+      g.beginPath(); g.arc(gm[0] - gm[3] * 0.32, gm[1] - gm[3] * 0.32, gm[3] * 0.34, 0, TAU); g.fill();
+    }
+    // 꼭짓점 구슬
+    const tips = [[-w * 0.63, -h * 0.78], [0, -h], [w * 0.63, -h * 0.78]];
+    for (const tp of tips) {
+      g.fillStyle = '#fff3b0';
+      g.strokeStyle = ink;
+      g.lineWidth = Math.max(2.5, R * 0.045);
+      g.beginPath(); g.arc(tp[0], tp[1], R * 0.072, 0, TAU); g.fill(); g.stroke();
+    }
     g.restore();
   }
 
-  /* v4.11.2: 시작화면 보스 태양 얼굴 — 본 게임 태양과 같은 눈썹·눈(깜빡임)·화난 핏대 + 보스 입 */
-  function drawTitleBossSunFace(g, R, now, blink) {
-    const ink = faceInk(10);
+  /* 시작화면 전용 귀여운 웃는 태양 — 반짝이는 큰 둥근 눈 · 발그레 볼터치 · 활짝 웃는 미소 · 황금 왕관 */
+  function paintTitleCuteSun(g, W) {
+    const R = W * TS_SUN_K;
+    const ink = '#17102b';
+    const rnd = mulberry32(9090);
     g.save();
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    sigSunEyes(g, R, ink, blink);
-    drawTitleBossSunMouth(g, R, now);
-    sigSunVein(g, R);
+
+    // 1) 은은한 후광
+    const halo = g.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.5);
+    halo.addColorStop(0, 'rgba(255,214,110,0.62)');
+    halo.addColorStop(0.55, 'rgba(255,150,40,0.22)');
+    halo.addColorStop(1, 'rgba(255,120,20,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(0, 0, R * 1.5, 0, TAU); g.fill();
+
+    // 2) 황금 몸체
+    const body = g.createRadialGradient(-R * 0.34, -R * 0.4, R * 0.06, 0, 0, R * 1.04);
+    body.addColorStop(0, '#fffde9');
+    body.addColorStop(0.3, '#ffe978');
+    body.addColorStop(0.62, '#ffb92e');
+    body.addColorStop(0.86, '#f27a0e');
+    body.addColorStop(1, '#c94a00');
+    g.fillStyle = body;
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+
+    // 3) 크레파스 질감 (몸체 안쪽 왁스 스트로크) + 아래쪽 웜 셰이드 + 윤슬
+    g.save();
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+    g.lineCap = 'round';
+    for (let i = 0; i < 30; i++) {
+      const a = rnd() * TAU, rr = R * (0.2 + rnd() * 0.72);
+      const span = (0.18 + rnd() * 0.3);
+      g.strokeStyle = (i % 2) ? 'rgba(255,247,205,0.16)' : 'rgba(190,78,0,0.13)';
+      g.lineWidth = R * (0.028 + rnd() * 0.036);
+      g.beginPath(); g.arc(0, 0, rr, a, a + span); g.stroke();
+    }
+    const sh = g.createRadialGradient(R * 0.42, R * 0.56, R * 0.1, 0, 0, R * 1.25);
+    sh.addColorStop(0, 'rgba(170,52,0,0.3)');
+    sh.addColorStop(0.6, 'rgba(170,52,0,0.07)');
+    sh.addColorStop(1, 'rgba(170,52,0,0)');
+    g.fillStyle = sh; g.fillRect(-R, -R, R * 2, R * 2);
+    g.fillStyle = 'rgba(255,255,255,0.34)';
+    g.beginPath(); g.ellipse(-R * 0.4, -R * 0.47, R * 0.3, R * 0.155, -0.62, 0, TAU); g.fill();
+    g.restore();
+
+    // 4) 발그레 볼터치
+    for (let s = -1; s <= 1; s += 2) {
+      const bx = s * R * 0.51, by = R * 0.25;
+      const bg = g.createRadialGradient(bx, by, 0, bx, by, R * 0.21);
+      bg.addColorStop(0, 'rgba(255,96,112,0.62)');
+      bg.addColorStop(0.55, 'rgba(255,110,124,0.36)');
+      bg.addColorStop(1, 'rgba(255,110,124,0)');
+      g.fillStyle = bg;
+      g.beginPath(); g.ellipse(bx, by, R * 0.21, R * 0.135, 0, 0, TAU); g.fill();
+    }
+
+    // 5) 반짝이는 크고 둥근 눈 + 흰 하이라이트
+    const ex = R * 0.315, ey = -R * 0.1;
+    for (let s = -1; s <= 1; s += 2) {
+      g.fillStyle = '#2a1306';
+      g.beginPath(); g.ellipse(s * ex, ey, R * 0.158, R * 0.195, 0, 0, TAU); g.fill();
+      g.strokeStyle = ink; g.lineWidth = Math.max(2, R * 0.034); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.98)';
+      g.beginPath(); g.ellipse(s * ex - R * 0.05, ey - R * 0.072, R * 0.068, R * 0.08, -0.32, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.82)';
+      g.beginPath(); g.arc(s * ex + R * 0.056, ey + R * 0.078, R * 0.033, 0, TAU); g.fill();
+      drawSparkle(g, s * ex + (s < 0 ? R * 0.085 : -R * 0.085), ey - R * 0.1, R * 0.046);
+    }
+
+    // 6) 활짝 웃는 귀여운 미소 (입 벌린 웃음 + 복숭아 혀)
+    const my = R * 0.18;
+    const mouth = function () {
+      g.beginPath();
+      g.moveTo(-R * 0.22, my);
+      g.quadraticCurveTo(0, my + R * 0.125, R * 0.22, my);
+      g.quadraticCurveTo(R * 0.195, my + R * 0.31, 0, my + R * 0.325);
+      g.quadraticCurveTo(-R * 0.195, my + R * 0.31, -R * 0.22, my);
+      g.closePath();
+    };
+    mouth();
+    g.fillStyle = '#5a1c0a'; g.fill();
+    g.save(); mouth(); g.clip();
+    g.fillStyle = '#ff7f93';
+    g.beginPath(); g.ellipse(0, my + R * 0.285, R * 0.118, R * 0.088, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,190,200,0.7)';
+    g.beginPath(); g.ellipse(-R * 0.03, my + R * 0.25, R * 0.05, R * 0.03, -0.2, 0, TAU); g.fill();
+    g.restore();
+    mouth();
+    g.strokeStyle = ink; g.lineWidth = Math.max(2.5, R * 0.05); g.lineJoin = 'round'; g.stroke();
+    // 입꼬리 살짝 올라간 볼륨
+    g.strokeStyle = ink; g.lineWidth = Math.max(2, R * 0.044); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-R * 0.25, my - R * 0.02); g.quadraticCurveTo(-R * 0.225, my - R * 0.04, -R * 0.195, my - R * 0.02); g.stroke();
+    g.beginPath(); g.moveTo(R * 0.195, my - R * 0.02); g.quadraticCurveTo(R * 0.225, my - R * 0.04, R * 0.25, my - R * 0.02); g.stroke();
+
+    // 7) 굵은 크레파스 테두리
+    g.strokeStyle = ink; g.lineWidth = Math.max(5, R * 0.09); g.lineJoin = 'round';
+    g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+
+    // 8) 황금 왕관
+    paintTitleCrown(g, R);
+
     g.restore();
   }
 
-  /* 시작화면 아트 1프레임 — 시작화면이 떠 있는 동안만 돈다 (닫히면 rAF 중단) */
+  /* 시작화면 아트 1프레임 — 배경 행성 8개의 겁먹은 표정만 그린다 (시작화면이 떠 있는 동안만 · 닫히면 rAF 중단) */
   function titleArtTick(ts) {
     const A = titleArt;
     if (!A) return;
     if (!titleOpen || titleScreen.classList.contains('closing') || titleScreen.classList.contains('gone')) { A.raf = 0; return; }
     A.raf = requestAnimationFrame(titleArtTick);
     const now = ts / 1000;
-    const dt = A.lastTs ? Math.min(0.1, Math.max(0, (ts - A.lastTs) / 1000)) : 0.016;
-    A.lastTs = ts;
-    // 본 게임과 같은 깜빡임 리듬 (0.12초 · 1.5~5.1초 간격)
-    if (A.blinkT > 0) A.blinkT = Math.max(0, A.blinkT - dt);
-    else { A.blinkNext -= dt; if (A.blinkNext <= 0) { A.blinkT = 0.12; A.blinkNext = 1.5 + Math.random() * 3.6; } }
 
-    // 1) 히어로 태양 — 본 게임 스프라이트와 같은 정적 베이스 + 매 프레임 표정 + 회전 플레어
-    const g = A.sunG, W = A.sunCv.width, R = W * TS_SUN_K;
-    g.clearRect(0, 0, W, W);
-    g.save();
-    g.translate(W / 2, W / 2);
-    g.drawImage(A.sunBase, -W / 2, -W / 2);
-    drawTitleBossSunFace(g, R, now, A.blinkT > 0);    // v4.11.2: 본 게임 눈·핏대 그대로 + 보스 입
-    paintTitleSunFlares(g, R, now, 10);
-    g.restore();
-
-    // 2) 배경 행성 — 정적 베이스 + 겁먹은 표정(눈동자·땀·입이 살아 움직인다)
+    // 배경 행성 — 정적 베이스 + 겁먹은 표정(눈동자·땀·입이 살아 움직인다)
     for (let i = 0; i < A.planets.length; i++) {
       const p = A.planets[i], pg = p.g, cw = p.cv.width;
       pg.clearRect(0, 0, cw, cw);
@@ -14317,13 +14638,29 @@
     }
   }
 
-  /* 시작화면 아트 부팅 — 정적 베이스 1회 굽기 + rAF 시작 (v4.9.4 의 크레파스 태양·광선은 폐기) */
+  /* 시작화면 아트 부팅 — v4.11.3: 원본 귀여운 크레파스 태양·뾰족 광선 1회 굽기 + 배경 행성 겁먹은 표정용 rAF 시작 */
   function paintCrayonSun() {
     if (titleArt && titleArt.raf) { cancelAnimationFrame(titleArt.raf); titleArt.raf = 0; }
-    const sunCv = document.getElementById('tsSun');
+    /* 1) 히어로 태양 = v4.9.4~v4.11.0 원본 귀여운 크레파스 태양 그대로
+         (반짝이는 큰 눈 · 발그레 분홍 볼터치 · 활짝 웃는 분홍 혀 입 · 두꺼운 크레파스 윤곽선 · 크레파스 왕관)
+         + 뾰족 크레파스 광선(#tsRays, CSS 회전) */
+    const raysCv = document.getElementById('tsRays'), sunCv = document.getElementById('tsSun');
+    if (raysCv) {
+      const g0 = raysCv.getContext('2d');
+      if (g0) {
+        g0.clearRect(0, 0, raysCv.width, raysCv.height);
+        g0.save(); g0.translate(raysCv.width / 2, raysCv.height / 2);
+        paintTitleCorona(g0, raysCv.width);
+        g0.restore();
+      }
+    }
     const sunG = sunCv ? sunCv.getContext('2d') : null;
-    if (!sunCv || !sunG) return;
-    const sunBase = bakeTitlePlanet(sunCv, 10, TS_SUN_K);
+    if (sunCv && sunG) {
+      sunG.clearRect(0, 0, sunCv.width, sunCv.height);
+      sunG.save(); sunG.translate(sunCv.width / 2, sunCv.height / 2);
+      paintTitleCuteSun(sunG, sunCv.width);
+      sunG.restore();
+    }
     // 태양(무대 중앙)까지의 방향 — 눈동자가 태양 쪽으로 쏠린다
     const stageEl = document.querySelector('.ts-stage');
     const sr = stageEl ? stageEl.getBoundingClientRect() : null;
@@ -14348,7 +14685,7 @@
       lx /= ll; ly /= ll;
       planets.push({ cv: cv, g: pg, base: bakeTitlePlanet(cv, p[1], p[2]), R: cv.width * p[2], tier: p[1], style: p[3], seed: idx + 1, lookX: lx, lookY: ly });
     });
-    titleArt = { sunCv: sunCv, sunG: sunG, sunBase: sunBase, planets: planets, raf: 0, lastTs: 0, blinkT: 0, blinkNext: 1.1 };
+    titleArt = { sunCv: sunCv, sunG: sunG, planets: planets, raf: 0, lastTs: 0, blinkT: 0, blinkNext: 1.1 };
     titleArtTick(performance.now());
   }
 
@@ -14434,10 +14771,11 @@
 
   function newGame() {
     flushBest();
-    bodies = []; particles = []; rings = []; sunRays = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; neutronWaves = [];
+    bodies = []; particles = []; rings = []; sunRays = []; popups = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; snapHold = {}; neutronWaves = [];
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
     shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
+    solarNovaCount = 0;                            // v4.11.3: 태양 폭발 카운터 초기화
     resetChainFusionAll();                          // v4.10.0: 연쇄 융합 상태·버퍼·응축 링·카운터 완전 초기화
     feverGauge = 0; feverQueued = false; neutronArrival = null;   // v4.11.0: 피버 게이지·중성자별 연출 초기화
     state = 'playing';
@@ -14807,7 +15145,7 @@
   resize();
   applySkin();
   updateModeUi();
-  paintCrayonSun();     // v4.11.1: 시작화면 — 본 게임 태양(tier 10)·겁먹은 배경 행성 아트 (rAF)
+  paintCrayonSun();     // v4.11.3: 시작화면 — 원본 크레파스 태양·뾰족 광선 + 겁먹은 배경 행성 아트 (rAF)
   layoutTitleLogo();    // v4.11.1: 타이틀 로고 — COSMO 첫 O = 본 게임 태양, 아치 중앙 정렬
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { layoutTitleLogo(); }).catch(function () {}); }
   window.addEventListener('load', layoutTitleLogo);
@@ -14916,6 +15254,7 @@
         particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
         shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
         solarShrinkCount: solarShrinkCount, solarShrinkMul: SOLAR_SHRINK_MUL, solarShrinkDur: SOLAR_SHRINK_DUR, solarShrinkWaveLife: SOLAR_SHRINK_WAVE_LIFE,
+        solarNovaCount: solarNovaCount, solarNovaPad: SOLAR_NOVA_PAD, solarNovaScorePerTier: SOLAR_NOVA_SCORE_PER_TIER,
         solarShrinkMinTier: SOLAR_SHRINK_MIN_TIER, solarShrinkMaxTier: SOLAR_SHRINK_MAX_TIER, solarShrinkGlowLife: SOLAR_SHRINK_GLOW_LIFE,
         solarShrinkWaves: solarShrinkWaves.map(function (s) { return { x: s.x, y: s.y, t: Math.round(s.t * 1000) / 1000, max: s.max }; }),
         chainFusionCount: chainFusionCount, chainFusionWindow: CHAIN_FUSION_WINDOW, chainActive: chainActive,
@@ -14928,6 +15267,8 @@
         chainFusionLast: chainFusionLast ? { fired: !!chainFusionLast.fired, value: chainFusionLast.value, total: chainFusionLast.total, count: chainFusionLast.count, destroyed: chainFusionLast.destroyed, combo: chainFusionLast.combo, tier: chainFusionLast.tier || 0, x: chainFusionLast.x || 0, y: chainFusionLast.y || 0, id: chainFusionLast.id || 0 } : null,
         losPullAcc: LOS_PULL_ACC, losMaxApproach: LOS_MAX_APPROACH, clusterPullMul: CLUSTER_PULL_MUL, clusterApproachMul: CLUSTER_APPROACH_MUL,
         trioPairFollow: TRIO_PAIR_FOLLOW, clusterPairFollow: CLUSTER_PAIR_FOLLOW, losPullGapK: LOS_PULL_GAP_K, losBlockK: LOS_BLOCK_K,
+        snapHoldT: SNAP_HOLD_T, snapRampT: SNAP_RAMP_T, snapMulMax: SNAP_MUL_MAX, snapPairCount: Object.keys(snapHold).length,
+        snapMaxMul: (function () { let m = 1; for (const k in snapHold) { const s = snapHold[k]; if (s && s.t > SNAP_HOLD_T) m = Math.max(m, 1 + (SNAP_MUL_MAX - 1) * Math.min(1, (s.t - SNAP_HOLD_T) / SNAP_RAMP_T)); } return Math.round(m * 1000) / 1000; })(),
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
         supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y, act: supernovaSeq.act || 0, glare: Math.round((supernovaSeq.glare || 0) * 1000) / 1000, drag: Math.round((supernovaSeq.drag || 0) * 1000) / 1000, heat: Math.round((supernovaSeq.heat || 0) * 1000) / 1000, hit: !!supernovaSeq.hit, sunA: supernovaSeq.sunA || 0, sunB: supernovaSeq.sunB || 0 } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble
@@ -14940,8 +15281,8 @@
     },
     /* v4.11.1: 시작화면 아트 검증용 — 본 게임 태양(tier 10) · 겁먹은 배경 행성 8개 */
     titleArt: function () {
-      return titleArt ? { sunTier: 10, sunK: TS_SUN_K, sunMouth: 'boss', planets: titleArt.planets.map(function (p) { return { id: p.cv.id, tier: p.tier, style: p.style, lookX: Math.round(p.lookX * 100) / 100, lookY: Math.round(p.lookY * 100) / 100 }; }),
-        blinkT: titleArt.blinkT, blinkNext: titleArt.blinkNext, raf: titleArt.raf } : null;
+      return titleArt ? { sunStyle: 'crayon-cute', sunK: TS_SUN_K, planets: titleArt.planets.map(function (p) { return { id: p.cv.id, tier: p.tier, style: p.style, lookX: Math.round(p.lookX * 100) / 100, lookY: Math.round(p.lookY * 100) / 100 }; }),
+        raf: titleArt.raf } : null;
     },
     saved: function () {
       return {
