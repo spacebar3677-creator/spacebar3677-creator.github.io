@@ -3646,8 +3646,9 @@
      v4.9.7: BGM 근본 해결 — 사전 렌더링 단일 루프(bgm-loop.ogg) AudioBufferSourceNode · 실시간 스케줄러 폐기
      + 지구급 이상 개별 중력(tier 6~10: 1.04/1.07/1.11/1.16/1.22)
      v4.9.8: 동종 행성 인력 ×1.5(1200→1800 · 90→135)
-     v4.9.9: 태양 등장 중력 압축(SOLAR SHRINK — 새 태양 탄생 시 지구(6)~목성(9) 면적 -40% · 반지름 ×√0.6) */
-  const GAME_VERSION = '4.9.9';
+     v4.9.9: 태양 등장 중력 압축(SOLAR SHRINK — 새 태양 탄생 시 지구(6)~목성(9) 면적 -40% · 반지름 ×√0.6)
+     v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION — 연쇄 폭발로 사라진 행성 가치 2^(tier-1) 합산 → 큰 행성 1개) */
+  const GAME_VERSION = '4.10.0';
 
   /* =====================================================================
      Helpers
@@ -4022,6 +4023,7 @@
       superSun: '태양 대진화!',
       breakPop: function (s) { return '파괴! +' + s; },
       shrinkPop: '중력 압축! -40%',
+      chainFusePop: function (n) { return '연쇄 융합! ' + n; },
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
       neutronTag: '0.3%! 중성자별',
@@ -4236,6 +4238,7 @@
       superSun: 'SUPER SUN!',
       breakPop: function (s) { return 'BREAK! +' + s; },
       shrinkPop: 'SOLAR SHRINK! -40%',
+      chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
       neutronTag: '0.3%! Neutron Star',
@@ -4685,6 +4688,35 @@
   const SOLAR_SHRINK_WAVE_LIFE = 0.62;       // 새 태양에서 퍼지는 황금빛 압축 파동 링 수명 (초)
   const SOLAR_SHRINK_GLOW_LIFE = 0.46;       // 대상 행성 수축 글로우 지속 시간 (초, 렌더 전용)
   /* =====================================================================
+     v4.10.0: 연쇄 폭발 행성 융합 (CHAIN FUSION)
+       · 연쇄 폭발(combo >= 2 로 이어지는 합체·파괴 연쇄)이 한 콤보 윈도우(1.05초) 안에 끝나면,
+         그 연쇄 폭발로 사라진 행성들의 가치 value = 2^(tier - 1) 를 합산해 큰 행성 1개를 생성한다
+         1 소행성=1 · 2 달=2 · 3 수성=4 · 4 화성=8 · 5 금성=16 · 6 지구=32 ·
+         7 해왕성=64 · 8 토성=128 · 9 목성=256 · 10 태양=512
+       · 누적 대상 (chainActive 중):
+           - 충격파 동반 파괴(shockBreak): 사라진 행성의 2^(tier-1) 전액 (100%)
+           - 조석 파괴(tidalDisrupt): 연쇄 윈도우 안(gameTime - lastMergeTime <= 1.05)이면 전액
+           - 연쇄 합체 자체(combo >= 2): 소비된 쌍 1개분 2^(pairTier-1) — 1단계 단일 합체(combo=1)는 제외
+           - 블랙홀 · 중성자별 · 거대 블랙홀 흡입으로 지워진 행성은 누적하지 않는다
+       · 결과: totalVal = Math.floor(chainLostValue)
+         newTier = Math.min(10, Math.max(2, Math.floor(Math.log2(totalVal)) + 1))
+         연쇄당 정확히 1개 · 무게중심(sumX/count, sumY/count)을 월드 경계 안쪽 · 데드라인 아래로 클램프
+         생성 행성은 fromChainFusion · fuseGlowT(황금-보라 글로우) · fusePopT(스케일 팝) 를 가진다
+       · 태양(tier 10) 생성 시 기존 v4.9.9 규칙 자동 연동:
+         태양 1개면 SOLAR SHRINK(-40%), 태양 2개 이상이면 기존 초신성 + 10.0초 거대 블랙홀 우선
+       · 안전 가드: 게임오버 · 초신성/거대 블랙홀 시퀀스 중 비발동 + 버퍼 비움 ·
+         정산 즉시 버퍼 클리어(같은 윈도우 중복 발동 방지) · 새 게임/리셋 시 완전 초기화
+     ===================================================================== */
+  const CHAIN_FUSION_WINDOW = 1.05;       // 콤보 윈도우와 동일 (bumpCombo 의 1.05초 경계)
+  const CHAIN_FUSION_MIN_COUNT = 2;       // 최소 누적 개체 수
+  const CHAIN_FUSION_MIN_VALUE = 2;       // 최소 누적 가치 (소행성 1개분 1은 부족)
+  const CHAIN_FUSION_MIN_TIER = 2;        // 결과 최소 단계 — 달
+  const CHAIN_FUSION_MAX_TIER = 10;       // 결과 최대 단계 — 태양
+  const CHAIN_FUSE_GLOW_LIFE = 0.9;       // 융합 행성 황금-보라 글로우 수명 (초)
+  const CHAIN_FUSE_WAVE_LIFE = 0.72;      // 황금-보라 응축 링 수명 (초)
+  const CHAIN_FUSE_POP_DUR = 0.5;         // 융합 행성 스케일 팝 애니메이션 (초)
+  const HAPTIC_CHAINFUSE = [14, 16, 24];  // v4.10.0: 연쇄 융합 햅틱 (기존 haptic 스팸 스로틀 준수)
+  /* =====================================================================
      v4.9.4: 태양 2개 완성 → 초신성 대폭발 + 10.0초 거대 블랙홀
      ===================================================================== */
   const SUPERNOVA_CHARGE = 0.55;     // 0.45~0.65초 빛모임 비장 비트 (태양 2개를 똑똑히 볼 수 있게)
@@ -4728,6 +4760,15 @@
   let shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴(SHOCKWAVE BREAK) 누적 횟수
   let solarShrinkWaves = []; // v4.9.9: [{ x, y, t, max, seed }] 새 태양에서 퍼져 나가는 황금빛 압축 파동 링
   let solarShrinkCount = 0;  // v4.9.9: 태양 등장 중력 압축 발동 횟수
+  /* v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION) 상태 */
+  let chainActive = false;        // combo >= 2 연쇄가 진행 중인가
+  let chainLostValue = 0;         // 연쇄로 사라진 가치 합 (2^(tier-1))
+  let chainLostCount = 0;         // 연쇄로 사라진 개체 수 (무게중심 가중치)
+  let chainDestroyCount = 0;      // shockBreak · tidal 파괴 건수
+  let chainSumX = 0, chainSumY = 0; // 무게중심용 좌표 합
+  let chainFusionCount = 0;       // 연쇄 융합 발동 횟수
+  let chainFuseWaves = [];        // [{ x, y, t, max, seed, tier }] 황금-보라 응축 링
+  let chainFusionLast = null;     // 마지막 정산 결과 (테스트 · 디버그용 요약)
   let popups = [];
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
@@ -4773,7 +4814,7 @@
   let actx = null, master = null, masterComp = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
   /* v4.9.7: SFX 고동시성 가드 — 동시 발음 수 엄격 상한(12개) + 종류별 최소 간격 스로틀(35~50ms) */
   const SFX_MAX_VOICES = 12;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
-  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40, solarShrink: 50 };
+  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40, solarShrink: 50, chainFusion: 60 };
   let sfxVoiceEnds = [];       // 살아 있는 발음이 끝나는 시각(actx.currentTime 기준)
   let sfxVoicePeak = 0;        // 관측용: 최대 동시 발음 수
   let sfxGateAt = {};          // SFX 종류별 마지막 발음 시각(performance.now ms)
@@ -5109,6 +5150,13 @@
     if (!sfxGate('solarShrink')) return;   // v4.9.6/v4.9.9: 고동시성 스로틀
     tone(260, 0.34, { type: 'triangle', vol: 0.14, to: 62, attack: 0.006 });
     noiseBurst(0.26, { vol: 0.12, type: 'lowpass', f0: 1800, f1: 160 });
+  }
+  /* v4.10.0: 연쇄 융합 — 황금-보라 응축 상승음 (기존 tone/noiseBurst 합성 · 3보이스 · sfxGate 60ms) */
+  function sfxChainFusion() {
+    if (!sfxGate('chainFusion')) return;   // v4.9.6/v4.10.0: 고동시성 스로틀
+    tone(392, 0.26, { type: 'triangle', vol: 0.13, to: 784, attack: 0.006 });
+    tone(523.25, 0.3, { type: 'sine', vol: 0.1, to: 1046.5, delay: 0.03 });
+    noiseBurst(0.22, { vol: 0.08, type: 'bandpass', f0: 420, f1: 2600, q: 1.1, delay: 0.01 });
   }
   /* v4.9.4: 초신성 빛모임 — 고조되는 상승 스웰 */
   function sfxSupernovaCharge() {
@@ -9214,6 +9262,7 @@
       hurtT: 0, happyT: 0, blinkT: 0, blinkNext: 0.9 + Math.random() * 3.4, fallT: 0,
       tideT: 0, tideKind: 0, tidalDestroyed: false,   // v4.9.4: 조석 파괴 반짝임 타이머
       solarShrunk: false, shrinkT: 0, shrinkDur: 0, shrinkFrom: 0, shrinkTo: 0, shrinkGlowT: 0,   // v4.9.9: 태양 등장 중력 압축(1회)
+      fromChainFusion: false, fuseGlowT: 0, fusePopT: 0,   // v4.10.0: 연쇄 폭발 행성 융합 결과 · 황금-보라 글로우 · 스케일 팝
       face: 'idle', faceK: 0
     };
   }
@@ -9235,6 +9284,16 @@
     if (t < 0.12) { const u = t / 0.12; return 0.62 + 0.62 * (1 - Math.pow(1 - u, 3)); }
     if (t < 0.26) { const u = (t - 0.12) / 0.14; const e = u * u * (3 - 2 * u); return 1.24 - 0.30 * e; }
     const u = (t - 0.26) / 0.16;
+    return 0.94 + 0.06 * (1 - Math.pow(1 - u, 2.2));
+  }
+
+  /* v4.10.0: 연쇄 융합 탄생 스케일 팝 — 0.45 → 1.42 → 0.94 → 1.0 (0.50초) */
+  function chainFusePopScale(t) {
+    if (t <= 0) return 0.45;
+    if (t >= CHAIN_FUSE_POP_DUR) return 1;
+    if (t < 0.14) { const u = t / 0.14; return 0.45 + 0.97 * (1 - Math.pow(1 - u, 3)); }
+    if (t < 0.30) { const u = (t - 0.14) / 0.16; const e = u * u * (3 - 2 * u); return 1.42 - 0.48 * e; }
+    const u = (t - 0.30) / 0.20;
     return 0.94 + 0.06 * (1 - Math.pow(1 - u, 2.2));
   }
 
@@ -9343,6 +9402,11 @@
 
   function tidalDisrupt(s, kind) {
     const x = s.x, y = s.y;
+    /* v4.10.0: 연쇄 윈도우 안(combo >= 2 · gameTime - lastMergeTime <= 1.05)에서 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
+    if (chainActive && combo >= 2 && gameTime - lastMergeTime <= CHAIN_FUSION_WINDOW && !chainFusionGuardBlocked()) {
+      chainDestroyCount++;
+      chainFusionAdd(chainValueOf(s.tier), 1, x, y);
+    }
     dropGraceOf(s);
     spawnTidalDust(x, y, kind);
     spawnRing(x, y, s.r * 0.9, kind === 2 ? '#ffd166' : '#bfe9ff', kind === 2 ? 3 : 2, 0.34);
@@ -9441,6 +9505,11 @@
     pendingMerges = pendingMerges.filter(function (pr) { return pr[0] !== t && pr[1] !== t; });
     bodies = bodies.filter(function (b) { return b !== t; });
     shockBreakCount++;
+    /* v4.10.0: 연쇄 폭발 — 충격파로 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
+    if (chainActive) {
+      chainDestroyCount++;
+      chainFusionAdd(chainValueOf(tier), 1, x, y);
+    }
     /* 충격파 링 — 흰 코어 → 골드 → 핑크 → 시안 */
     spawnRing(x, y, t.r * 0.55, '#ffffff', 12, 0.42);
     spawnRing(x, y, t.r * 0.95, '#fff7d0', 10, 0.62);
@@ -9533,6 +9602,149 @@
     });
     sfxSolarShrink();   // 기존 tone/noiseBurst + sfxGate 스로틀 · 보이스 상한 12 준수 (2보이스)
     return { count: shrunk.length, targets: shrunk };
+  }
+
+  /* =====================================================================
+     v4.10.0: 연쇄 폭발 행성 융합 (CHAIN FUSION)
+       · chainValueOf: 행성 단계별 가치 2^(tier-1) — 1:1 · 2:2 · 3:4 · 4:8 · 5:16 · 6:32 · 7:64 · 8:128 · 9:256 · 10:512
+       · chainFusionTierFor: totalVal → min(10, max(2, floor(log2(totalVal)) + 1))
+       · chainFusionNoteMerge: combo >= 2 인 연쇄 합체 1건마다 소비된 쌍 1개분 2^(pairTier-1) 을 누적
+         (1단계 단일 합체 combo === 1 은 연쇄가 아니므로 누적하지 않는다)
+       · chainFusionAdd: shockBreak(100%) · tidalDisrupt(윈도우 안 100%) 가 호출 — 활성 연쇄일 때만
+       · updateChainFusion: step() 이 physics 전에 호출 — 콤보 윈도우(1.05초)가 끝나면 정산
+       · settleChainFusion: 가치 합산 → 무게중심에 큰 행성 정확히 1개 생성 → 버퍼 즉시 클리어
+         · 태양(10)이면 aliveSunCount() >= 2 → beginSupernova(초신성 + 10.0초 거대 블랙홀) /
+           아니면 trySolarShrink(SOLAR SHRINK -40%) 자동 연동
+       · 가드: 게임오버 · 초신성/거대 블랙홀 시퀀스 중에는 발동하지 않고 버퍼를 비운다
+     ===================================================================== */
+  function chainValueOf(tier) {
+    const t = clamp(toInt(tier, 1), 1, 10);
+    return Math.pow(2, t - 1);
+  }
+
+  function chainFusionTierFor(totalVal) {
+    return Math.min(CHAIN_FUSION_MAX_TIER, Math.max(CHAIN_FUSION_MIN_TIER, Math.floor(Math.log2(Math.max(1, totalVal))) + 1));
+  }
+
+  function resetChainFusionBuffer() {
+    chainActive = false;
+    chainLostValue = 0; chainLostCount = 0; chainDestroyCount = 0;
+    chainSumX = 0; chainSumY = 0;
+  }
+
+  function resetChainFusionAll() {
+    resetChainFusionBuffer();
+    chainFusionCount = 0; chainFuseWaves = []; chainFusionLast = null;
+  }
+
+  /* 안전 가드: 게임오버 · 초신성 빛모임/거대 블랙홀 시퀀스 중에는 발동하지 않는다 */
+  function chainFusionGuardBlocked() {
+    return state !== 'playing' || !!supernovaSeq || !!supernovaLock || !!giantHole;
+  }
+
+  /* 연쇄로 사라진 개체 1건 누적 — 활성 연쇄(chainActive) 중일 때만 */
+  function chainFusionAdd(value, count, x, y) {
+    if (!chainActive) return false;
+    if (chainFusionGuardBlocked()) return false;
+    chainLostValue += value;
+    chainLostCount += count;
+    chainSumX += x * count;
+    chainSumY += y * count;
+    return true;
+  }
+
+  /* 연쇄 합체 자체(combo >= 2) — 소비된 쌍 1개분 2^(pairTier-1) 을 보너스 에너지로 누적.
+     1단계 단일 합체(combo === 1)는 연쇄가 아니므로 발동하지 않는다. */
+  function chainFusionNoteMerge(pairTier, consumed, x, y) {
+    if (chainFusionGuardBlocked()) return false;
+    if (combo < 2) return false;
+    chainActive = true;
+    return chainFusionAdd(chainValueOf(pairTier), consumed || 2, x, y);
+  }
+
+  /* 연쇄 윈도우 만료 정산 — step() 이 physics 전에 호출한다 (bumpCombo 의 1.05초 경계와 동일) */
+  function updateChainFusion() {
+    if (chainFusionGuardBlocked()) {
+      if (chainActive) resetChainFusionBuffer();   // 시퀀스 중 · 게임오버 → 발동하지 않고 버퍼를 비운다
+      return null;
+    }
+    if (!chainActive) return null;
+    if (gameTime - lastMergeTime <= CHAIN_FUSION_WINDOW) return null;   // 아직 콤보 윈도우 안
+    if (combo < 2) { resetChainFusionBuffer(); return null; }
+    return settleChainFusion();
+  }
+
+  /* 연쇄 폭발 종료 → 가치 합산 → 큰 행성 정확히 1개 생성 (연쇄당 1개 · 정산 즉시 버퍼 클리어) */
+  function settleChainFusion() {
+    if (!chainActive) return null;
+    if (chainFusionGuardBlocked()) { resetChainFusionBuffer(); return null; }
+    const totalVal = Math.floor(chainLostValue);
+    const enoughCount = chainLostCount >= CHAIN_FUSION_MIN_COUNT || (chainDestroyCount >= 1 && combo >= 2);
+    const endCombo = combo;
+    if (!enoughCount || totalVal < CHAIN_FUSION_MIN_VALUE) {
+      const skipped = { fired: false, value: chainLostValue, total: totalVal, count: chainLostCount, destroyed: chainDestroyCount, combo: endCombo };
+      chainFusionLast = skipped;
+      resetChainFusionBuffer();
+      return skipped;
+    }
+    const newTier = chainFusionTierFor(totalVal);
+    const cnt = Math.max(1, chainLostCount);
+    const cx = chainLostCount > 0 ? chainSumX / cnt : WORLD_W / 2;
+    const cy = chainLostCount > 0 ? chainSumY / cnt : (DEAD_Y + WORLD_H) / 2;
+    const nb = makeBody(newTier, 0, 0);
+    const rr = nb.r;
+    nb.x = clamp(cx, rr + 2, WORLD_W - rr - 2);            // 월드 경계 안쪽
+    nb.y = clamp(cy, DEAD_Y + rr + 16, WORLD_H - rr - 2);  // 데드라인 아래 · 바닥 안쪽
+    nb.vx = 0; nb.vy = -36; nb.angle = 0;
+    nb.popT = 0.0001; nb.happyT = 0.62;
+    nb.sx = 0.9; nb.sy = 1.15;
+    nb.fromChainFusion = true;
+    nb.fuseGlowT = CHAIN_FUSE_GLOW_LIFE;
+    nb.fusePopT = 0.0001;
+    bodies.push(nb);
+    chainFusionCount++;
+    chainFuseWaves.push({ x: nb.x, y: nb.y, t: 0, max: CHAIN_FUSE_WAVE_LIFE, seed: Math.random() * TAU, tier: newTier });
+    if (chainFuseWaves.length > 4) chainFuseWaves.splice(0, chainFuseWaves.length - 4);
+    /* 연출 — 황금-보라 응축 링(canvas) + 별가루 + 크레파스 팝업 */
+    spawnStardust(nb.x, nb.y, newTier);
+    spawnBurst(nb.x, nb.y, Math.min(9, newTier), 16 + newTier * 2);
+    spawnRing(nb.x, nb.y, rr * 0.65, '#ffd166', 5, 0.55);
+    spawnRing(nb.x, nb.y, rr * 0.98, '#b388ff', 4, 0.82);
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * TAU, sp = 26 + Math.random() * 108;
+      particles.push({
+        x: nb.x + (Math.random() - 0.5) * 10, y: nb.y + (Math.random() - 0.5) * 10,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 26,
+        r: 1.1 + Math.random() * 1.8, life: 0, max: 0.55 + Math.random() * 0.5,
+        color: (i % 2 === 0) ? '#ffd166' : '#b388ff', grav: 6, drag: 0.94, twinkle: true, twPh: Math.random() * TAU
+      });
+    }
+    if (particles.length > 560) particles.splice(0, particles.length - 560);
+    flash = Math.max(flash, 0.2);
+    shakeMag = Math.max(shakeMag, 4 + newTier * 0.7);
+    if (newTier >= 8) triggerHitstop(0.022, nb.x, nb.y);
+    addPopup(nb.x, nb.y - rr * 0.5, tf('chainFusePop', tierName(newTier)), '#fff3a8', 26, 1.3, {
+      burst: true, kind: 'chainFuse', tier: newTier >= 10 ? 5 : Math.min(5, Math.max(2, Math.round(newTier / 2) + 1)),
+      glow: '#ffd166', deep: '#2a0a4a', sparks: 14, ring: true, comboN: endCombo, comicPal: 6, exclaim: 'FUSE!', fill: 0.8
+    });
+    sfxChainFusion();                          // tone/noiseBurst · sfxGate('chainFusion') 60ms · 3보이스 (상한 12)
+    haptic(HAPTIC_CHAINFUSE);                  // 기존 haptic 스팸 스로틀 준수
+    if (newTier > maxTierThisGame) {
+      maxTierThisGame = newTier;
+      if (newTier > savedMaxTier) { savedMaxTier = newTier; LS.set('cosmo_max_tier', newTier); }
+      updateEvo();
+    }
+    if (newTier >= 6) progressDaily('e', 1);
+    const result = { fired: true, value: chainLostValue, total: totalVal, count: chainLostCount, destroyed: chainDestroyCount,
+                     combo: endCombo, tier: newTier, x: Math.round(nb.x * 100) / 100, y: Math.round(nb.y * 100) / 100, id: nb.id };
+    chainFusionLast = result;
+    resetChainFusionBuffer();                  // 정산 즉시 클리어 — 같은 윈도우 중복 발동 방지
+    /* 결과가 태양(tier 10)이면 기존 v4.9.9 규칙 자동 연동 — 1개면 SOLAR SHRINK, 2개 이상이면 초신성 + 10.0초 거대 블랙홀 */
+    if (newTier === 10) {
+      if (aliveSunCount() >= 2) beginSupernova(nb.x, nb.y);
+      else trySolarShrink(nb);
+    }
+    return result;
   }
 
   /* =====================================================================
@@ -10707,6 +10919,9 @@
       return;
     }
 
+    /* v4.10.0: 연쇄 합체(combo >= 2) — 소비된 쌍 1개분 2^(pairTier-1) 을 융합 에너지로 누적 (1단계 단일 합체는 제외) */
+    chainFusionNoteMerge(tier, 2, mx, my);
+
     /* v4.9.4: 토성급(8·9) 클러스터 폭발 — 20% 확률로 한 방에 태양(10) 대진화 (SUPER SUN!) */
     const sup = superSunUpgrade(tier, tier + 1);
     const nt = sup.nt;
@@ -10789,6 +11004,8 @@
     totalMerges += 3;
     LS.set('cosmo_merges', totalMerges);
     progressDaily('m', 3);
+    /* v4.10.0: 연쇄 합체(combo >= 2) — 트리플로 소비된 3개분(쌍 1개분 2^(pairTier-1)) 을 융합 에너지로 누적 */
+    chainFusionNoteMerge(tier, 3, mx, my);
     /* v4.9.4: 토성급(8·9) 3기 클러스터 폭발 — 20% 확률로 태양(10) 대진화 (기존 트리플 +2로 이미 태양이어도 SUPER SUN 연출) */
     const sup = superSunUpgrade(tier, Math.min(tier + 2, 10));
     const nt = sup.nt;
@@ -10859,6 +11076,7 @@
     pendingMerges = [];   // 같은 프레임 잔여 합체 제거 — 보드에 남는 행성 0
     graceMap = {};        // v4.8.1: 유예 중이던 쌍도 모두 소비
     supernovaSeq = null; supernovaLock = false;   // v4.9.4: 빅뱅(태양 3개)이 초신성 빛모임을 대신한다
+    resetChainFusionBuffer();                     // v4.10.0: 빅뱅 올클리어 — 연쇄 융합 버퍼 비움 (융합 행성 없음)
     stopGiantRumble();
     const fm = feverMul();
     /* 태양 2개 초신성 점수 + 삭제된 행성당 추가 보너스(800점) × 콤보 × 피버 */
@@ -10912,6 +11130,7 @@
     if (state !== 'playing') return;
     state = 'over';
     overT = 0;
+    resetChainFusionBuffer();   // v4.10.0: 게임오버 — 연쇄 융합은 발동하지 않고 버퍼를 비운다
     endFever();
     hideShareFallback();
     if (mode === 'challenge') {
@@ -11416,6 +11635,7 @@
     updateSupernova(dt);                  // v4.9.4: 태양 2개 감지 → 빛모임 → 초신성 대폭발
     if (giantHole) updateGiantHole(dt);    // v4.9.4: 10.0초 거대 블랙홀 (자동 흡수 포함)
 
+    updateChainFusion();                   // v4.10.0: 연쇄 윈도우(1.05s) 만료 정산 → 융합 행성 1개 (physics 전에 정산)
     physics(dt);
     if (!ready) {
       spawnTimer -= dt;
@@ -11466,6 +11686,10 @@
       solarShrinkWaves[i].t += dt;
       if (solarShrinkWaves[i].t >= solarShrinkWaves[i].max) solarShrinkWaves.splice(i, 1);
     }
+    for (let i = chainFuseWaves.length - 1; i >= 0; i--) {   // v4.10.0: 연쇄 융합 황금-보라 응축 링 수명
+      chainFuseWaves[i].t += dt;
+      if (chainFuseWaves[i].t >= chainFuseWaves[i].max) chainFuseWaves.splice(i, 1);
+    }
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
       p.life += dt;
@@ -11493,6 +11717,9 @@
         else { setBodyRadius(b, lerp(b.shrinkFrom, b.shrinkTo, 1 - Math.pow(1 - sk, 3))); }
       }
       if (b.shrinkGlowT > 0) b.shrinkGlowT = Math.max(0, b.shrinkGlowT - dt);
+      /* v4.10.0: 연쇄 융합 행성 — 황금-보라 글로우·스케일 팝 타이머 */
+      if (b.fuseGlowT > 0) b.fuseGlowT = Math.max(0, b.fuseGlowT - dt);
+      if (b.fusePopT > 0) { b.fusePopT += dt; if (b.fusePopT > CHAIN_FUSE_POP_DUR) b.fusePopT = 0; }
       if (!b.absorbed) updateJelly(b, dt);
     }
     shakeMag *= Math.exp(-dt * 8.5);
@@ -12019,6 +12246,8 @@
     let sc = b.absorbed ? b.drawScale : 1;
     /* v4.7: 합체 탄생 팝 0.62 → 1.24 → 0.94 → 1.0 */
     if (!b.absorbed && b.popT > 0) sc *= mergePopScale(b.popT);
+    /* v4.10.0: 연쇄 융합 탄생 — 스케일 팝(0.45 → 1.42 → 0.94 → 1.0) */
+    if (!b.absorbed && b.fusePopT > 0) sc *= chainFusePopScale(b.fusePopT);
     const pk = (!b.absorbed && panicMap[b.id]) ? panicMap[b.id] : 0;
     let tx = 0, ty = 0, rot = 0;
     if (pk > 0) {
@@ -12102,7 +12331,8 @@
     { a: '#FFEE5C', b: '#FF8A1C', c: '#8A3A00', rim: '#FFF8C4' }, // 2 노랑-오렌지
     { a: '#FFB05A', b: '#FF3D6E', c: '#7A0F32', rim: '#FFE6CC' }, // 3 오렌지-핑크
     { a: '#FF86EE', b: '#A23DFF', c: '#37086B', rim: '#FFE2FB' }, // 4 핑크-마젠타
-    { a: '#FFF37E', b: '#FF4FA8', c: '#7C1450', rim: '#FFFCD8' }  // 5 플라즈마 골드-핑크
+    { a: '#FFF37E', b: '#FF4FA8', c: '#7C1450', rim: '#FFFCD8' }, // 5 플라즈마 골드-핑크
+    { a: '#FFE066', b: '#9D5CFF', c: '#2E0A6B', rim: '#FFF8C4' }  // 6 골드-퍼플 (v4.10.0 연쇄 융합)
   ];
   function comicPalette(i) { return COMIC_PALETTES[clamp(i | 0, 0, COMIC_PALETTES.length - 1)]; }
   function comicPaletteFor(kind, ti, comboN) {
@@ -12111,6 +12341,7 @@
     if (kind === 'triple') return 3;
     if (kind === 'bigbang') return 5;
     if (kind === 'supersun') return 5;
+    if (kind === 'chainFuse') return 6;
     if (kind === 'neutron') return 0;
     if (kind === 'hole' || kind === 'holeplus' || kind === 'fever' || kind === 'vs') return 4;
     if (kind === 'appear') {
@@ -12134,6 +12365,7 @@
     if (kind === 'appear') return ti >= 8 ? 'BOOM!' : 'POP!';
     if (kind === 'hole') return ko ? '팡!' : 'BOOM!';
     if (kind === 'holeplus' || kind === 'triple' || kind === 'bigbang' || kind === 'neutron' || kind === 'supersun') return 'BOOM!';
+    if (kind === 'chainFuse') return 'FUSE!';
     if (kind === 'fever' || kind === 'vs') return 'BOOM!';
     if (ti >= 4) return 'BOOM!';
     if (ti >= 2) return ko ? '팡!' : 'POP!';
@@ -12630,6 +12862,30 @@
   }
 
   function drawEffects() {
+    /* v4.10.0: 연쇄 융합 — 무게중심에 퍼지는 황금-보라 응축 링 (골드 → 퍼플 → 화이트, 3겹) */
+    for (const fw of chainFuseWaves) {
+      const k = clamp(fw.t / fw.max, 0, 1);
+      const e = 1 - Math.pow(1 - k, 2.6);
+      const fade = 1 - k;
+      const baseR = lerp(TIERS[fw.tier] ? TIERS[fw.tier].r * 0.45 : 14, (TIERS[fw.tier] ? TIERS[fw.tier].r : 30) * 3.2 + 92, e);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      const layers = [
+        { k: 1.0, w: 12, a: 0.52, c: '#ffd166' },
+        { k: 0.84, w: 8, a: 0.72, c: '#b388ff' },
+        { k: 0.68, w: 4, a: 0.95, c: '#fffbe0' }
+      ];
+      for (const L of layers) {
+        ctx.globalAlpha = L.a * fade;
+        ctx.strokeStyle = L.c;
+        ctx.lineWidth = Math.max(1, L.w * (0.5 + 0.5 * fade));
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, baseR * L.k, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     /* v4.9.9: 태양 등장 중력 압축 — 새 태양에서 퍼져 나가는 황금빛 압축 파동 링 (3겹) */
     for (const sw of solarShrinkWaves) {
       const k = clamp(sw.t / sw.max, 0, 1);
@@ -12675,6 +12931,31 @@
       ctx.beginPath(); ctx.arc(0, 0, b.r * (1.04 + 0.18 * gk), 0, TAU); ctx.stroke();
       ctx.restore();
     }
+    /* v4.10.0: 연쇄 융합 행성 — 황금-보라 글로우 (fuseGlowT 동안 밝게 빛나며 잦아든다) */
+    for (const b of bodies) {
+      if (b.dead || b.absorbed || !(b.fuseGlowT > 0)) continue;
+      const fk = clamp(b.fuseGlowT / CHAIN_FUSE_GLOW_LIFE, 0, 1);
+      const fr = b.r * (1.2 + 0.55 * fk);
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.globalCompositeOperation = 'lighter';
+      const fg = ctx.createRadialGradient(0, 0, b.r * 0.42, 0, 0, fr);
+      fg.addColorStop(0, 'rgba(255,240,150,0)');
+      fg.addColorStop(0.5, 'rgba(255,208,102,' + (0.5 * fk).toFixed(3) + ')');
+      fg.addColorStop(0.78, 'rgba(179,136,255,' + (0.44 * fk).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(120,60,220,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(0, 0, fr, 0, TAU); ctx.fill();
+      ctx.globalAlpha = fk * 0.9;
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, b.r * (1.05 + 0.18 * fk), 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#b388ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, b.r * (1.14 + 0.24 * fk), 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
+    /* v4.9.4: SUPER SUN 황금 빛줄기 — 부챗살 20줄기가 회전하며 퍼지고 잦아든다 */
     /* v4.9.4: SUPER SUN 황금 빛줄기 — 부챗살 20줄기가 회전하며 퍼지고 잦아든다 */
     for (const r of sunRays) {
       const k = clamp(r.t / r.max, 0, 1);
@@ -13200,6 +13481,7 @@
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
     shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
+    resetChainFusionAll();                          // v4.10.0: 연쇄 융합 상태·버퍼·응축 링·카운터 완전 초기화
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -13661,13 +13943,22 @@
         bodies: bodies.map(function (b) {
           return { id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
             face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0,
-            shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100 };
+            shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100,
+            cf: !!b.fromChainFusion, fglow: Math.round((b.fuseGlowT || 0) * 1000) / 1000, fpop: Math.round((b.fusePopT || 0) * 1000) / 1000 };
         }),
         particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
         shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
         solarShrinkCount: solarShrinkCount, solarShrinkMul: SOLAR_SHRINK_MUL, solarShrinkDur: SOLAR_SHRINK_DUR, solarShrinkWaveLife: SOLAR_SHRINK_WAVE_LIFE,
         solarShrinkMinTier: SOLAR_SHRINK_MIN_TIER, solarShrinkMaxTier: SOLAR_SHRINK_MAX_TIER, solarShrinkGlowLife: SOLAR_SHRINK_GLOW_LIFE,
         solarShrinkWaves: solarShrinkWaves.map(function (s) { return { x: s.x, y: s.y, t: Math.round(s.t * 1000) / 1000, max: s.max }; }),
+        chainFusionCount: chainFusionCount, chainFusionWindow: CHAIN_FUSION_WINDOW, chainActive: chainActive,
+        chainLostValue: chainLostValue, chainLostCount: chainLostCount, chainDestroyCount: chainDestroyCount,
+        chainFusionMinCount: CHAIN_FUSION_MIN_COUNT, chainFusionMinValue: CHAIN_FUSION_MIN_VALUE,
+        chainFusionMinTier: CHAIN_FUSION_MIN_TIER, chainFusionMaxTier: CHAIN_FUSION_MAX_TIER,
+        chainFuseGlowLife: CHAIN_FUSE_GLOW_LIFE, chainFuseWaveLife: CHAIN_FUSE_WAVE_LIFE, chainFusePopDur: CHAIN_FUSE_POP_DUR,
+        hapticChainFuse: HAPTIC_CHAINFUSE.slice(),
+        chainFuseWaves: chainFuseWaves.map(function (s) { return { x: s.x, y: s.y, t: Math.round(s.t * 1000) / 1000, max: s.max, tier: s.tier }; }),
+        chainFusionLast: chainFusionLast ? { fired: !!chainFusionLast.fired, value: chainFusionLast.value, total: chainFusionLast.total, count: chainFusionLast.count, destroyed: chainFusionLast.destroyed, combo: chainFusionLast.combo, tier: chainFusionLast.tier || 0, x: chainFusionLast.x || 0, y: chainFusionLast.y || 0, id: chainFusionLast.id || 0 } : null,
         losPullAcc: LOS_PULL_ACC, losMaxApproach: LOS_MAX_APPROACH, clusterPullMul: CLUSTER_PULL_MUL, clusterApproachMul: CLUSTER_APPROACH_MUL,
         trioPairFollow: TRIO_PAIR_FOLLOW, clusterPairFollow: CLUSTER_PAIR_FOLLOW, losPullGapK: LOS_PULL_GAP_K, losBlockK: LOS_BLOCK_K,
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
