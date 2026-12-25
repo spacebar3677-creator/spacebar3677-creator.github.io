@@ -3818,8 +3818,12 @@
               + 로고 첫 O 미니 태양 동기화(1.22배 · 같은 귀여운 얼굴) · 겁먹은 배경 행성 8개 유지 · 본 게임 tier 10 태양(sigSun) 그대로
               + 동종 행성 인력 대폭 상향(LOS_PULL_ACC 4200 · LOS_MAX_APPROACH 280 · LOS_BLOCK_K 0.85) + 시야 뚫린 인접 동종 쌍 스냅 인력(0.45s 후 1→3×)
               + 태양 탄생 시 '실제로 접촉한' 일반 행성(tier 1~9) 즉시 폭파(SOLAR NOVA · dist ≤ sun.r + p.r + 4) · 비접촉 지구~목성은 SOLAR SHRINK(-58%) 유지
-              + 태양 2개 이진성은 장애물 무관 무조건 충돌(돌진 관통·타임아웃 안전장치) → 초신성 → 10.0초 초대형 블랙홀 */
-  const GAME_VERSION = '4.11.3';
+              + 태양 2개 이진성은 장애물 무관 무조건 충돌(돌진 관통·타임아웃 안전장치) → 초신성 → 10.0초 초대형 블랙홀
+     v4.11.4: 태양 탄생 시 SOLAR NOVA 대상 = 지구보다 작은 행성(tier 1~5) 중 태양에 실제 접촉한 행성만 폭파
+              (떨어진 tier 1~5 는 생존 · tier 6~9 는 접촉 여부와 상관없이 생존 + SOLAR SHRINK -58% 만 · 다른 태양은 이진성 시퀀스 우선)
+              + 태양 소멸(SOLAR BURN): 플레이어가 새로 드랍한 신생 행성(tier 1~9)이 기존 태양(tier 10)에 떨어지면 즉시 폭파
+              (점수 tier×300 · '태양 소멸!' / 'SOLAR BURN!' · 황금/주황 폭발 파편 + 미세 흔들림 + 피버 게이지 연동 · 일반 행성 접촉은 폭발 없음) */
+  const GAME_VERSION = '4.11.4';
 
   /* =====================================================================
      Helpers
@@ -4204,6 +4208,7 @@
       breakPop: function (s) { return '파괴! +' + s; },
       shrinkPop: '중력 압축! -58%',
       novaPop: '태양 폭발!',
+      burnPop: '태양 소멸!',
       chainFusePop: function (n) { return '연쇄 융합! ' + n; },
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
@@ -4432,6 +4437,7 @@
       breakPop: function (s) { return 'BREAK! +' + s; },
       shrinkPop: 'SOLAR SHRINK! -58%',
       novaPop: 'SOLAR NOVA!',
+      burnPop: 'SOLAR BURN!',
       chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
@@ -4899,9 +4905,17 @@
   const SOLAR_SHRINK_DUR = 0.30;             // ease-out 축소 시간 (초) — 0.28~0.32
   const SOLAR_SHRINK_WAVE_LIFE = 0.62;       // 새 태양에서 퍼지는 황금빛 압축 파동 링 수명 (초)
   const SOLAR_SHRINK_GLOW_LIFE = 0.46;       // 대상 행성 수축 글로우 지속 시간 (초, 렌더 전용)
-  /* v4.11.3: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '실제로 접촉한' 일반 행성(tier 1~9) 전부 즉시 폭파 */
+  /* v4.11.4: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '지구보다 작은 행성(tier 1~5)' 중 실제 접촉한 행성만 폭파 (tier 6~9 는 SOLAR SHRINK 만) · 태양 소멸(SOLAR BURN) 상수 */
   const SOLAR_NOVA_PAD = 4;                  // 접촉 판정 여유(px): dist ≤ sun.r + p.r + 4 — 눈에 띄게 떨어진 행성은 절대 안 터진다
   const SOLAR_NOVA_SCORE_PER_TIER = 350;     // 폭파 점수 = tier × 350 (피버 배율만 적용)
+  /* v4.11.4: SOLAR NOVA 대상 확정 — 지구보다 작은 행성(tier 1~5) AND 태양에 실제 접촉(dist ≤ sun.r + p.r + 4)한 경우만 폭파
+     · 떨어진 tier 1~5 는 폭파하지 않는다 · tier 6~9(지구·해왕성·토성·목성)는 접촉 여부와 상관없이 폭파하지 않고 SOLAR SHRINK(-58%)만 */
+  const SOLAR_NOVA_MIN_TIER = 1;             // 소행성
+  const SOLAR_NOVA_MAX_TIER = 5;             // 금성 — 지구(6)보다 작은 행성 전체
+  /* v4.11.4: 태양 소멸 (SOLAR BURN) — 플레이어가 새로 드랍한 신생 행성(tier 1~9)이 기존 태양(tier 10)에 떨어지면 즉시 폭파 */
+  const SOLAR_BURN_PAD = 4;                  // 태양 접촉 판정 여유(px): dist ≤ sun.r + p.r + 4
+  const SOLAR_BURN_SCORE_PER_TIER = 300;     // 폭파 점수 = tier × 300 (200~350 범위 · 피버 배율만)
+  const SOLAR_BURN_FRESH_T = 1.8;            // 드랍 직후 '신생' 유지 시간(초) — 다른 행성에 닿거나 이 시간이 지나면 정착 행성
   /* =====================================================================
      v4.10.0: 연쇄 폭발 행성 융합 (CHAIN FUSION)
        · 연쇄 폭발(combo >= 2 로 이어지는 합체·파괴 연쇄)이 한 콤보 윈도우(1.05초) 안에 끝나면,
@@ -5023,6 +5037,7 @@
   let solarShrinkWaves = []; // v4.9.9: [{ x, y, t, max, seed }] 새 태양에서 퍼져 나가는 황금빛 압축 파동 링
   let solarShrinkCount = 0;  // v4.9.9: 태양 등장 중력 압축 발동 횟수
   let solarNovaCount = 0;    // v4.11.3: 태양 폭발(SOLAR NOVA) 발동 횟수
+  let solarBurnCount = 0;    // v4.11.4: 태양 소멸(SOLAR BURN) 발동 횟수
   /* v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION) 상태 */
   let chainActive = false;        // combo >= 2 연쇄가 진행 중인가
   let chainLostValue = 0;         // 연쇄로 사라진 가치 합 (2^(tier-1))
@@ -9674,6 +9689,7 @@
       solarShrunk: false, shrinkT: 0, shrinkDur: 0, shrinkFrom: 0, shrinkTo: 0, shrinkGlowT: 0,   // v4.9.9: 태양 등장 중력 압축(1회)
       fromChainFusion: false, fuseGlowT: 0, fusePopT: 0,   // v4.10.0: 연쇄 폭발 행성 융합 결과 · 황금-보라 글로우 · 스케일 팝
       heatT: 0, glareT: 0,   // v4.11.0: 태양 이진성 적열(0→1) · 노려봄 유지 시간
+      freshDrop: false, freshT: 0,   // v4.11.4: 방금 드랍된 신생 행성 — 기존 태양에 떨어지면 즉시 SOLAR BURN
       face: 'idle', faceK: 0
     };
   }
@@ -10018,11 +10034,86 @@
   }
 
   /* =====================================================================
-     v4.11.3: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '실제로 접촉한' 일반 행성(tier 1~9) 전부 즉시 폭파
+     v4.11.4: 태양 소멸 (SOLAR BURN) — 플레이어가 새로 드랍한 신생 행성(tier 1~9)이 기존 태양(tier 10)에 떨어지면 즉시 폭파
+       · dropCurrent 로 새로 드랍된 행성은 freshDrop = true · freshT = 0 (SOLAR_BURN_FRESH_T 1.8초 유지)
+       · 다른 일반 행성(tier 1~9)에 닿으면 freshDrop 해제 — 일반 행성 접촉은 폭발 없음(기존 물리·합체 그대로)
+       · 기존 태양(tier 10)과 닿는 순간(dist ≤ sun.r + p.r + SOLAR_BURN_PAD 4px): 즉시 폭파 · 소멸
+         → 황금/주황 태양 폭발 링 + 파편/불꽃 + 미세 흔들림 + 점수 tier × 300(피버 배율만) + 팝업 '태양 소멸!' / 'SOLAR BURN!'
+       · 피버 게이지(FEVER_GAIN_BREAK)·연쇄 융합 버퍼(chainActive) 자연 연동 · 기존 v4.9.4 조석 파괴(tier 1~2)보다 먼저 실행
+       · 태양(tier 10) 자신 · 정착한 행성(tier 1~2 의 기존 조석 파괴) · 초신성/거대 블랙홀 시퀀스 중에는 발동하지 않는다
+     ===================================================================== */
+  function pickFreshSunTarget(s) {
+    for (let j = 0; j < bodies.length; j++) {
+      const b = bodies[j];
+      if (b === s || b.dead || b.absorbed || b.tier !== 10) continue;
+      const rr = b.r + s.r + SOLAR_BURN_PAD;
+      const dx = b.x - s.x, dy = b.y - s.y;
+      if (dx * dx + dy * dy <= rr * rr) return b;
+    }
+    return null;
+  }
+
+  function solarBurn(s, sun) {
+    if (!s || s.dead || s.absorbed) return;
+    if (s.tier < 1 || s.tier > 9) return;                 // 다른 태양(10)은 절대 이 규칙으로 폭파하지 않는다
+    s.dead = true;
+    dropGraceOf(s);
+    solarBurnCount++;
+    const tier = s.tier, x = s.x, y = s.y;
+    /* 황금/주황 태양 폭발 링 + 파편/불꽃 */
+    spawnRing(x, y, s.r * 0.6, '#ffffff', 10, 0.34);
+    spawnRing(x, y, s.r * 0.95, '#ffd166', 9, 0.56);
+    spawnRing(x, y, s.r * 1.22, '#ff9f1c', 7, 0.8);
+    spawnBreakDust(x, y, tier);
+    spawnBurst(x, y, Math.min(tier, 9), 12 + tier * 2);
+    spawnScoreSparks(x, y, 8, '#ffd166', 4);
+    const fm = feverMul();
+    const gain = Math.round(tier * SOLAR_BURN_SCORE_PER_TIER * fm);
+    gainMeta = { kind: 'burn', tier: tier };
+    addScore(gain);
+    addScorePopup(x, y - s.r - 8, gain, 14, 0.7, { fill: 0.34 });
+    addCoins(1 + Math.floor(tier / 4), tier >= 5);
+    addFeverGauge(FEVER_GAIN_BREAK);
+    if (chainActive) { chainDestroyCount++; chainFusionAdd(chainValueOf(tier), 1, x, y); }
+    addPopup(x, y - s.r * 0.6, t('burnPop'), '#ffe8a3', 20, 0.95, {
+      burst: true, kind: 'burn', tier: Math.min(5, Math.max(2, Math.round(tier / 2) + 1)), glow: '#ff9f1c', deep: '#4a1a00',
+      sparks: 10, ring: true, comboN: combo, comicPal: 3, exclaim: 'BURN!', fill: 0.56
+    });
+    flash = Math.max(flash, 0.14);
+    shakeMag = Math.max(shakeMag, 4);
+    sfxSunPop();
+    haptic([12]);
+  }
+
+  function applyFreshDropBurn(h) {
+    let destroyed = false;
+    for (let i = 0; i < bodies.length; i++) {
+      const s = bodies[i];
+      if (s.dead || s.absorbed) continue;
+      if (!s.freshDrop) continue;
+      if (s.tier < 1 || s.tier > 9) { s.freshDrop = false; continue; }   // 태양은 이 규칙 대상 아님 (이진성 시퀀스 우선)
+      s.freshT = (s.freshT || 0) + h;
+      if (s.freshT >= SOLAR_BURN_FRESH_T) { s.freshDrop = false; continue; }   // 1.8초 지나면 정착 행성 — 기존 규칙만
+      /* 안전 가드: 초신성/거대 블랙홀 시퀀스 중에는 이진성·블랙홀 연출이 우선 */
+      if (supernovaSeq || supernovaLock || giantHole) continue;
+      const sun = pickFreshSunTarget(s);
+      if (sun) {
+        solarBurn(s, sun);
+        destroyed = true;
+      }
+    }
+    if (destroyed) {
+      pendingMerges = pendingMerges.filter(function (pr) { return !pr[0].dead && !pr[1].dead; });
+      bodies = bodies.filter(function (b) { return !b.dead; });
+    }
+  }
+
+  /* =====================================================================
+     v4.11.4: 태양 폭발 (SOLAR NOVA) — 새 태양이 태어날 때 '지구보다 작은 행성(tier 1~5)' 중 태양에 실제 접촉한 행성만 즉시 폭파
        · 새 태양(tier 10)이 태어나는 모든 경로(목성 2개 합체 · SUPER SUN · 트리플 · 연쇄 융합)에서 호출
-       · 접촉 판정: dist ≤ sun.r + p.r + SOLAR_NOVA_PAD(4px) — 여유 반경을 크게 잡지 않는다
+       · 대상 = tier 1~5(소행성·달·수성·화성·금성) AND 접촉(dist ≤ sun.r + p.r + SOLAR_NOVA_PAD 4px) — 떨어진 tier 1~5 는 폭파하지 않는다
+       · tier 6~9(지구·해왕성·토성·목성)는 접촉 여부와 상관없이 절대 폭파하지 않는다 — 기존 v4.10.1 SOLAR SHRINK(-58% · 행성당 1회)만 적용
        · 다른 태양(tier 10)은 절대 폭파하지 않는다 — 두 번째 태양이면 이진성 대폭발(초신성)이 우선
-       · 살아남은 비접촉 지구~목성(6~9)은 기존 v4.10.1 SOLAR SHRINK(-58%) 그대로
        · 점수: tier × 350 (피버 배율만) · 연출: 황금/주황 폭발 링 + 파편/불꽃 + 미세 셰이크 + '태양 폭발!' / 'SOLAR NOVA!'
      ===================================================================== */
   function pickSolarNovaTargets(newSun) {
@@ -10032,7 +10123,7 @@
       const b = bodies[i];
       if (b === newSun || b.id === newSun.id) continue;
       if (b.dead || b.absorbed) continue;
-      if (!(b.tier >= 1 && b.tier <= 9)) continue;        // 다른 태양(10)은 절대 대상 아님
+      if (!(b.tier >= SOLAR_NOVA_MIN_TIER && b.tier <= SOLAR_NOVA_MAX_TIER)) continue;   // v4.11.4: 지구보다 작은 행성(1~5)만 · 지구~목성(6~9)·다른 태양(10)은 절대 대상 아님
       const rr = rs + b.r + SOLAR_NOVA_PAD;
       const dx = b.x - newSun.x, dy = b.y - newSun.y;
       if (dx * dx + dy * dy <= rr * rr) out.push(b);
@@ -11267,6 +11358,12 @@
     const dx = b.x - a.x, dy = b.y - a.y;
     const rs = a.r + b.r;
     const d2 = dx * dx + dy * dy;
+    /* v4.11.4: 갓 드랍된 신생 행성이 다른 일반 행성(tier 1~9)에 닿으면 '신생' 딱지를 뗀다 — 일반 행성 접촉은 폭발 없음(기존 물리·합체 그대로)
+       태양(tier 10)과 닿은 경우에는 딱지를 유지해 physics 의 applyFreshDropBurn 이 즉시 SOLAR BURN 으로 폭파한다 */
+    if (d2 <= rs * rs) {
+      if (a.freshDrop && b.tier !== 10) a.freshDrop = false;
+      if (b.freshDrop && a.tier !== 10) b.freshDrop = false;
+    }
 
     /* v4.11.3: 이진성 적열(charge) 중인 두 태양은 맞닿아도 합체하지 않고 탄성 충돌로 버틴다 — 눈싸움·적열 연출을 끝까지 보여준다 */
     const binaryGlare = (a.tier === 10 && b.tier === 10 && supernovaSeq && supernovaSeq.phase === 'charge' && !supernovaSeq.hit);
@@ -11671,6 +11768,8 @@
           if (b.y + b.r > WORLD_H) collideWall(b, 0, -1, b.y + b.r - WORLD_H);
         }
       }
+      /* v4.11.4: 태양 소멸 (SOLAR BURN) — 갓 드랍된 신생 행성(tier 1~9)이 기존 태양(tier 10)에 닿는 순간 즉시 폭파 (조석 파괴보다 먼저) */
+      applyFreshDropBurn(h);
       /* v4.9.4: 거대 행성 조석 파괴 — 접촉한 소행성(tier 1)·태양 근접의 달(tier 2)이 짧은 반짝임 뒤 빛가루로 소멸 */
       applyTidalDisruption(h);
       // merges + triple grace timers (v4.8.1: 유예 타이머는 매 서브스텝 진행)
@@ -12393,6 +12492,8 @@
     const b = makeBody(tier, x, DROP_Y);
     b.vy = 50;
     b.angle = 0;
+    /* v4.11.4: 갓 드랍된 신생 행성 — 기존 태양(tier 10)에 떨어지면 즉시 SOLAR BURN, 다른 일반 행성 접촉은 기존 물리·합체 그대로 */
+    if (tier >= 1 && tier <= 9) { b.freshDrop = true; b.freshT = 0; }
     bodies.push(b);
     ready = false;
     spawnTimer = 0.34;
@@ -14776,6 +14877,7 @@
     shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
     solarNovaCount = 0;                            // v4.11.3: 태양 폭발 카운터 초기화
+    solarBurnCount = 0;                            // v4.11.4: 태양 소멸(SOLAR BURN) 카운터 초기화
     resetChainFusionAll();                          // v4.10.0: 연쇄 융합 상태·버퍼·응축 링·카운터 완전 초기화
     feverGauge = 0; feverQueued = false; neutronArrival = null;   // v4.11.0: 피버 게이지·중성자별 연출 초기화
     state = 'playing';
@@ -15248,13 +15350,14 @@
         bodies: bodies.map(function (b) {
           return { perk: false, heat: Math.round((b.heatT || 0) * 1000) / 1000, glare: Math.round((b.glareT || 0) * 1000) / 1000, id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
             face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0,
-            shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100,
+            shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100, fresh: !!b.freshDrop, freshT: Math.round((b.freshT || 0) * 1000) / 1000,
             cf: !!b.fromChainFusion, fglow: Math.round((b.fuseGlowT || 0) * 1000) / 1000, fpop: Math.round((b.fusePopT || 0) * 1000) / 1000 };
         }),
         particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
         shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
         solarShrinkCount: solarShrinkCount, solarShrinkMul: SOLAR_SHRINK_MUL, solarShrinkDur: SOLAR_SHRINK_DUR, solarShrinkWaveLife: SOLAR_SHRINK_WAVE_LIFE,
         solarNovaCount: solarNovaCount, solarNovaPad: SOLAR_NOVA_PAD, solarNovaScorePerTier: SOLAR_NOVA_SCORE_PER_TIER,
+        solarNovaMinTier: SOLAR_NOVA_MIN_TIER, solarNovaMaxTier: SOLAR_NOVA_MAX_TIER, solarBurnCount: solarBurnCount, solarBurnPad: SOLAR_BURN_PAD, solarBurnScorePerTier: SOLAR_BURN_SCORE_PER_TIER, solarBurnFreshT: SOLAR_BURN_FRESH_T,
         solarShrinkMinTier: SOLAR_SHRINK_MIN_TIER, solarShrinkMaxTier: SOLAR_SHRINK_MAX_TIER, solarShrinkGlowLife: SOLAR_SHRINK_GLOW_LIFE,
         solarShrinkWaves: solarShrinkWaves.map(function (s) { return { x: s.x, y: s.y, t: Math.round(s.t * 1000) / 1000, max: s.max }; }),
         chainFusionCount: chainFusionCount, chainFusionWindow: CHAIN_FUSION_WINDOW, chainActive: chainActive,
