@@ -3647,8 +3647,9 @@
      + 지구급 이상 개별 중력(tier 6~10: 1.04/1.07/1.11/1.16/1.22)
      v4.9.8: 동종 행성 인력 ×1.5(1200→1800 · 90→135)
      v4.9.9: 태양 등장 중력 압축(SOLAR SHRINK — 새 태양 탄생 시 지구(6)~목성(9) 면적 -40% · 반지름 ×√0.6)
-     v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION — 연쇄 폭발로 사라진 행성 가치 2^(tier-1) 합산 → 큰 행성 1개) */
-  const GAME_VERSION = '4.10.0';
+     v4.10.0: 연쇄 폭발 행성 융합(CHAIN FUSION — 연쇄 폭발로 사라진 행성 가치 2^(tier-1) 합산 → 큰 행성 1개)
+     v4.10.1: 태양 등장 중력 압축 추가 축소(SOLAR SHRINK -30% more — v4.9.9 면적 -40% → 면적 ×0.42 = 총 -58% · 반지름 ×√0.42 ≈ 0.6481) */
+  const GAME_VERSION = '4.10.1';
 
   /* =====================================================================
      Helpers
@@ -4022,7 +4023,7 @@
       bigbang: '빅뱅! 올클리어!',
       superSun: '태양 대진화!',
       breakPop: function (s) { return '파괴! +' + s; },
-      shrinkPop: '중력 압축! -40%',
+      shrinkPop: '중력 압축! -58%',
       chainFusePop: function (n) { return '연쇄 융합! ' + n; },
       supernovaBlast: '초신성 대폭발!',
       giantPop: 'POP!',
@@ -4237,7 +4238,7 @@
       bigbang: 'BIG BANG! ALL CLEAR!',
       superSun: 'SUPER SUN!',
       breakPop: function (s) { return 'BREAK! +' + s; },
-      shrinkPop: 'SOLAR SHRINK! -40%',
+      shrinkPop: 'SOLAR SHRINK! -58%',
       chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
       giantPop: 'POP!',
@@ -4669,19 +4670,21 @@
   const HAPTIC_SHOCKBREAK = [18, 15, 28];   // v4.9.5: 충격파 동반 파괴 햅틱
   /* =====================================================================
      v4.9.9: 태양 등장 중력 압축 (SOLAR SHRINK)
+     v4.10.1: 축소 배율 추가 -30% — 기존 -40% 축소분(면적 ×0.60)에서 30% 더 줄여 면적 ×0.42 = 총 -58%
        · 새 태양(tier 10)이 생성될 때(목성 2개 합체 · 토성/목성 트리플 · SUPER SUN 대진화 모두)
-         현재 화면에 살아 있는 지구(6)·해왕성(7)·토성(8)·목성(9)의 2D 면적(체감 부피)이 40% 줄어든다
+         현재 화면에 살아 있는 지구(6)·해왕성(7)·토성(8)·목성(9)의 2D 면적(체감 부피)이 58% 줄어든다
        · 안전 가드(최우선): 새 태양으로 태양이 2개 이상(aliveSunCount() >= 2)이 되거나
          초신성/거대 블랙홀 시퀀스 중이면 기존 초신성 + 10.0초 거대 블랙홀이 우선 — 축소하지 않는다
-       · 반지름 배율 SOLAR_SHRINK_MUL = √0.6 ≈ 0.7746 (면적 ×0.6 = -40%, 반지름 ≈ -22.5%)
+       · 반지름 배율 SOLAR_SHRINK_MUL = √0.42 ≈ 0.6481 (면적 ×0.42 = -58%, 반지름 ≈ -35.2%)
+         — v4.9.9 반지름 ×√0.6(면적 ×0.6 = -40%)에서 면적을 한 번 더 ×0.70 (추가 -30%)
        · 한 행성당 1회 제한(b.solarShrunk === true 는 다시 줄이지 않음) — 새로 합체·생성된 행성은 정상 크기
        · 0.30초 ease-out 으로 b.r 을 목표 반지름까지 줄인다 — 충돌·벽·바닥·데드라인·렌더가 모두 같은 b.r 을 쓴다
          (질량 b.m = r² 비례 · invM/invI 도 함께 갱신)
        · 새 태양에서 퍼지는 황금빛 압축 파동 링(solarShrinkWaves) + 대상 수축 글로우 + 크레파스 팝업
-         KO '중력 압축! -40%' / EN 'SOLAR SHRINK! -40%' · 기존 안전 SFX/진동(스로틀 · 보이스 상한 12 준수)
+         KO '중력 압축! -58%' / EN 'SOLAR SHRINK! -58%' · 기존 안전 SFX/진동(스로틀 · 보이스 상한 12 준수)
        · 대상 행성이 0개면 조용히 넘어간다
      ===================================================================== */
-  const SOLAR_SHRINK_MUL = Math.sqrt(0.6);   // 면적 -40% → 반지름 ×0.7745966692 (≈ -22.5%)
+  const SOLAR_SHRINK_MUL = Math.sqrt(0.42);  // v4.10.1: 면적 ×0.42(-58%) → 반지름 ×0.6480740698 (v4.9.9 -40% 에서 추가 -30%)
   const SOLAR_SHRINK_MIN_TIER = 6;           // 지구
   const SOLAR_SHRINK_MAX_TIER = 9;           // 목성
   const SOLAR_SHRINK_DUR = 0.30;             // ease-out 축소 시간 (초) — 0.28~0.32
@@ -9547,7 +9550,7 @@
        · pickSolarShrinkTargets: 새 태양 제외 · 살아 있는(!dead && !absorbed) 지구(6)~목성(9) 행성 전부
          (이미 축소된 b.solarShrunk === true 는 제외 — 한 행성당 1회)
        · trySolarShrink: 새 태양이 태어난 직후 호출. 가드(초신성/거대 블랙홀 시퀀스 중 · aliveSunCount() >= 2)를
-         통과하면 대상의 반지름을 TIERS[tier].r × √0.6 (면적 0.6배 = -40%)로 0.30초 ease-out 축소한다
+         통과하면 대상의 반지름을 TIERS[tier].r × √0.42 (면적 0.42배 = -58% · v4.9.9 -40% 에서 추가 -30%)로 0.30초 ease-out 축소한다
      ===================================================================== */
   function setBodyRadius(b, r) {
     const rr = Math.max(1, r);
@@ -9586,7 +9589,7 @@
     for (let i = 0; i < targets.length; i++) {
       const b = targets[i];
       const from = b.r;
-      const to = TIERS[b.tier].r * SOLAR_SHRINK_MUL;     // 2D 면적 0.6배 = 반지름 ×√0.6
+      const to = TIERS[b.tier].r * SOLAR_SHRINK_MUL;     // v4.10.1: 2D 면적 0.42배 = 반지름 ×√0.42 (-58%)
       b.solarShrunk = true;                              // 1회 제한 — 재발동 시 다시 줄이지 않는다
       b.shrinkFrom = from; b.shrinkTo = to;
       b.shrinkT = 0.0001; b.shrinkDur = SOLAR_SHRINK_DUR;   // 0.30초 ease-out (updateVisuals)
@@ -9595,7 +9598,7 @@
     }
     flash = Math.max(flash, 0.16);
     shakeMag = Math.max(shakeMag, 5);
-    /* 크레파스 팝업: KO '중력 압축! -40%' / EN 'SOLAR SHRINK! -40%' */
+    /* 크레파스 팝업: KO '중력 압축! -58%' / EN 'SOLAR SHRINK! -58%' */
     addPopup(newSun.x, newSun.y - newSun.r * 0.55, t('shrinkPop'), '#fff3a8', 24, 1.25, {
       burst: true, kind: 'shrink', tier: 4, glow: '#ffd166', deep: '#4a1a00',
       sparks: 12, ring: true, comboN: combo, comicPal: 2, exclaim: 'ZIP!', fill: 0.68
@@ -9614,7 +9617,7 @@
        · updateChainFusion: step() 이 physics 전에 호출 — 콤보 윈도우(1.05초)가 끝나면 정산
        · settleChainFusion: 가치 합산 → 무게중심에 큰 행성 정확히 1개 생성 → 버퍼 즉시 클리어
          · 태양(10)이면 aliveSunCount() >= 2 → beginSupernova(초신성 + 10.0초 거대 블랙홀) /
-           아니면 trySolarShrink(SOLAR SHRINK -40%) 자동 연동
+           아니면 trySolarShrink(SOLAR SHRINK -58%) 자동 연동
        · 가드: 게임오버 · 초신성/거대 블랙홀 시퀀스 중에는 발동하지 않고 버퍼를 비운다
      ===================================================================== */
   function chainValueOf(tier) {
@@ -10968,7 +10971,7 @@
                (초신성/거대 블랙홀 시퀀스 중 · aliveSunCount() >= 2)가 두 번째 태양 생성을 막는다 */
     const brokeT = pickShockwaveBreak(a, b, tier, nb);
     if (superSun) {
-      /* v4.9.9: 새 태양 탄생 → 지구~목성 중력 압축(면적 -40%). SUPER SUN 연출·진동은 그대로 유지 */
+      /* v4.9.9: 새 태양 탄생 → 지구~목성 중력 압축(면적 -58% · v4.10.1). SUPER SUN 연출·진동은 그대로 유지 */
       if (nt === 10) trySolarShrink(nb);
       presentSuperSun(mx, my, nt, combo);   // v4.9.4: SUPER SUN! 팝업 + 황금 빛줄기 + 진동
       if (brokeT) doShockwaveBreak(brokeT, tier, true);   // v4.9.5: SUPER SUN 진동이 메인 패턴
