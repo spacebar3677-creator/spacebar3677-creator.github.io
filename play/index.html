@@ -2047,7 +2047,7 @@
   }
   #evo::before { display: none; }
   #evoTag {
-    top: -14px; font-weight: 700; font-size: 12.5px; padding: 4px 12px 5px;
+    top: -14px; font-weight: 700; font-size: 12.5px; padding: 4px 12px 6px;   /* v4.12.2: EN 'Sun' 등 짧은 라벨에서 꼬리 삼각형이 글자를 가리지 않도록 하단 여백 +1px */
     border: 3px solid var(--ink);
     background-color: #ffd84d;
     background-image: var(--crayon-grain), linear-gradient(180deg, #fff7cf 0%, #ffd84d 55%, #ff9f1c 100%);
@@ -2058,7 +2058,7 @@
     box-shadow: 0 3px 0 var(--ink), 0 0 12px var(--evo-glow, rgba(255, 255, 255, .25)), inset 0 2px 0 rgba(255, 255, 255, .7);
   }
   #evoTag::after {
-    bottom: -7px; width: 12px; height: 12px;
+    bottom: -9px; width: 10px; height: 10px;   /* v4.12.2: 꼬리를 2px 더 아래로 · 작게 — 글자와 겹침 0 */
     background: #ff9f1c;
     border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
     border-bottom-right-radius: 4px;
@@ -3351,7 +3351,7 @@
      v4.12.1: ☀️ 태양 모드 배지(지구급 50%) + 🎰 COSMO 풀스크린 슬롯
        · 화면 전체(100vw × 100dvh)를 채우는 딥스페이스 캐비닛 + 황금 카지노 프레임
        · 행성 10종(TIERS 1~10 = 크기 순) 심볼 · 3개 통일 = ×1~×10 (50,000 ~ 1,000,000)
-       · 2개 일치 DOUBLE!(10,000 ~ 40,000) · 모두 다름 COSMIC BONUS!(+5,000)
+       · 2개 일치 DOUBLE!(10,000 ~ 40,000) · 모두 다름 STAR BONUS!(+5,000)
        · 글씨체 통일: Fredoka(영문·숫자) + Jua(한글 서브셋) + 굵은 잉크 외곽선
      ===================================================================== */
   #sunModeBadge {
@@ -3471,9 +3471,9 @@
   @keyframes slotSparkTw { 0%, 100% { transform: scale(.6) rotate(0deg); opacity: .55; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
   .slot-sub {
     margin-top: 2px; font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif; font-weight: 700;
-    font-size: clamp(12px, 3.6vw, 15px); line-height: 1.15; color: #b9f3ff; letter-spacing: .01em;
+    font-size: clamp(12px, 3.6vw, 15px); line-height: 1.5; color: #b9f3ff; letter-spacing: .01em;   /* v4.12.2: 서브 문구가 마퀴 알약에 가리지 않도록 줄높임 1.5 */
     -webkit-text-stroke: 2.4px #17102b; paint-order: stroke fill; text-shadow: 0 1.5px 0 #17102b;
-    min-height: 1.15em; white-space: nowrap;
+    min-height: 1.5em; white-space: nowrap;
   }
   .slot-marquee {
     display: inline-block; margin-top: 4px; padding: 2px 11px 3px; border-radius: 999px;
@@ -3578,10 +3578,22 @@
     background: linear-gradient(90deg, #fff3b0 0%, #ffd84d 42%, #b86a00 100%);
     border: 2px solid #3a1c00; box-shadow: 0 0 6px rgba(0, 0, 0, .55);
   }
+  /* v4.12.2: 빨간 공 레버 → 빛나는 황금 별빛 오브 스위치 (우주 보너스 머신 손잡이 · 당김 애니메이션 유지) */
   .slot-lever-knob {
-    position: absolute; left: 50%; top: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffc2c2 0%, #ff4b5c 38%, #d10f2e 70%, #6e0012 100%);
-    border: 2.5px solid #3a0010; box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .55);
+    position: absolute; left: 50%; top: 0; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffdf0 0%, #ffe978 34%, #ffb92e 66%, #b86a00 100%);
+    border: 2.5px solid #3a1c00; box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .75), 0 0 14px rgba(255, 209, 102, .9);
+    animation: slotOrbGlow 1.8s ease-in-out infinite;
+  }
+  .slot-lever-knob::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    background: linear-gradient(180deg, #ffffff 0%, #fff3a0 45%, #ff9f1c 100%);
+    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    filter: drop-shadow(0 0 3px #fff7c2);
+  }
+  @keyframes slotOrbGlow {
+    0%, 100% { box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .75), 0 0 10px rgba(255, 209, 102, .75); }
+    50% { box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .85), 0 0 20px rgba(255, 225, 130, 1); }
   }
   .slot-lever.pull { animation: slotLeverPull .55s cubic-bezier(.3, 1.55, .5, 1) both; }
   @keyframes slotLeverPull {
@@ -3798,7 +3810,6 @@
     <div id="feverBadge" aria-hidden="true"><span id="feverBadgeTxt">피버! 2배</span><span class="fb-sec" id="feverSec">15.0s</span></div>
     <!-- v4.12.1: ☀️ 태양 모드 배지 — 태양이 있는 동안 지구급(50%) 드랍 -->
     <div id="sunModeBadge" class="notranslate" translate="no" aria-hidden="true"><svg class="smb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.2" fill="#ffd166" stroke="#17102b" stroke-width="2"/><g stroke="#ff8a1c" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M19.2 4.8l-1.8 1.8M6.6 17.4l-1.8 1.8"/></g></svg><span id="sunModeTxt" data-i18n="sunDropBadge">태양 모드 · 지구급 50%</span></div>
-    <div class="over-card" id="overCard" aria-hidden="true">
     <div class="over-card" id="overCard" aria-hidden="true">
       <div class="over-inner">
         <div class="over-title notranslate" id="overTitle" data-text="GAME OVER" translate="no">GAME OVER</div>
@@ -4284,7 +4295,9 @@
   /* v4.12.1: 글씨체 통일(Fredoka+Jua 서브셋 번들 · HUD/배지/팝업/슬롯) · 실제 카지노급 슬롯 사운드
              · 태양 원래 크기(r 85) 유지 · 태양 모드 지구급 50% 드랍 · 태양 접촉 폭발 없음
              · 풀스크린 슬롯 COSMO(행성 10종 ×1~×10 = 50,000~1,000,000) · 기본 모드 복귀 시 진화 바 포인터 리셋 */
-  const GAME_VERSION = '4.12.1';
+  /* v4.12.2: 게임오버 #overCard 중복 제거 + gameOver 방어 가드(rAF 워치독) · COSMO 보너스 한 번의 긴 스핀(릴 1.8s→3.2s→4.8s · 리치 텐션 6.3s)
+             · COSMO BONUS!/STAR BONUS! 문구 · 코인→별빛 보석 · 황금 별빛 오브 스위치 · EN 진화 바 툴팁 꼬리 겹침 수정 · 버전 4.12.2 / 41202 */
+  const GAME_VERSION = '4.12.2';
 
   /* =====================================================================
      Helpers
@@ -4699,9 +4712,10 @@
       slotSub: '행성 3개를 맞춰라!',
       slotSkip: '탭하여 스킵',
       slotMarquee: '3개 통일 ×1~×10 · 최대 +1,000,000',
-      slotSubJackpot: '황금 잭팟 대박!!',
+      slotSubCosmoBonus: '코스모 보너스!',
       slotSubPair: '2개 일치!',
-      slotSubCosmic: '우주 보너스!',
+      slotSubCosmic: '별빛 보너스!',
+      slotSubTriple: function (name, mult) { return '코스모 보너스! ' + name + ' ×' + mult; },
       baseModePop: '기본 모드!',
       neutronTag: '0.3%! 중성자별',
       neutronPop: '중성자별! x2 파워!',
@@ -4937,9 +4951,10 @@
       slotSub: 'MATCH 3 PLANETS!',
       slotSkip: 'TAP TO SKIP',
       slotMarquee: 'MATCH 3 · ×1~×10 · UP TO +1,000,000',
-      slotSubJackpot: 'MEGA JACKPOT!!',
+      slotSubCosmoBonus: 'COSMO BONUS!',
       slotSubPair: '2 IN A ROW!',
-      slotSubCosmic: 'COSMIC BONUS!',
+      slotSubCosmic: 'STAR BONUS!',
+      slotSubTriple: function (name, mult) { return 'COSMO BONUS! ' + name + ' ×' + mult; },
       baseModePop: 'BASE MODE!',
       neutronTag: '0.3%! Neutron Star',
       neutronPop: 'NEUTRON STAR! 2x!',
@@ -11315,21 +11330,21 @@
   const SUN_DROP_TIERS = [6, 7];            // 태양 모드 드랍 풀: 지구(EARTH 6) · 해왕성(7) — 50% 크기로 드랍
   const SUN_DROP_WEIGHTS = [58, 42];        // 지구 58% · 해왕성 42% (50% 크기라 토성 이상은 합체로만 등장)
   /* v4.12.1: 🎰 풀스크린 슬롯 — 심볼 = 게임 행성 10종(소행성 1 ~ 태양 10 = 크기 순 = tier 순)
-     · 3개 통일(트리플): 크기 순 ×1 ~ ×10 · 50,000(소행성 ×1) → 1,000,000(태양 ×10, JACKPOT!)
+     · 3개 통일(트리플): 크기 순 ×1 ~ ×10 · 50,000(소행성 ×1) → 1,000,000(태양 ×10, COSMO BONUS!)
      · 2개 일치(DOUBLE!): tier 별 10,000 ~ 40,000 (항상 50,000 미만)
-     · 모두 다름(COSMIC BONUS!): +5,000 */
+     · 모두 다름(STAR BONUS!): +5,000 */
   const SLOT_SYMBOLS = TIERS.slice(1).map(function (tr, i) {
     return { id: 'p' + (i + 1), tier: i + 1, mult: i + 1, ko: tr.name, en: ['Asteroid', 'Moon', 'Mercury', 'Mars', 'Venus', 'Earth', 'Neptune', 'Saturn', 'Jupiter', 'Sun'][i] };
   });
   const SLOT_TRIPLE_BONUS = [0, 50000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000];
   const SLOT_PAIR_MIN = 10000;              // 2개 일치 최소 (소행성)
   const SLOT_PAIR_MAX = 40000;              // 2개 일치 최대 (태양) — 항상 3개 통일 최소(50,000) 미만
-  const SLOT_BONUS_COSMIC = 5000;           // 모두 다름 COSMIC BONUS! +5,000
-  const SLOT_STOP_T = [1.05, 1.62, 2.15];   // 릴 1·2·3 정지 시각 (초)
-  const SLOT_TENSION_EXTRA = 1.12;          // 1·2번 일치 리치 — 3번 릴 감속 텐션 타임 (0.9~1.2초)
+  const SLOT_BONUS_COSMIC = 5000;           // 모두 다름 STAR BONUS! +5,000
+  const SLOT_STOP_T = [1.80, 3.20, 4.80];   // v4.12.2: 릴 1·2·3 순차 정지 — 길어진 한 번의 스핀 (1.8s → 3.2s → 4.8s)
+  const SLOT_TENSION_EXTRA = 3.10;          // v4.12.2: 1·2번 일치 리치 — 3번 릴이 6.3초까지 길게 감속 (3.2s + 3.1s)
   const SLOT_TENSION_T = SLOT_STOP_T[1] + SLOT_TENSION_EXTRA;
   const SLOT_INTRO_T = 0.30;                // 슬롯 등장 → 자동 스핀 시작 (탭하면 즉시 시작)
-  const SLOT_LOOPS = [2.6, 3.2, 3.9];       // 릴별 회전 바퀴 수
+  const SLOT_LOOPS = [4.2, 5.4, 6.8];       // v4.12.2: 길어진 스핀에 맞춘 릴별 회전 바퀴 수
   const SLOT_ROLL_DUR = { jackpot: 1.55, pair: 1.05, cosmic: 0.95 };   // 점수 카운트업 롤러 (초) — +1,000,000 까지 빠르게
   const SLOT_RESULT_DUR = { jackpot: 2.85, pair: 2.05, cosmic: 1.85 }; // 축하 퍼포먼스 (탭하면 즉시 종료)
   const SLOT_BULB_N = 36;                   // 마퀴 전구 개수 (화면 둘레 전체)
@@ -11388,17 +11403,17 @@
   function slotRewardFor(reels) {
     const a = reels[0], b = reels[1], c = reels[2];
     if (a === b && b === c) {
-      /* v4.12.1: 3개 통일 — 행성 크기 순 ×1~×10 · 50,000(소행성) → 1,000,000(태양, JACKPOT!) */
+      /* v4.12.1: 3개 통일 — 행성 크기 순 ×1~×10 · 50,000(소행성) → 1,000,000(태양, COSMO BONUS!) */
       const sym = SLOT_SYMBOLS[slotMod(a, SLOT_SYMBOLS.length)];
       const tier = sym ? sym.tier : 1;
-      return { type: 'jackpot', tier: tier, mult: tier, title: 'JACKPOT!', bonus: SLOT_TRIPLE_BONUS[tier], subKey: tier >= 10 ? 'slotSubJackpot' : 'slotSubPair' };
+      return { type: 'jackpot', tier: tier, mult: tier, title: 'COSMO BONUS!', bonus: SLOT_TRIPLE_BONUS[tier], subKey: tier >= 10 ? 'slotSubCosmoBonus' : 'slotSubPair' };
     }
     let pt = 0;
     if (a === b) pt = SLOT_SYMBOLS[slotMod(a, SLOT_SYMBOLS.length)].tier;
     else if (b === c) pt = SLOT_SYMBOLS[slotMod(b, SLOT_SYMBOLS.length)].tier;
     else if (a === c) pt = SLOT_SYMBOLS[slotMod(a, SLOT_SYMBOLS.length)].tier;
     if (pt) return { type: 'pair', tier: pt, mult: 0, title: 'DOUBLE!', bonus: slotPairBonus(pt), subKey: 'slotSubPair' };
-    return { type: 'cosmic', tier: 0, mult: 0, title: 'COSMIC BONUS!', bonus: SLOT_BONUS_COSMIC, subKey: 'slotSubCosmic' };
+    return { type: 'cosmic', tier: 0, mult: 0, title: 'STAR BONUS!', bonus: SLOT_BONUS_COSMIC, subKey: 'slotSubCosmic' };
   }
 
   /* v4.12.1: 2개 일치 보상 — 행성 tier 별 10,000 ~ 40,000 (1,000 단위 · 항상 3개 통일 최소 50,000 미만) */
@@ -11575,7 +11590,7 @@
     if (slotResultEl) { slotResultEl.textContent = res.title; slotResultEl.className = 'slot-result show ' + res.type; }
     if (slotMultEl) { slotMultEl.textContent = res.type === 'jackpot' ? ('×' + res.mult) : ''; slotMultEl.className = 'slot-mult' + (res.type === 'jackpot' ? ' show' : ''); }
     /* v4.12.1: 3개 통일이면 헤더에 '지구 ×6!' / '태양 ×10!' 처럼 행성 이름 + 배율을 함께 보여 준다 */
-    if (slotSubEl) slotSubEl.textContent = res.type === 'jackpot' ? (tierName(res.tier) + ' ×' + res.mult + '!') : t(res.subKey);
+    if (slotSubEl) slotSubEl.textContent = res.type === 'jackpot' ? tf('slotSubTriple', tierName(res.tier), res.mult) : t(res.subKey);
     if (slotBonusTxtEl) slotBonusTxtEl.textContent = '+0';
     const mask = slotWinMask(sb.reels);
     for (let i = 0; i < 3; i++) {
@@ -11792,7 +11807,7 @@
         r: Math.max(3, W * (0.011 + Math.random() * 0.010)),
         rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 12,
         life: 0, max: 1.0 + Math.random() * 0.9,
-        color: cols[i % cols.length], shape: (i % 3 === 0) ? 'coin' : ((i % 3 === 1) ? 'star' : 'ribbon'),
+        color: cols[i % cols.length], shape: (i % 3 === 0) ? 'star' : ((i % 3 === 1) ? 'gem' : 'ribbon'),   // v4.12.2: 코인 → 금빛 코스모 스타·에너지 보석
         grav: H * (0.55 + Math.random() * 0.35), drag: 0.975, tw: (i % 2 === 0), ph: Math.random() * TAU
       });
     }
@@ -11842,15 +11857,15 @@
       g.save();
       g.globalAlpha = alpha * (p.tw ? (0.62 + 0.38 * Math.sin(p.life * 26 + p.ph)) : 1);
       g.translate(p.x, p.y); g.rotate(p.rot);
-      if (p.shape === 'coin') {
-        g.fillStyle = '#ffe066'; g.strokeStyle = '#17102b'; g.lineWidth = Math.max(1.4, p.r * 0.34);
-        g.beginPath(); g.arc(0, 0, p.r, 0, TAU); g.fill(); g.stroke();
-        g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(-p.r * 0.28, -p.r * 0.3, p.r * 0.28, 0, TAU); g.fill();
-        g.strokeStyle = 'rgba(255,159,28,0.9)'; g.lineWidth = Math.max(1, p.r * 0.22);
-        g.beginPath(); g.arc(0, 0, p.r * 0.55, 0, TAU); g.stroke();
-      } else if (p.shape === 'star') {
-        g.fillStyle = p.color;
-        const r0 = p.r * 1.25, r1 = p.r * 0.42;
+      if (p.shape === 'star') {
+        /* v4.12.2: 금빛 코스모 스타 — 별빛 글로우 + 4각 별 + 흰빛 코어 (코인 모양 제거) */
+        const rg = g.createRadialGradient(0, 0, p.r * 0.15, 0, 0, p.r * 1.9);
+        rg.addColorStop(0, 'rgba(255, 246, 200, .85)'); rg.addColorStop(1, 'rgba(255, 200, 70, 0)');
+        g.fillStyle = rg; g.beginPath(); g.arc(0, 0, p.r * 1.9, 0, TAU); g.fill();
+        const sg = g.createLinearGradient(-p.r, -p.r, p.r, p.r);
+        sg.addColorStop(0, '#fffdf0'); sg.addColorStop(0.4, '#ffe978'); sg.addColorStop(1, '#ff9f1c');
+        g.fillStyle = sg;
+        const r0 = p.r * 1.35, r1 = p.r * 0.42;
         g.beginPath();
         for (let s = 0; s < 8; s++) {
           const a = (s / 8) * TAU, rr = (s % 2 === 0) ? r0 : r1;
@@ -11858,6 +11873,16 @@
           if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
         }
         g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(58, 28, 0, .9)'; g.lineWidth = Math.max(1, p.r * 0.24); g.lineJoin = 'round'; g.stroke();
+        g.fillStyle = 'rgba(255, 255, 255, .92)'; g.beginPath(); g.arc(0, 0, p.r * 0.34, 0, TAU); g.fill();
+      } else if (p.shape === 'gem') {
+        /* v4.12.2: 우주 에너지 보석 (다이아 컷) */
+        g.fillStyle = p.color; g.strokeStyle = 'rgba(23, 16, 43, .92)'; g.lineWidth = Math.max(1.1, p.r * 0.28); g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(0, -p.r * 1.1); g.lineTo(p.r * 0.9, 0); g.lineTo(0, p.r * 1.1); g.lineTo(-p.r * 0.9, 0); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255, 255, 255, .72)';
+        g.beginPath(); g.moveTo(0, -p.r * 1.1); g.lineTo(p.r * 0.9, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255, 255, 255, .38)';
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(p.r * 0.9, 0); g.lineTo(0, p.r * 1.1); g.closePath(); g.fill();
       } else {
         g.fillStyle = p.color;
         g.fillRect(-p.r * 0.95, -p.r * 0.48, p.r * 1.9, p.r * 0.96);
@@ -11902,7 +11927,7 @@
 
   /* ---- 슬롯 사운드 (v4.12.1: 실제 카지노 기계음 — Web Audio 합성 · soundOn/actx 없으면 조용히 · 12보이스 상한 준수) ----
      레버 클랙 + 상승 스타트 차임 · 회전 릴 기계식 톱니 '타닥' · 묵직한 카-청 래치 + 상승 벨 · 리치 드럼롤/사이렌/오르간 상승
-     · JACKPOT 3중 벨 링 + 코인 호퍼 쏟아짐 + 브라스 메이저 9th 팡파레 + 카운트업 틱 (마스터 컴프레서 리미터 안 · 신나고 또렷하게) */
+     · COSMO BONUS 3중 벨 링 + 코인 호퍼 쏟아짐 + 브라스 메이저 9th 팡파레 + 카운트업 틱 (마스터 컴프레서 리미터 안 · 신나고 또렷하게) */
   function sfxSlotIntro() {
     if (!soundOn || !actx) return;
     noiseBurst(0.16, { vol: 0.162, type: 'bandpass', f0: 700, f1: 3200, q: 1.2 });
@@ -11974,7 +11999,7 @@
     for (let i = 0; i < 2; i++) tone(2400 + Math.random() * 1700, 0.035, { type: 'triangle', vol: 0.108, to: 1700 + Math.random() * 800, delay: 0.04 + i * 0.055 });
   }
   function sfxSlotFanNote(i) {
-    /* 잭팟 팡파르 연타 — 3중 벨 링 + 상승 브라스 노트 */
+    /* 코스모 보너스 팡파르 연타 — 3중 벨 링 + 상승 브라스 노트 */
     if (!soundOn || !actx) return;
     const k = clamp(i | 0, 0, 9);
     const bells = [1975.5, 2093, 2349.3, 2637, 2637, 3136, 3520, 3951.1, 4186, 4698.6];
@@ -12104,7 +12129,7 @@
     }
   }
 
-  /* v4.12.1: 하단 황금 코인 더미 — 캔버스에 그림 (겹겹이 쌓인 코인 4줄 + 반짝이는 별 글린트) */
+  /* v4.12.2: 하단 황금 코스모 스타·에너지 보석 더미 — 코인 → 별빛 에너지 (도박 느낌 제거 · 반짝임은 그대로) */
   function paintSlotCoinPile(nowSec) {
     if (!slotCoinCv) return;
     const cw = slotCoinCv.clientWidth, ch = slotCoinCv.clientHeight;
@@ -12117,32 +12142,41 @@
     const W = cw, H = ch;
     const rows = [
       { top: 0.16, n: 13, r: 9.5, wob: 3 },
-      { top: 0.36, n: 12, r: 13, wob: 4 },
-      { top: 0.58, n: 11, r: 16, wob: 5 },
-      { top: 0.80, n: 10, r: 19, wob: 5 }
+      { top: 0.36, n: 12, r: 11.5, wob: 4 },
+      { top: 0.58, n: 11, r: 13.5, wob: 5 },
+      { top: 0.80, n: 10, r: 15.5, wob: 5 }
     ];
-    function drawCoin(x, y, rx, tilt) {
-      const ry = rx * 0.56;
+    function drawStarGem(x, y, R, rot, hue) {
       g.save();
-      g.translate(x, y); g.rotate(tilt || 0);
-      /* 코인 옆면(두께) */
-      g.fillStyle = '#8a5200';
-      g.beginPath(); g.ellipse(0, ry * 0.42, rx, ry, 0, 0, TAU); g.fill();
-      g.strokeStyle = '#3a1c00'; g.lineWidth = 1.4;
-      g.beginPath(); g.ellipse(0, ry * 0.42, rx, ry, 0, 0, TAU); g.stroke();
-      /* 윗면 */
-      const cg = g.createLinearGradient(-rx, -ry, rx, ry);
-      cg.addColorStop(0, '#fffbe0'); cg.addColorStop(0.38, '#ffe066'); cg.addColorStop(0.72, '#ffb02e'); cg.addColorStop(1, '#a85a00');
+      g.translate(x, y); g.rotate(rot || 0);
+      /* 별빛 글로우 */
+      const rad = g.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.65);
+      rad.addColorStop(0, 'rgba(255, 244, 190, .62)'); rad.addColorStop(0.55, 'rgba(255, 190, 60, .22)'); rad.addColorStop(1, 'rgba(255, 170, 40, 0)');
+      g.fillStyle = rad; g.beginPath(); g.arc(0, 0, R * 1.65, 0, TAU); g.fill();
+      if (hue === 1) {
+        /* 에너지 보석 (다이아 컷) — 별 사이사이 */
+        const gg = g.createLinearGradient(-R, -R, R, R);
+        gg.addColorStop(0, '#e8fbff'); gg.addColorStop(0.45, '#7de3ff'); gg.addColorStop(1, '#1f6fe8');
+        g.fillStyle = gg; g.strokeStyle = '#0b1f66'; g.lineWidth = Math.max(1.2, R * 0.14); g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(0, -R * 0.95); g.lineTo(R * 0.82, 0); g.lineTo(0, R * 0.95); g.lineTo(-R * 0.82, 0); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255, 255, 255, .7)';
+        g.beginPath(); g.moveTo(0, -R * 0.95); g.lineTo(R * 0.82, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+        g.restore(); return;
+      }
+      /* 4각 금빛 별 (8 꼭짓점) */
+      const sg = g.createLinearGradient(-R, -R, R, R);
+      sg.addColorStop(0, '#fffdf0'); sg.addColorStop(0.34, '#ffe978'); sg.addColorStop(0.7, '#ffb02e'); sg.addColorStop(1, '#c27100');
+      g.fillStyle = sg;
+      g.beginPath();
+      for (let q = 0; q < 8; q++) { const a = q / 8 * TAU - Math.PI / 2; const rr = (q % 2 === 0) ? R : R * 0.36; const qx = Math.cos(a) * rr, qy = Math.sin(a) * rr; if (q === 0) g.moveTo(qx, qy); else g.lineTo(qx, qy); }
+      g.closePath(); g.fill();
+      g.strokeStyle = '#3a1c00'; g.lineWidth = Math.max(1.3, R * 0.13); g.lineJoin = 'round'; g.stroke();
+      /* 별 가운데 보석 */
+      const cg = g.createLinearGradient(-R * 0.3, -R * 0.3, R * 0.3, R * 0.3);
+      cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.55, '#fff3a0'); cg.addColorStop(1, '#ff9f1c');
       g.fillStyle = cg;
-      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.fill();
-      g.strokeStyle = '#3a1c00'; g.lineWidth = 1.7; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.stroke();
-      /* 안쪽 링 + 가운데 문양 + 하이라이트 */
-      g.strokeStyle = 'rgba(255,252,220,0.8)'; g.lineWidth = 1.3;
-      g.beginPath(); g.ellipse(0, 0, rx * 0.66, ry * 0.64, 0, 0, TAU); g.stroke();
-      g.fillStyle = 'rgba(170,90,0,0.5)';
-      g.beginPath(); g.ellipse(0, 0, rx * 0.22, ry * 0.26, 0, 0, TAU); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.55)';
-      g.beginPath(); g.ellipse(-rx * 0.34, -ry * 0.34, rx * 0.24, ry * 0.18, -0.4, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(0, -R * 0.36); g.lineTo(R * 0.27, 0); g.lineTo(0, R * 0.36); g.lineTo(-R * 0.27, 0); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(58,28,0,.9)'; g.lineWidth = Math.max(1, R * 0.08); g.stroke();
       g.restore();
     }
     for (let ri = 0; ri < rows.length; ri++) {
@@ -12152,7 +12186,7 @@
         const x = 6 + u * (W - 12) + Math.sin(i * 12.9898 + ri * 7.3) * row.wob;
         const mound = 0.06 * Math.sin(u * Math.PI * 3) + 0.04;
         const y = H * row.top + Math.sin(i * 4.8989 + ri * 2.1) * row.wob + (1 - mound) * 8;
-        drawCoin(x, y, row.r, Math.sin(i * 2.3 + ri) * 0.22);
+        drawStarGem(x, y, row.r, Math.sin(i * 2.3 + ri) * 0.42, ((i + ri) % 4 === 3) ? 1 : 0);
       }
     }
     /* 반짝이는 별 글린트 */
@@ -12173,7 +12207,7 @@
     }
   }
 
-  /* 체이싱 전구 프레임 — 스핀 추격 · 리치 텐션 핑크 · 잭팟 무지개 · 페어 골드 · 코스믹 시안 */
+  /* 체이싱 전구 프레임 — 스핀 추격 · 리치 텐션 핑크 · 코스모 보너스 무지개 · 페어 골드 · 별빛 시안 */
   function updateSlotBulbs(nowSec) {
     if (!slotBulbEls.length) return;
     if (slotBulbLastAt >= 0 && nowSec - slotBulbLastAt < 0.033) return;
@@ -13466,68 +13500,99 @@
     }
   }
 
+  /* =====================================================================
+     v4.12.2: Game Over 카드 표시 안전망 — setTimeout 예약 + rAF 워치독 이중 보장
+       · gameOver() 의 부수효과(사운드·진동·랭킹 제출·연출)가 어떤 이유로 던져도
+         카드 표시는 반드시 실행된다. 타이머가 막혀도 매 프레임 워치독이 카드를 띄운다.
+     ===================================================================== */
+  let overRevealDue = 0, overRevealSeq = -1;
+  function showOverCardNow() {
+    if (!overCard) return;
+    overCard.classList.add('show');
+    overCard.setAttribute('aria-hidden', 'false');
+  }
+  function scheduleOverCardReveal() {
+    const seq = overSeq;
+    overRevealSeq = seq;
+    const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    overRevealDue = nowMs + 380;
+    try {
+      setTimeout(function () {
+        if (state === 'over' && overSeq === seq) showOverCardNow();
+      }, 380);
+    } catch (e) { showOverCardNow(); }
+  }
+  function gameOverWatchdog() {
+    if (state !== 'over' || !overCard || overRevealSeq !== overSeq) return;
+    if (overCard.classList.contains('show')) return;
+    if (!overRevealDue) return;
+    const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (nowMs >= overRevealDue + 140) showOverCardNow();   // 예약 타이머가 막혀도 다음 프레임에 반드시 표시
+  }
+
   function gameOver() {
     if (state !== 'playing') return;
     state = 'over';
     overT = 0;
     resetChainFusionBuffer();   // v4.10.0: 게임오버 — 연쇄 융합은 발동하지 않고 버퍼를 비운다
-    endFever();
-    hideShareFallback();
-    if (mode === 'challenge') {
-      if (best > timeBest) { timeBest = best; LS.set('cosmo_time_best', timeBest); }
-      bestDirty = false;
-      progressDaily('c', 1);
-    } else {
-      if (best > storedBest) { storedBest = best; LS.set('cosmo_best', storedBest); }
-      bestDirty = false;
-    }
-    const rec = score > prevBest && score > 0;
-    overScore.textContent = fmt(score);
-    recordBadge.classList.toggle('show', rec);
-    updateOverGoalUi();   // v4.11.0: Just 1 Step Short! — 최고 기록까지 남은 점수 / 다음 목표 행성까지 부족한 단계
-    const rk = cosmicRank(score);
-    rankVal.textContent = rk.id;
-    /* v4.9.2: 크레파스 배지 — 등급 색은 CSS 변수로만 전달(굵은 잉크 외곽선·그레인 유지) */
-    rankBadge.style.background = '';
-    rankBadge.style.color = '';
-    rankBadge.style.boxShadow = '';
-    rankBadge.style.setProperty('--rk-bg', rk.bg);
-    rankBadge.style.setProperty('--rk-glow', rk.glow);
-    rankBadge.classList.remove('show');
-    void rankBadge.offsetWidth;
-    rankBadge.classList.add('show');
-    const pt = Math.max(1, maxTierThisGame);
-    overPlanetName.textContent = tierName(pt);
-    drawOverPlanet(pt);
-    overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
-    armed = false;
-    updateContinueBtn();
-    updateTools();
-    renderVsResult();
-    sfxGameOver();
-    haptic([60, 40, 80]);
-    /* v4: global ranking — auto-submit a new personal record when a nickname is already set */
     overSeq++;
-    hideGlobalBadge();
-    if (NATIVE) { try { NATIVE.onGameOver(); } catch (e) {} }
-    const gmode = mode === 'challenge' ? 'rush' : 'classic';
-    if (gmode === 'rush' && maxTierThisGame > timeMaxTier) {
-      timeMaxTier = clamp(maxTierThisGame, 0, 10);
-      LS.set('cosmo_time_max_tier', timeMaxTier);
-    }
-    if (rec && score > 0) {
-      if (validNick(nickname)) {
-        submitOverScore(overSeq, gmode, nickname, country);
+    /* v4.12.2: 게임오버 처리 전체를 try/catch 로 감싼다 — 부수효과가 던져도 카드 표시 예약은 반드시 실행 */
+    try {
+      endFever();
+      hideShareFallback();
+      if (mode === 'challenge') {
+        if (best > timeBest) { timeBest = best; LS.set('cosmo_time_best', timeBest); }
+        bestDirty = false;
+        progressDaily('c', 1);
       } else {
-        setGlobalBadge('hint', t('globalHint'));
+        if (best > storedBest) { storedBest = best; LS.set('cosmo_best', storedBest); }
+        bestDirty = false;
       }
+      const rec = score > prevBest && score > 0;
+      overScore.textContent = fmt(score);
+      recordBadge.classList.toggle('show', rec);
+      updateOverGoalUi();   // v4.11.0: Just 1 Step Short! — 최고 기록까지 남은 점수 / 다음 목표 행성까지 부족한 단계
+      const rk = cosmicRank(score);
+      rankVal.textContent = rk.id;
+      /* v4.9.2: 크레파스 배지 — 등급 색은 CSS 변수로만 전달(굵은 잉크 외곽선·그레인 유지) */
+      rankBadge.style.background = '';
+      rankBadge.style.color = '';
+      rankBadge.style.boxShadow = '';
+      rankBadge.style.setProperty('--rk-bg', rk.bg);
+      rankBadge.style.setProperty('--rk-glow', rk.glow);
+      rankBadge.classList.remove('show');
+      void rankBadge.offsetWidth;
+      rankBadge.classList.add('show');
+      const pt = Math.max(1, maxTierThisGame);
+      overPlanetName.textContent = tierName(pt);
+      drawOverPlanet(pt);
+      overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
+      armed = false;
+      updateContinueBtn();
+      updateTools();
+      renderVsResult();
+      sfxGameOver();
+      haptic([60, 40, 80]);
+      /* v4: global ranking — auto-submit a new personal record when a nickname is already set */
+      hideGlobalBadge();
+      if (NATIVE) { try { NATIVE.onGameOver(); } catch (e) {} }
+      const gmode = mode === 'challenge' ? 'rush' : 'classic';
+      if (gmode === 'rush' && maxTierThisGame > timeMaxTier) {
+        timeMaxTier = clamp(maxTierThisGame, 0, 10);
+        LS.set('cosmo_time_max_tier', timeMaxTier);
+      }
+      if (rec && score > 0) {
+        if (validNick(nickname)) {
+          try { submitOverScore(overSeq, gmode, nickname, country); } catch (e) {}
+        } else {
+          setGlobalBadge('hint', t('globalHint'));
+        }
+      }
+    } catch (err) {
+      /* v4.12.2: 부수효과 실패는 게임오버 자체를 막지 않는다 */
+      try { if (typeof console !== 'undefined' && console.warn) console.warn('[cosmo] gameOver effect failed:', err); } catch (e2) {}
     }
-    setTimeout(function () {
-      if (state === 'over') {
-        overCard.classList.add('show');
-        overCard.setAttribute('aria-hidden', 'false');
-      }
-    }, 380);
+    scheduleOverCardReveal();
   }
 
   /* =====================================================================
@@ -16872,6 +16937,7 @@
     while (acc >= STEP && guard < 5) { step(STEP, nowSec); acc -= STEP; guard++; }
     if (guard >= 5) acc = 0;
     render(nowSec);
+    gameOverWatchdog();   // v4.12.2: 게임오버 카드 표시 안전망 (예약 타이머가 막혀도 반드시 띄운다)
   }
 
   /* =====================================================================
