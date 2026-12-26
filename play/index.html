@@ -13,9 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="COSMO DROP">
 <meta name="application-name" content="COSMO DROP">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png">
 <link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="COSMO DROP">
+<meta property="og:description" content="행성을 합쳐 우주를 차지하라! COSMO DROP 무료 웹 버전.">
+<meta property="og:image" content="https://spacebar3677-creator.github.io/play/icon.png">
 <title>COSMO DROP</title>
 <style>
   /* v4.5: 밝고 귀여운 둥근 캐주얼 게임 폰트 — Fredoka(영문·숫자 500/600/700, woff 번들 19KB×3) + Jua(한글) */
@@ -4323,11 +4330,10 @@
   /* v4.12.1: 글씨체 통일(Fredoka+Jua 서브셋 번들 · HUD/배지/팝업/슬롯) · 실제 카지노급 슬롯 사운드
              · 태양 원래 크기(r 85) 유지 · 태양 모드 지구급 50% 드랍 · 태양 접촉 폭발 없음
              · 풀스크린 슬롯 COSMO(행성 10종 ×1~×10 = 50,000~1,000,000) · 기본 모드 복귀 시 진화 바 포인터 리셋 */
-  /* v4.12.3: 타이틀 시작 버튼 '플레이!' → 'PLAY!' (KO·EN 공통) · 왕관 뒤에 겹치던 타이틀 슬로건 문구 완전 삭제
-             · 슈퍼 블랙홀 N번째 발생 = COSMO 보너스 N연속 스핀 (1→1 · 2→2 · 3→3 …) · 라운드 배지(1 / 2) · 누적 총액 · 총 보너스 요약
-             · 🎯 보너스 점수 밸런스: 3개 통일 10,000(소행성 ×1)~100,000(태양 ×10) · 2개 일치 3,000~10,000 · 모두 다름 +2,000 · 마퀴 최대 +100,000
-             · 버전 4.12.3 / 41203 */
-  const GAME_VERSION = '4.12.3';
+  /* v4.12.4: 앱 아이콘을 시작화면 크레파스 아트로 교체 — 왕관 쓴 태양 + 겁먹은 3행성(토성·목성·지구)
+             · Android adaptive/legacy 런처 아이콘 + Web /play/ PWA·favicon·apple-touch — 게임 플레이·UI 변경 없음
+             · 버전 4.12.4 / 41204 */
+  const GAME_VERSION = '4.12.4';
 
   /* =====================================================================
      Helpers
