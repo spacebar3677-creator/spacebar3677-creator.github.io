@@ -3125,13 +3125,6 @@
     0%, 100% { opacity: .32; transform: scale(.72); }
     50% { opacity: 1; transform: scale(1.12); }
   }
-  .ts-slogan {
-    position: relative;
-    margin-top: 4px;
-    font-size: clamp(12.5px, 3.7vw, 15px); font-weight: 700; letter-spacing: .01em;
-    color: #ffe6a6;
-    text-shadow: 0 1.5px 0 rgba(23, 16, 43, .95), 0 0 12px rgba(255, 180, 60, .5);
-  }
   .ts-hero { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
   .ts-stage {
     position: relative;
@@ -3249,7 +3242,6 @@
   @media (max-height: 700px) {
     .ts-stage { width: min(88vw, 44vh, 310px); height: min(88vw, 44vh, 310px); }
     .ts-logo { width: min(86vw, 400px); }
-    .ts-slogan { font-size: clamp(11.5px, 3.4vw, 13px); }
     .ts-play { min-height: 54px; font-size: clamp(23px, 7.8vw, 30px); }
   }
   /* v4.9.4: 거대 블랙홀 10.0초 카운트다운 크레파스 배지 */
@@ -3350,8 +3342,8 @@
   /* =====================================================================
      v4.12.1: ☀️ 태양 모드 배지(지구급 50%) + 🎰 COSMO 풀스크린 슬롯
        · 화면 전체(100vw × 100dvh)를 채우는 딥스페이스 캐비닛 + 황금 카지노 프레임
-       · 행성 10종(TIERS 1~10 = 크기 순) 심볼 · 3개 통일 = ×1~×10 (50,000 ~ 1,000,000)
-       · 2개 일치 DOUBLE!(10,000 ~ 40,000) · 모두 다름 STAR BONUS!(+5,000)
+       · 행성 10종(TIERS 1~10 = 크기 순) 심볼 · 3개 통일 = ×1~×10 (10,000 ~ 100,000 · v4.12.3 밸런스)
+       · 2개 일치 DOUBLE!(3,000 ~ 10,000) · 모두 다름 STAR BONUS!(+2,000)
        · 글씨체 통일: Fredoka(영문·숫자) + Jua(한글 서브셋) + 굵은 잉크 외곽선
      ===================================================================== */
   #sunModeBadge {
@@ -3642,6 +3634,35 @@
     text-shadow: 0 3px 0 #17102b, 0 0 16px rgba(125, 249, 255, .7);
     font-variant-numeric: tabular-nums;
   }
+  /* v4.12.3: 슈퍼 블랙홀 연속 보너스 — 라운드 배지(1 / 2) · 누적 총액(누적 +N / TOTAL +N) · 최종 총 보너스 요약 */
+  .slot-progress { display: none; align-items: center; justify-content: center; gap: 8px; margin-bottom: 2px; }
+  .slot-progress.show { display: inline-flex; }
+  .slot-round {
+    display: inline-block; padding: 2px 10px 3px; border-radius: 999px;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif; font-weight: 800;
+    font-size: clamp(12px, 3.6vw, 15px); line-height: 1.1; letter-spacing: .02em; white-space: nowrap;
+    color: #9ff3ff; background: linear-gradient(180deg, #3b2a8a 0%, #1c1050 100%);
+    border: 2.5px solid #17102b; box-shadow: 0 2px 0 #17102b, 0 0 12px rgba(125, 249, 255, .45);
+    -webkit-text-stroke: 2.2px #17102b; paint-order: stroke fill; text-shadow: 0 1.5px 0 #17102b;
+    font-variant-numeric: tabular-nums;
+  }
+  .slot-cum {
+    display: inline-block;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif; font-weight: 800;
+    font-size: clamp(13px, 4vw, 17px); line-height: 1.1; letter-spacing: .01em; white-space: nowrap;
+    color: #ffe066; -webkit-text-stroke: 2.6px #17102b; paint-order: stroke fill;
+    text-shadow: 0 2px 0 #17102b, 0 0 12px rgba(255, 209, 102, .7);
+    font-variant-numeric: tabular-nums;
+  }
+  .slot-progress.final .slot-round {
+    color: #3a1600; background: linear-gradient(180deg, #fff3b0 0%, #ffd24d 55%, #ffab1c 100%);
+    -webkit-text-stroke: 0; text-shadow: none; box-shadow: 0 2px 0 #17102b, 0 0 16px rgba(255, 209, 102, .95);
+  }
+  .slot-progress.final .slot-cum {
+    color: #fff7c2; text-shadow: 0 2px 0 #17102b, 0 0 18px rgba(255, 209, 102, 1), 0 0 30px rgba(255, 95, 208, .6);
+    animation: slotTotalPop .36s cubic-bezier(.2, 1.7, .4, 1) both;
+  }
+  @keyframes slotTotalPop { from { transform: scale(.5); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 
   /* 하단 황금 코인 더미 */
   .slot-coins { position: absolute; left: 0; right: 0; bottom: 0; height: 31%; z-index: 1; pointer-events: none; }
@@ -3676,6 +3697,9 @@
     .slot-readout { min-height: 68px; padding-top: 2px; }
     .slot-result { min-height: 26px; }
     .slot-bonus { min-height: 26px; }
+    .slot-progress { margin-bottom: 1px; gap: 6px; }
+    .slot-round { font-size: 11.5px; padding: 1px 8px 2px; }
+    .slot-cum { font-size: 12.5px; }
     .slot-deck { min-height: 36px; }
     .slot-frame { margin-top: 10px; padding: 10px 10px; }
     .slot-crown { width: 72px; top: -24px; }
@@ -4125,7 +4149,6 @@
             <g transform="translate(14 214) scale(.72)"><path class="ts-spark ts-spark-4" d="M0 -10 Q2.2 -2.2 10 0 Q2.2 2.2 0 10 Q-2.2 2.2 -10 0 Q-2.2 -2.2 0 -10Z"/></g>
           </g>
         </svg>
-        <div class="ts-slogan notranslate" id="tsSlogan" data-i18n="titleSlogan" translate="no">우주의 패권이 당신에게 걸려있다!</div>
       </div>
       <div class="ts-hero" aria-hidden="true">
         <div class="ts-stage">
@@ -4163,11 +4186,11 @@
         </div>
       </div>
       <div class="ts-actions">
-        <button class="ts-play notranslate" id="btnTitlePlay" type="button" aria-label="플레이!" translate="no">
+        <button class="ts-play notranslate" id="btnTitlePlay" type="button" aria-label="PLAY!" translate="no">
           <span class="ts-play-ico" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 13.5c0-3.2 3.4-5.2 6.2-3.6l27 18.5c2.6 1.8 2.6 5.4 0 7.2l-27 18.5c-2.8 1.6-6.2-.4-6.2-3.6V13.5Z" fill="url(#trGradGold)" stroke="#17102b" stroke-width="6"/><path d="M25 17.5c1.8-1 4-1 5.8.2l19 13" stroke="rgba(255,255,255,.85)" stroke-width="3.2"/></svg>
           </span>
-          <span class="ts-play-txt" id="tsPlayTxt" data-i18n="titlePlay">플레이!</span>
+          <span class="ts-play-txt" id="tsPlayTxt" data-i18n="titlePlay">PLAY!</span>
         </button>
         <div class="ts-best notranslate" id="tsBest" translate="no">
           <svg viewBox="0 0 32 26" aria-hidden="true" focusable="false"><path d="M5.6 22.4 4.1 10.6c-.2-1.2 1.2-2 2.2-1.2l4.2 3.1 3.6-6.4c.6-1 2-1 2.6 0l3.6 6.4 4.2-3.1c1-.8 2.4 0 2.2 1.2l-1.5 11.8c-.1 1-1 1.8-2 1.8H7.6c-1 0-1.9-.8-2-1.8Z" fill="#ffd84d" stroke="#17102b" stroke-width="2.6" stroke-linejoin="round"/></svg>
@@ -4189,7 +4212,7 @@
     <div class="slot-cab-top">
       <div class="slot-title-wrap"><span class="slot-spark s1" aria-hidden="true"></span><span class="slot-spark s2" aria-hidden="true"></span><div class="slot-title" id="slotTitle" data-i18n="slotTitle" data-text="COSMO">COSMO</div><span class="slot-spark s3" aria-hidden="true"></span></div>
       <div class="slot-sub" id="slotSub" data-i18n="slotSub">행성 3개를 맞춰라!</div>
-      <div class="slot-marquee" id="slotMarquee" data-i18n="slotMarquee">3개 통일 ×1~×10 · 최대 +1,000,000</div>
+      <div class="slot-marquee" id="slotMarquee" data-i18n="slotMarquee">3개 통일 ×1~×10 · 최대 +100,000</div>
     </div>
 
     <div class="slot-paytable" id="slotPaytable" aria-label="배율표"></div>
@@ -4235,6 +4258,11 @@
     </div>
 
     <div class="slot-readout">
+      <!-- v4.12.3: 슈퍼 블랙홀 연속 보너스 — 라운드 배지(1 / 2 …) + 누적 총액(누적 +N / TOTAL +N) · 단일 스핀(spinsTotal 1)에서는 숨김 -->
+      <div class="slot-progress" id="slotProgress" aria-live="polite">
+        <span class="slot-round" id="slotRound"></span>
+        <span class="slot-cum" id="slotCum"></span>
+      </div>
       <div class="slot-res-row"><span class="slot-result" id="slotResult"></span><span class="slot-mult" id="slotMult"></span></div>
       <div class="slot-bonus" id="slotBonusTxt"></div>
     </div>
@@ -4295,9 +4323,11 @@
   /* v4.12.1: 글씨체 통일(Fredoka+Jua 서브셋 번들 · HUD/배지/팝업/슬롯) · 실제 카지노급 슬롯 사운드
              · 태양 원래 크기(r 85) 유지 · 태양 모드 지구급 50% 드랍 · 태양 접촉 폭발 없음
              · 풀스크린 슬롯 COSMO(행성 10종 ×1~×10 = 50,000~1,000,000) · 기본 모드 복귀 시 진화 바 포인터 리셋 */
-  /* v4.12.2: 게임오버 #overCard 중복 제거 + gameOver 방어 가드(rAF 워치독) · COSMO 보너스 한 번의 긴 스핀(릴 1.8s→3.2s→4.8s · 리치 텐션 6.3s)
-             · COSMO BONUS!/STAR BONUS! 문구 · 코인→별빛 보석 · 황금 별빛 오브 스위치 · EN 진화 바 툴팁 꼬리 겹침 수정 · 버전 4.12.2 / 41202 */
-  const GAME_VERSION = '4.12.2';
+  /* v4.12.3: 타이틀 시작 버튼 '플레이!' → 'PLAY!' (KO·EN 공통) · 왕관 뒤에 겹치던 타이틀 슬로건 문구 완전 삭제
+             · 슈퍼 블랙홀 N번째 발생 = COSMO 보너스 N연속 스핀 (1→1 · 2→2 · 3→3 …) · 라운드 배지(1 / 2) · 누적 총액 · 총 보너스 요약
+             · 🎯 보너스 점수 밸런스: 3개 통일 10,000(소행성 ×1)~100,000(태양 ×10) · 2개 일치 3,000~10,000 · 모두 다름 +2,000 · 마퀴 최대 +100,000
+             · 버전 4.12.3 / 41203 */
+  const GAME_VERSION = '4.12.3';
 
   /* =====================================================================
      Helpers
@@ -4461,6 +4491,10 @@
   const slotHintEl = document.getElementById('slotHint');
   const slotResultEl = document.getElementById('slotResult');
   const slotBonusTxtEl = document.getElementById('slotBonusTxt');
+  /* v4.12.3 refs: 연속 보너스 라운드 배지 · 누적 총액 */
+  const slotProgressEl = document.getElementById('slotProgress');
+  const slotRoundEl = document.getElementById('slotRound');
+  const slotCumEl = document.getElementById('slotCum');
   const slotReelCvs = ['slotReel0', 'slotReel1', 'slotReel2'].map(function (id) { return document.getElementById(id); });
   const slotCellEls = ['slotCell0', 'slotCell1', 'slotCell2'].map(function (id) { return document.getElementById(id); });
   const slotFxCanvas = document.getElementById('slotFxCanvas');
@@ -4672,8 +4706,7 @@
       hint: '좌우로 움직여 손을 떼면 드롭!',
       hintRush: '3초 안에 떨어뜨려! 0초면 자동 낙하',
       overTitle: 'GAME OVER',
-      titlePlay: '플레이!',
-      titleSlogan: '우주의 패권이 당신에게 걸려있다!',
+      titlePlay: 'PLAY!',
       record: '신기록!',
       overPlanetLbl: '최고 행성',
       retry: '다시 도전',
@@ -4711,11 +4744,13 @@
       slotTitle: 'COSMO',
       slotSub: '행성 3개를 맞춰라!',
       slotSkip: '탭하여 스킵',
-      slotMarquee: '3개 통일 ×1~×10 · 최대 +1,000,000',
+      slotMarquee: '3개 통일 ×1~×10 · 최대 +100,000',
       slotSubCosmoBonus: '코스모 보너스!',
       slotSubPair: '2개 일치!',
       slotSubCosmic: '별빛 보너스!',
       slotSubTriple: function (name, mult) { return '코스모 보너스! ' + name + ' ×' + mult; },
+      slotCum: function (s) { return '누적 +' + s; },
+      slotTotal: function (s) { return '총 보너스 +' + s; },
       baseModePop: '기본 모드!',
       neutronTag: '0.3%! 중성자별',
       neutronPop: '중성자별! x2 파워!',
@@ -4912,7 +4947,6 @@
       hintRush: 'Drop within 3s — auto-drops at 0',
       overTitle: 'GAME OVER',
       titlePlay: 'PLAY!',
-      titleSlogan: 'Rule the Galaxy!',
       record: 'New Record!',
       overPlanetLbl: 'Best Planet',
       retry: 'Play Again',
@@ -4950,11 +4984,13 @@
       slotTitle: 'COSMO',
       slotSub: 'MATCH 3 PLANETS!',
       slotSkip: 'TAP TO SKIP',
-      slotMarquee: 'MATCH 3 · ×1~×10 · UP TO +1,000,000',
+      slotMarquee: '3-Match ×1~×10 · Max +100,000',
       slotSubCosmoBonus: 'COSMO BONUS!',
       slotSubPair: '2 IN A ROW!',
       slotSubCosmic: 'STAR BONUS!',
       slotSubTriple: function (name, mult) { return 'COSMO BONUS! ' + name + ' ×' + mult; },
+      slotCum: function (s) { return 'TOTAL +' + s; },
+      slotTotal: function (s) { return 'TOTAL BONUS +' + s; },
       baseModePop: 'BASE MODE!',
       neutronTag: '0.3%! Neutron Star',
       neutronPop: 'NEUTRON STAR! 2x!',
@@ -11002,7 +11038,8 @@
     triggerHitstop(SUPER_COLLIDE_HITSTOP, mx, my);
     sfxSupernova();
     haptic(HAPTIC_SUPERNOVA);
-    /* 10.0초 거대 블랙홀 출현 (화면 중앙) */
+    /* 10.0초 거대 블랙홀 출현 (화면 중앙) — v4.12.3: 슈퍼 블랙홀 발생 횟수 +1 (= 이번 판 보너스 연속 스핀 수) */
+    superBlackHoleCount++;
     giantHole = {
       x: WORLD_W / 2, y: (DEAD_Y + WORLD_H) / 2, t: 0, dur: GIANT_HOLE_DUR, R: GIANT_HOLE_R, disk: GIANT_HOLE_DISK,
       spin: 0, born: 0, list: [], absorbed: 0, gainTotal: 0, autoT: 0.32
@@ -11330,22 +11367,23 @@
   const SUN_DROP_TIERS = [6, 7];            // 태양 모드 드랍 풀: 지구(EARTH 6) · 해왕성(7) — 50% 크기로 드랍
   const SUN_DROP_WEIGHTS = [58, 42];        // 지구 58% · 해왕성 42% (50% 크기라 토성 이상은 합체로만 등장)
   /* v4.12.1: 🎰 풀스크린 슬롯 — 심볼 = 게임 행성 10종(소행성 1 ~ 태양 10 = 크기 순 = tier 순)
-     · 3개 통일(트리플): 크기 순 ×1 ~ ×10 · 50,000(소행성 ×1) → 1,000,000(태양 ×10, COSMO BONUS!)
-     · 2개 일치(DOUBLE!): tier 별 10,000 ~ 40,000 (항상 50,000 미만)
-     · 모두 다름(STAR BONUS!): +5,000 */
+     · 3개 통일(트리플): 크기 순 ×1 ~ ×10 · 10,000(소행성 ×1) → 100,000(태양 ×10, COSMO BONUS!)   [v4.12.3 밸런스]
+     · 2개 일치(DOUBLE!): tier 별 3,000 ~ 10,000 비례 (같은 tier 3개 통일보다 낮음)
+     · 모두 다름(STAR BONUS!): +2,000 */
   const SLOT_SYMBOLS = TIERS.slice(1).map(function (tr, i) {
     return { id: 'p' + (i + 1), tier: i + 1, mult: i + 1, ko: tr.name, en: ['Asteroid', 'Moon', 'Mercury', 'Mars', 'Venus', 'Earth', 'Neptune', 'Saturn', 'Jupiter', 'Sun'][i] };
   });
-  const SLOT_TRIPLE_BONUS = [0, 50000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000];
-  const SLOT_PAIR_MIN = 10000;              // 2개 일치 최소 (소행성)
-  const SLOT_PAIR_MAX = 40000;              // 2개 일치 최대 (태양) — 항상 3개 통일 최소(50,000) 미만
-  const SLOT_BONUS_COSMIC = 5000;           // 모두 다름 STAR BONUS! +5,000
+  /* v4.12.3: 🎯 보너스 점수 밸런스 — 일반 행성 머지·피버가 의미 있도록 보상표 조정 (소행성 ×1 10,000 → 태양 ×10 100,000) */
+  const SLOT_TRIPLE_BONUS = [0, 10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000];
+  const SLOT_PAIR_MIN = 3000;               // 2개 일치 최소 (소행성) — v4.12.3 밸런스
+  const SLOT_PAIR_MAX = 10000;              // 2개 일치 최대 (태양) — 같은 tier 3개 통일보다 낮음 (비례)
+  const SLOT_BONUS_COSMIC = 2000;           // 모두 다름 STAR BONUS! +2,000 — v4.12.3 밸런스
   const SLOT_STOP_T = [1.80, 3.20, 4.80];   // v4.12.2: 릴 1·2·3 순차 정지 — 길어진 한 번의 스핀 (1.8s → 3.2s → 4.8s)
   const SLOT_TENSION_EXTRA = 3.10;          // v4.12.2: 1·2번 일치 리치 — 3번 릴이 6.3초까지 길게 감속 (3.2s + 3.1s)
   const SLOT_TENSION_T = SLOT_STOP_T[1] + SLOT_TENSION_EXTRA;
   const SLOT_INTRO_T = 0.30;                // 슬롯 등장 → 자동 스핀 시작 (탭하면 즉시 시작)
   const SLOT_LOOPS = [4.2, 5.4, 6.8];       // v4.12.2: 길어진 스핀에 맞춘 릴별 회전 바퀴 수
-  const SLOT_ROLL_DUR = { jackpot: 1.55, pair: 1.05, cosmic: 0.95 };   // 점수 카운트업 롤러 (초) — +1,000,000 까지 빠르게
+  const SLOT_ROLL_DUR = { jackpot: 1.55, pair: 1.05, cosmic: 0.95 };   // 점수 카운트업 롤러 (초) — +100,000 까지 빠르게 (v4.12.3 밸런스)
   const SLOT_RESULT_DUR = { jackpot: 2.85, pair: 2.05, cosmic: 1.85 }; // 축하 퍼포먼스 (탭하면 즉시 종료)
   const SLOT_BULB_N = 36;                   // 마퀴 전구 개수 (화면 둘레 전체)
 
@@ -11354,6 +11392,9 @@
   let slotForcedReels = null;               // 자동 검증용 — 다음 startSlotBonus 의 릴 결과 강제
   let slotBonusCount = 0;
   let slotLastResult = null;
+  /* v4.12.3: 한 판 내 슈퍼 블랙홀 발생 횟수 = 연속 보너스 스핀 수 (1번째 1스핀 · 2번째 2스핀 · 3번째 3스핀 …) */
+  let superBlackHoleCount = 0;
+  let slotSession = null;                   // { spinsTotal, spinIndex, total, baseTotal, currentShown, results: [] }
   let slotBulbEls = [];
   let slotFx = [];                          // v4.12.0: 슬롯 축하 컨페티 (오버레이 위 전용 캔버스 입자)
   let slotTickAt = 0, slotBulbLastAt = -1, slotLayoutKey = '';
@@ -11403,7 +11444,7 @@
   function slotRewardFor(reels) {
     const a = reels[0], b = reels[1], c = reels[2];
     if (a === b && b === c) {
-      /* v4.12.1: 3개 통일 — 행성 크기 순 ×1~×10 · 50,000(소행성) → 1,000,000(태양, COSMO BONUS!) */
+      /* v4.12.1: 3개 통일 — 행성 크기 순 ×1~×10 (v4.12.3 밸런스: 10,000(소행성) → 100,000(태양, COSMO BONUS!)) */
       const sym = SLOT_SYMBOLS[slotMod(a, SLOT_SYMBOLS.length)];
       const tier = sym ? sym.tier : 1;
       return { type: 'jackpot', tier: tier, mult: tier, title: 'COSMO BONUS!', bonus: SLOT_TRIPLE_BONUS[tier], subKey: tier >= 10 ? 'slotSubCosmoBonus' : 'slotSubPair' };
@@ -11416,10 +11457,10 @@
     return { type: 'cosmic', tier: 0, mult: 0, title: 'STAR BONUS!', bonus: SLOT_BONUS_COSMIC, subKey: 'slotSubCosmic' };
   }
 
-  /* v4.12.1: 2개 일치 보상 — 행성 tier 별 10,000 ~ 40,000 (1,000 단위 · 항상 3개 통일 최소 50,000 미만) */
+  /* v4.12.3: 2개 일치 보상 — 행성 tier 별 3,000 ~ 10,000 비례 (100 단위 반올림 · 같은 tier 3개 통일보다 낮음) */
   function slotPairBonus(tier) {
     const k = (clamp(tier, 1, 10) - 1) / 9;
-    return Math.round((SLOT_PAIR_MIN + (SLOT_PAIR_MAX - SLOT_PAIR_MIN) * k) / 1000) * 1000;
+    return Math.round((SLOT_PAIR_MIN + (SLOT_PAIR_MAX - SLOT_PAIR_MIN) * k) / 100) * 100;
   }
 
   function slotWinMask(reels) {
@@ -11507,8 +11548,36 @@
     }
   }
 
+  /* v4.12.3: 슈퍼 블랙홀 연속 보너스 진행 UI — 라운드 배지(1 / 2 …) + 누적 총액(누적 +N / TOTAL +N)
+     · spinsTotal === 1 이면 숨김(기존 단일 스핀 화면 그대로)
+     · 마지막 스핀 카운트업이 끝나면 final=true → '총 보너스 +N' / 'TOTAL BONUS +N' 요약 팝 */
+  function updateSlotProgress(final) {
+    if (!slotProgressEl) return;
+    const ss = slotSession;
+    const multi = !!(ss && ss.spinsTotal >= 2);
+    slotProgressEl.classList.toggle('show', multi);
+    slotProgressEl.classList.toggle('final', !!(multi && final));
+    if (!multi) {
+      if (slotRoundEl) slotRoundEl.textContent = '';
+      if (slotCumEl) slotCumEl.textContent = '';
+      return;
+    }
+    if (slotRoundEl) slotRoundEl.textContent = ss.spinIndex + ' / ' + ss.spinsTotal;
+    const roundBonus = Math.max(0, ss.total - ss.baseTotal);
+    const shown = clamp(ss.currentShown || 0, 0, roundBonus);
+    if (slotCumEl) slotCumEl.textContent = final ? tf('slotTotal', fmt(ss.total)) : tf('slotCum', fmt(ss.baseTotal + shown));
+  }
+
   function startSlotBonus(forcedReels) {
     if (slotBonus) return false;
+    /* v4.12.3: 슈퍼 블랙홀 N번째 발생 → COSMO 보너스 N연속 스핀 세션 (1번째 1스핀 · 2번째 2스핀 · 3번째 3스핀 …) */
+    if (!slotSession) {
+      const totalSpins = Math.max(1, superBlackHoleCount | 0);
+      slotSession = { spinsTotal: totalSpins, spinIndex: 0, total: 0, baseTotal: 0, currentShown: 0, results: [] };
+    }
+    slotSession.spinIndex = Math.min(slotSession.spinsTotal, slotSession.spinIndex + 1);
+    slotSession.baseTotal = slotSession.total;
+    slotSession.currentShown = 0;
     const forced = Array.isArray(forcedReels) ? forcedReels : slotForcedReels;
     slotForcedReels = null;
     const n = SLOT_SYMBOLS.length;
@@ -11528,12 +11597,13 @@
       startPos: startPos, targetPos: targetPos, pos: startPos.slice(), prevPos: startPos.slice(), speed: [0, 0, 0],
       stopped: [false, false, false], stopFx: [0, 0, 0], lastFloor: [Math.floor(startPos[0]), Math.floor(startPos[1]), Math.floor(startPos[2])],
       tensionStarted: false, tensionTickT: 0, result: null, resultT: 0, rollDur: 1, resultDur: 1,
-      bonusShown: 0, coinT: 0, confettiT: 0, fanfareT: 0, fanfareIdx: 0, tapSkipped: false
+      bonusShown: 0, coinT: 0, confettiT: 0, fanfareT: 0, fanfareIdx: 0, tapSkipped: false, finalShown: false
     };
     if (slotResultEl) { slotResultEl.textContent = ''; slotResultEl.className = 'slot-result'; }
     if (slotMultEl) { slotMultEl.textContent = ''; slotMultEl.className = 'slot-mult'; }
     if (slotBonusTxtEl) slotBonusTxtEl.textContent = '';
     if (slotSubEl) slotSubEl.textContent = t('slotSub');
+    updateSlotProgress(false);   // v4.12.3: 라운드 배지(1 / 2 …) + 누적 총액 갱신 (단일 스핀은 숨김)
     if (slotMachineEl) slotMachineEl.className = 'slot-machine';
     if (slotBulbsEl) slotBulbsEl.className = 'slot-bulbs intro';
     if (slotDeckEl) slotDeckEl.className = 'slot-deck';
@@ -11612,6 +11682,16 @@
     else { sfxSlotCosmic(); haptic([12, 18]); }
     slotLastResult = { type: res.type, title: res.title, bonus: res.bonus, mult: res.mult || 0, tier: res.tier || 0, reels: sb.reels.slice(), nearMiss: sb.nearMiss };
     slotBonusCount++;
+    /* v4.12.3: 이번 스핀 보상을 세션 누적 총액에 합산 · 결과 기록 · 마지막 스핀이면 총 보너스 요약을 위해 결과 홀드 +0.55s */
+    if (slotSession) {
+      slotSession.total = slotSession.baseTotal + res.bonus;
+      slotSession.currentShown = 0;
+      slotSession.results.push({ type: res.type, title: res.title, bonus: res.bonus, mult: res.mult || 0, tier: res.tier || 0 });
+      if (slotSession.spinsTotal >= 2 && slotSession.spinIndex >= slotSession.spinsTotal) {
+        sb.resultDur = (SLOT_RESULT_DUR[res.type] || 2.0) + 0.55;
+      }
+      updateSlotProgress(false);
+    }
   }
 
   function skipSlotSpin() {
@@ -11630,7 +11710,7 @@
     const sb = slotBonus; if (!sb) return;
     if (sb.phase === 'intro') { beginSlotSpin(); return; }
     if (sb.phase === 'spin' || sb.phase === 'tension') { skipSlotSpin(); return; }
-    if (sb.phase === 'result') { finishSlotBonus(); }
+    if (sb.phase === 'result') { advanceSlotOrFinish(); }   // v4.12.3: 남은 스핀 있으면 다음 스핀, 마지막이면 종료
   }
 
   function updateSlotBonus(dt) {
@@ -11692,6 +11772,7 @@
         sb.bonusShown = shown;
         if (slotBonusTxtEl) slotBonusTxtEl.textContent = '+' + fmt(shown);
         sfxSlotCountTick(k);   // v4.12.1: +0 → +보너스 카운트업 틱 (상승하는 '티티티틱')
+        if (slotSession) { slotSession.currentShown = shown; updateSlotProgress(false); }   // v4.12.3: 누적 총액도 함께 카운트업
       }
       sb.confettiT -= dt;
       if (sb.confettiT <= 0) {
@@ -11708,13 +11789,37 @@
         sb.fanfareT -= dt;
         if (sb.fanfareT <= 0 && sb.fanfareIdx < 8) { sb.fanfareT = 0.12; sfxSlotFanNote(sb.fanfareIdx++); }   // v4.12.1: 3중 벨 링 + 브라스 팡파르 8연타
       }
-      if (sb.resultT >= sb.resultDur) finishSlotBonus();
+      /* v4.12.3: 카운트업 완료 → 최종 스핀이면 총 보너스 요약 팝(총 보너스 +N / TOTAL BONUS +N) */
+      if (!sb.finalShown && sb.resultT >= sb.rollDur + 0.12) {
+        sb.finalShown = true;
+        if (slotSession && slotSession.spinsTotal >= 2 && slotSession.spinIndex >= slotSession.spinsTotal) {
+          slotSession.currentShown = sb.result.bonus;
+          updateSlotProgress(true);
+          spawnSlotOverlayConfetti(sb.result.type, true);
+          flash = Math.max(flash, 0.32); shakeMag = Math.max(shakeMag, 9); haptic([16, 20, 34]);
+        }
+      }
+      if (sb.resultT >= sb.resultDur) advanceSlotOrFinish();   // v4.12.3: 남은 스핀 있으면 다음 스핀, 마지막이면 기본 모드 복귀
     }
+  }
+
+  /* v4.12.3: 결과 종료 → 남은 스핀이 있으면 오버레이·누적을 유지한 채 다음 스핀 시작, 마지막 스핀이면 기본 모드 복귀 */
+  function advanceSlotOrFinish() {
+    if (!slotBonus) return;
+    if (slotSession && slotSession.spinIndex < slotSession.spinsTotal) {
+      slotBonus = null;
+      slotFx = [];
+      if (slotFxCanvas) { const gx = slotFxCanvas.getContext('2d'); if (gx) gx.clearRect(0, 0, slotFxCanvas.width, slotFxCanvas.height); }
+      startSlotBonus();   // 같은 세션 — spinIndex +1 · 오버레이 유지 · baseTotal = 지금까지 누적
+      return;
+    }
+    finishSlotBonus();
   }
 
   function finishSlotBonus() {
     if (!slotBonus) return;
     slotBonus = null;
+    slotSession = null;   // v4.12.3: 보너스 세션 종료 — superBlackHoleCount 는 유지(다음 슈퍼 블랙홀에서 이어서 증가)
     slotFx = [];
     if (slotFxCanvas) { const gx = slotFxCanvas.getContext('2d'); if (gx) gx.clearRect(0, 0, slotFxCanvas.width, slotFxCanvas.height); }
     if (slotOverlayEl) { slotOverlayEl.classList.remove('show'); slotOverlayEl.setAttribute('aria-hidden', 'true'); }
@@ -11723,6 +11828,9 @@
     if (slotResultEl) { slotResultEl.className = 'slot-result'; slotResultEl.textContent = ''; }
     if (slotMultEl) { slotMultEl.className = 'slot-mult'; slotMultEl.textContent = ''; }
     if (slotBonusTxtEl) slotBonusTxtEl.textContent = '';
+    if (slotProgressEl) slotProgressEl.classList.remove('show', 'final');
+    if (slotRoundEl) slotRoundEl.textContent = '';
+    if (slotCumEl) slotCumEl.textContent = '';
     if (slotSubEl) slotSubEl.textContent = t('slotSub');
     if (slotDeckEl) slotDeckEl.className = 'slot-deck';
     if (slotLeverEl) slotLeverEl.classList.remove('pull');
@@ -12033,7 +12141,7 @@
     noiseBurst(0.018, { vol: v * 0.6, type: 'highpass', f0: 5200, f1: 8200 });
   }
   function sfxSlotCountTick(k) {
-    /* 점수 카운트업 롤러 틱 — +0 → +1,000,000 까지 빠르게 상승하는 '티티티틱' */
+    /* 점수 카운트업 롤러 틱 — +0 → +100,000 까지 빠르게 상승하는 '티티티틱' (v4.12.3 밸런스) */
     const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     if (now - slotCountTickAt < 46) return;
     slotCountTickAt = now;
@@ -16566,12 +16674,16 @@
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
     /* v4.12.0: 카지노 슬롯 보너스·태양 모드 초기화 (오버레이 닫기 · 기본 드랍 풀) */
     slotBonus = null; slotForcedReels = null; slotBonusCount = 0; slotLastResult = null; slotFx = [];
+    slotSession = null; superBlackHoleCount = 0;   // v4.12.3: 새 게임(타이틀 PLAY · 다시 도전 · 재시작) — 슈퍼 블랙홀 카운트·보너스 세션 초기화
     if (slotFxCanvas) { const gxf = slotFxCanvas.getContext('2d'); if (gxf) gxf.clearRect(0, 0, slotFxCanvas.width, slotFxCanvas.height); }
     if (slotOverlayEl) { slotOverlayEl.classList.remove('show'); slotOverlayEl.setAttribute('aria-hidden', 'true'); }
     if (slotMachineEl) slotMachineEl.className = 'slot-machine';
     if (slotBulbsEl) slotBulbsEl.className = 'slot-bulbs';
     if (slotResultEl) { slotResultEl.className = 'slot-result'; slotResultEl.textContent = ''; }
     if (slotBonusTxtEl) slotBonusTxtEl.textContent = '';
+    if (slotProgressEl) slotProgressEl.classList.remove('show', 'final');
+    if (slotRoundEl) slotRoundEl.textContent = '';
+    if (slotCumEl) slotCumEl.textContent = '';
     for (let si = 0; si < 3; si++) if (slotCellEls[si]) slotCellEls[si].classList.remove('win');
     solarDropMode = false; updateSunModeBadge();
     evoPointerReset = false;   // v4.12.1: 새 게임/리셋 — 진화 바 포인터 기본 동작
@@ -17092,9 +17204,15 @@
           pos: slotBonus.pos.map(function (v) { return Math.round(v * 100) / 100; }), speed: slotBonus.speed.map(function (v) { return Math.round(v * 10) / 10; }),
           stopFx: slotBonus.stopFx.map(function (v) { return Math.round(v * 1000) / 1000; }), tapSkipped: !!slotBonus.tapSkipped } : null,
         slotBonusCount: slotBonusCount, slotLastResult: slotLastResult ? { type: slotLastResult.type, title: slotLastResult.title, bonus: slotLastResult.bonus, mult: slotLastResult.mult || 0, tier: slotLastResult.tier || 0, reels: slotLastResult.reels.slice(), nearMiss: slotLastResult.nearMiss } : null,
+        /* v4.12.3: 한 판 내 슈퍼 블랙홀 발생 횟수(=연속 스핀 수) · 보너스 세션 진행 */
+        superBlackHoleCount: superBlackHoleCount,
+        slotSession: slotSession ? { spinsTotal: slotSession.spinsTotal, spinIndex: slotSession.spinIndex, total: slotSession.total, baseTotal: slotSession.baseTotal, currentShown: slotSession.currentShown || 0, results: slotSession.results.slice() } : null,
         slotDom: { overlay: !!(slotOverlayEl && slotOverlayEl.classList.contains('show')), machineClass: slotMachineEl ? slotMachineEl.className : '',
           resultText: slotResultEl ? slotResultEl.textContent : '', bonusText: slotBonusTxtEl ? slotBonusTxtEl.textContent : '', subText: slotSubEl ? slotSubEl.textContent : '',
           hintText: slotHintEl ? slotHintEl.textContent : '', titleText: slotTitleEl ? slotTitleEl.textContent : '',
+          /* v4.12.3: 연속 보너스 라운드 배지 · 누적 총액 · 최종 요약 상태 */
+          roundText: slotRoundEl ? slotRoundEl.textContent : '', cumText: slotCumEl ? slotCumEl.textContent : '',
+          progressShown: !!(slotProgressEl && slotProgressEl.classList.contains('show')), progressFinal: !!(slotProgressEl && slotProgressEl.classList.contains('final')),
           cellWin: slotCellEls.map(function (c) { return !!(c && c.classList.contains('win')); }),
           bulbsMode: slotBulbsEl ? slotBulbsEl.className : '', bulbsOn: slotBulbEls.filter(function (b) { return b.classList.contains('on'); }).length,
           bulbCount: slotBulbEls.length,
