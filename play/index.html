@@ -3822,8 +3822,12 @@
      v4.11.4: 태양 탄생 시 SOLAR NOVA 대상 = 지구보다 작은 행성(tier 1~5) 중 태양에 실제 접촉한 행성만 폭파
               (떨어진 tier 1~5 는 생존 · tier 6~9 는 접촉 여부와 상관없이 생존 + SOLAR SHRINK -58% 만 · 다른 태양은 이진성 시퀀스 우선)
               + 태양 소멸(SOLAR BURN): 플레이어가 새로 드랍한 신생 행성(tier 1~9)이 기존 태양(tier 10)에 떨어지면 즉시 폭파
-              (점수 tier×300 · '태양 소멸!' / 'SOLAR BURN!' · 황금/주황 폭발 파편 + 미세 흔들림 + 피버 게이지 연동 · 일반 행성 접촉은 폭발 없음) */
-  const GAME_VERSION = '4.11.4';
+              (점수 tier×300 · '태양 소멸!' / 'SOLAR BURN!' · 황금/주황 폭발 파편 + 미세 흔들림 + 피버 게이지 연동 · 일반 행성 접촉은 폭발 없음)
+     v4.11.5: 폭발 효과 글자 6단계 통일 (KO · EN 동일) — ① 작은 폭발 'boom' ② 큰 폭발 'BOOM!' ③ 연쇄 폭발 'WOW!'
+              ④ 멀티 폭발 'KABOOM!' ⑤ 태양 등장 'SUPERNOVA!' ⑥ 태양 2개 합체 → 초대형 블랙홀 진입 'HYPERNOVA!'
+              (안내 제목 문구 · 압축 'ZIP!' · 피버 'x2!' 는 그대로)
+              + i18n giantPop POP! → BOOM! · comicExclaim(kind, ti, comboN, multiN) 5단계 통일 · merge 팝업은 합체 결과 tier 기준 */
+  const GAME_VERSION = '4.11.5';
 
   /* =====================================================================
      Helpers
@@ -4211,7 +4215,7 @@
       burnPop: '태양 소멸!',
       chainFusePop: function (n) { return '연쇄 융합! ' + n; },
       supernovaBlast: '초신성 대폭발!',
-      giantPop: 'POP!',
+      giantPop: 'BOOM!',
       neutronTag: '0.3%! 중성자별',
       neutronPop: '중성자별! x2 파워!',
       timerUnit: '초',
@@ -4440,7 +4444,7 @@
       burnPop: 'SOLAR BURN!',
       chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
-      giantPop: 'POP!',
+      giantPop: 'BOOM!',
       neutronTag: '0.3%! Neutron Star',
       neutronPop: 'NEUTRON STAR! 2x!',
       timerUnit: 's',
@@ -9962,7 +9966,7 @@
     /* 크레파스 팝업: KO '파괴! +2,800' / EN 'BREAK! +2,800' */
     addPopup(x, y - t.r * 0.35, tf('breakPop', fmt(gain)), '#fff3a8', 26, 1.25, {
       burst: true, kind: 'break', tier: 4, glow: '#ff9f1c', deep: '#4a0a1c',
-      sparks: 14, ring: true, comboN: combo, comicPal: 3, exclaim: 'BOOM!', fill: 0.72
+      sparks: 14, ring: true, comboN: combo, comicPal: 3, fill: 0.72
     });
     /* 묵직한 파괴 팝 사운드 + 햅틱 [18,15,28] (SUPER SUN 등 다른 메인 진동이 있으면 생략) */
     sfxShockBreak();
@@ -10077,7 +10081,7 @@
     if (chainActive) { chainDestroyCount++; chainFusionAdd(chainValueOf(tier), 1, x, y); }
     addPopup(x, y - s.r * 0.6, t('burnPop'), '#ffe8a3', 20, 0.95, {
       burst: true, kind: 'burn', tier: Math.min(5, Math.max(2, Math.round(tier / 2) + 1)), glow: '#ff9f1c', deep: '#4a1a00',
-      sparks: 10, ring: true, comboN: combo, comicPal: 3, exclaim: 'BURN!', fill: 0.56
+      sparks: 10, ring: true, comboN: combo, comicPal: 3, fill: 0.56
     });
     flash = Math.max(flash, 0.14);
     shakeMag = Math.max(shakeMag, 4);
@@ -10178,7 +10182,7 @@
     triggerHitstop(0.03, sx, sy);
     addPopup(sx, sy - newSun.r * 1.05, t('novaPop'), '#fff3a8', 26, 1.3, {
       burst: true, kind: 'nova', tier: 5, glow: '#ff9f1c', deep: '#4a1a00',
-      sparks: 14, ring: true, comboN: combo, comicPal: 3, exclaim: 'BOOM!', fill: 0.82
+      sparks: 14, ring: true, comboN: combo, comicPal: 3, multiN: cleared, fill: 0.82
     });
     sfxShockBreak();
     haptic(HAPTIC_SHOCKBREAK);
@@ -10307,7 +10311,7 @@
     if (newTier >= 8) triggerHitstop(0.022, nb.x, nb.y);
     addPopup(nb.x, nb.y - rr * 0.5, tf('chainFusePop', tierName(newTier)), '#fff3a8', 26, 1.3, {
       burst: true, kind: 'chainFuse', tier: newTier >= 10 ? 5 : Math.min(5, Math.max(2, Math.round(newTier / 2) + 1)),
-      glow: '#ffd166', deep: '#2a0a4a', sparks: 14, ring: true, comboN: endCombo, comicPal: 6, exclaim: 'FUSE!', fill: 0.8
+      glow: '#ffd166', deep: '#2a0a4a', sparks: 14, ring: true, comboN: endCombo, comicPal: 6, fill: 0.8
     });
     sfxChainFusion();                          // tone/noiseBurst · sfxGate('chainFusion') 60ms · 3보이스 (상한 12)
     haptic(HAPTIC_CHAINFUSE);                  // 기존 haptic 스팸 스로틀 준수
@@ -10350,7 +10354,7 @@
     showBanner(t('superSun'), '#ffe08a', 1.9, 34, { kind: 'supersun', tier: 10 });
     addPopup(mx, my - (TIERS[nt] ? TIERS[nt].r * 0.35 : 30), t('superSun'), '#fff3a8', 32, 1.5, {
       burst: true, kind: 'supersun', tier: 5, glow: '#ffd166', deep: '#4a1a00',
-      sparks: 14, ring: true, comboN: combo, comicPal: 5, exclaim: 'BOOM!', fill: 0.95
+      sparks: 14, ring: true, comboN: combo, comicPal: 5, fill: 0.95
     });
     spawnSunRays(mx, my);
     spawnStardust(mx, my, 10);
@@ -10453,7 +10457,7 @@
     showBanner(t('supernovaBlast'), '#ffe08a', 2.0, 30, { kind: 'supernova', tier: 10 });
     addPopup(mx, my - 46, t('supernovaBlast'), '#fff3a8', 34, 1.7, {
       burst: true, kind: 'supernova', tier: 5, glow: '#ffd166', deep: '#4a1a00',
-      sparks: 16, ring: true, comboN: combo, comicPal: 5, exclaim: 'BOOM!', fill: 0.95
+      sparks: 16, ring: true, comboN: combo, comicPal: 5, fill: 0.95
     });
     addScorePopup(mx, my + 12, gain, 28, 1.45, { boost: 1, fill: 0.94 });
     /* 화이트/골드 충격파 링 + 화염/별가루 파티클 대량 폭발 */
@@ -10977,7 +10981,7 @@
     const ti = opts && opts.tier !== undefined ? opts.tier : -1;
     const comboN = (opts && opts.comboN) || 0;
     const comicPal = opts && opts.comicPal !== undefined ? opts.comicPal : comicPaletteFor(kind, ti, comboN);
-    const exclaim = opts && opts.exclaim !== undefined ? opts.exclaim : (burst ? comicExclaim(kind, ti, comboN) : '');
+    const exclaim = opts && opts.exclaim !== undefined ? opts.exclaim : (burst ? comicExclaim(kind, ti, comboN, (opts && opts.multiN) || 0) : '');
     const spikes = burst ? comicSpikeCount(ti, comboN) : 0;
     popups.push({
       x: px, y: py, vy: burst ? -78 : -48, life: 0, max: du || 0.9, text: text, color: color, size: size,
@@ -11038,10 +11042,15 @@
     const sz = Math.round((size + ti * 1.4 + boost * 6) * 10) / 10;
     const du = (dur || 0.85) + ti * 0.055 + boost * 0.2;
     const fv = extra.fever !== undefined ? !!extra.fever : feverT > 0;
+    /* v4.11.5: 폭발 효과 글자 5단계 — 호출부가 boomKind/boomTier/comboN/multiN 을 주면 그 기준, 아니면 점수 티어 기준 */
+    const bkind = extra.kind || 'score';
+    const exc = extra.exclaim !== undefined ? extra.exclaim
+      : comicExclaim(extra.boomKind || bkind, extra.boomTier !== undefined ? extra.boomTier : ti, extra.comboN || 0, extra.multiN || 0);
     addPopup(x, y, text, T.fill, sz, du, {
-      burst: true, kind: extra.kind || 'score', tier: ti, glow: T.glow, deep: T.deep,
+      burst: true, kind: bkind, tier: ti, glow: T.glow, deep: T.deep,
       sparks: Math.min(10, T.sparks + (boost >= 0.8 ? 1 : 0)),
       ring: T.ring, rainbow: !!T.rainbow, fever: fv,
+      exclaim: exc,
       fill: extra.fill || 0
     });
     if (extra.fill >= 0.78) {
@@ -11201,7 +11210,7 @@
       const cx = WORLD_W / 2, cy = 205;
       addPopup(cx, cy, tf('holePlus', n), '#e8d8ff', 22, 1.2, {
         burst: true, kind: 'holeplus', tier: 4, glow: '#b388ff', deep: '#2a0a4a',
-        sparks: 8, ring: true, comboN: 0, comicPal: 5, exclaim: 'BOOM!'
+        sparks: 8, ring: true, comboN: 0, comicPal: 5
       });
       spawnRing(cx, cy, 22, '#c9a8ff', 4, 0.55);
       spawnScoreSparks(cx, cy, 10, '#c9a8ff', 4);
@@ -11326,7 +11335,7 @@
     }
     if (particles.length > 560) particles.splice(0, particles.length - 560);
     /* 대형 임팩트 배너 KO '중성자별 출현!' / EN 'PULSAR!' */
-    showBanner(t('neutronArrival'), '#e8fbff', 2.1, 34, { kind: 'neutronArrival', tier: 5, comicPal: 0, exclaim: 'PULSAR!' });
+    showBanner(t('neutronArrival'), '#e8fbff', 2.1, 34, { kind: 'neutronArrival', tier: 5, comicPal: 0 });
     sfxNeutronArrivalBurst();
     haptic([34, 20, 58, 20, 42]);
   }
@@ -11860,7 +11869,7 @@
 
     spawnBurst(mx, my, nt, 12 + nt * 2);
     spawnRing(mx, my, TIERS[nt].r * 0.72, TIERS[nt].glow, 2.6, 0.45);
-    addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0, fill: Math.min(0.94, 0.38 + nt * 0.056) });
+    addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0, fill: Math.min(0.94, 0.38 + nt * 0.056), boomKind: superSun ? 'supersun' : 'merge', boomTier: nt, comboN: combo });
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
     /* v4.9.5: 지구급 이상(pairTier >= 6) 같은 행성 2개 합체 → 붙어 있는 더 큰 행성 1개 충격파 파괴
@@ -11939,10 +11948,10 @@
       /* 만화 폭발 팝업: 트리플 점프! + '+2' 단계 배지 + 점수 팝업 */
       addPopup(mx, my - TIERS[nt].r * 0.55, t('tripleJump'), '#fff3a8', 24, 1.3, {
         burst: true, kind: 'triple', tier: 5, glow: '#ff9f1c', deep: '#4a1a00',
-        sparks: 10, ring: true, rainbow: false, comboN: combo, comicPal: 3, exclaim: 'BOOM!', jump: t('triplePlus'),
+        sparks: 10, ring: true, rainbow: false, comboN: combo, comicPal: 3, jump: t('triplePlus'),
         fill: 0.88   /* v4.9: 트리플 점프! 헤드라인을 화면 가득 크레파스로 */
       });
-      addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: nt >= 8 ? 0.6 : 0, fill: 0.62 });
+      addScorePopup(mx, my - TIERS[nt].r * 0.55 + 30, gain, 18 + nt * 1.1, 0.95, { boost: nt >= 8 ? 0.6 : 0, fill: 0.62, boomKind: 'triple', boomTier: nt, comboN: combo });
       if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.55 - 26, combo, 17 + combo * 1.6);
       shakeMag = Math.min(16, Math.max(shakeMag, 2.5 + nt * 0.8 + combo * 0.5));
       sfxTriple(nt, combo);
@@ -12263,7 +12272,7 @@
     neutronWaves.push({ x: nx, y: ny, delay: 0.22, idx: 2 });
     addPopup(nx, ny - 34, t('neutronPop'), '#e8fbff', 21, 1.25, {
       burst: true, kind: 'neutron', tier: 5, glow: '#7df9ff', deep: '#06304a',
-      sparks: 10, ring: true, comboN: combo, comicPal: 0, exclaim: 'BOOM!'
+      sparks: 10, ring: true, comboN: combo, comicPal: 0
     });
     spawnRing(nx, ny, 28, '#7df9ff', 6, 0.55);
     spawnRing(nx, ny, 46, '#c8fbff', 4.5, 0.8);
@@ -13247,7 +13256,7 @@
      v4.8: 만화풍 "뻥!" 폭발 팝업 (Comic-Book Action Burst!)
      뾰족 스타버스트(12~16꼭지) + 두꺼운 잉크 테두리(#1b1035) + 오프셋 만화
      그림자 + 안쪽 하이라이트 림 → 두꺼운 외곽선·3D 하단 그림자 글자, ±8° 틸트,
-     POP!/BOOM!/팡! 감탄사, 만화 속도선과 4각 별 조각이 주변으로 튄다.
+     boom/BOOM!/WOW!/KABOOM!/SUPERNOVA!/HYPERNOVA! 감탄사(v4.11.5 6단계 통일), 만화 속도선과 4각 별 조각이 주변으로 튄다.
      ===================================================================== */
   const COMIC_INK = '#17102b';   /* v4.9: 크레파스 잉크(UI 잉크와 통일) */
   const COMIC_PEAK = 1.38;       /* v4.9: 고탄성 팝 0.28 → 1.38 → 0.96 → 1.0 */
@@ -13285,22 +13294,213 @@
     if (comboN >= 2) n += Math.min(2, comboN - 2);
     return clamp(n, 12, 16);
   }
-  function comicExclaim(kind, ti, comboN) {
-    const ko = (typeof lang === 'undefined') || lang !== 'en';
-    if (kind === 'combo') return comboN >= 5 ? 'BOOM!' : 'POP!';
-    if (kind === 'nova' || kind === 'supernova' || kind === 'victory') return 'BOOM!';
-    if (kind === 'appear') return ti >= 8 ? 'BOOM!' : 'POP!';
-    if (kind === 'hole') return ko ? '팡!' : 'BOOM!';
-    if (kind === 'holeplus' || kind === 'triple' || kind === 'bigbang' || kind === 'neutron' || kind === 'supersun') return 'BOOM!';
-    if (kind === 'chainFuse') return 'FUSE!';
-    if (kind === 'neutronArrival') return ko ? 'PULSAR!' : 'BOOM!';
-    if (kind === 'fever' || kind === 'vs') return 'BOOM!';
-    if (ti >= 4) return 'BOOM!';
-    if (ti >= 2) return ko ? '팡!' : 'POP!';
+  /* =====================================================================
+     v4.11.5: 폭발 효과 글자 6단계 통일 (KO · EN 동일) — 순수 폭발 효과 스탬프/효과 글자 전용
+       ① 작은 폭발 (단발 소형 — 소티어 합체 tier 1~5 · 조석 파괴 소형 · 작은 스파크/팝)           → 'boom'       (소문자)
+       ② 큰 폭발   (단발 대폭발 — SOLAR BURN · 고티어 단발 합체 tier ≥ 6 · 거대 블랙홀 정리)       → 'BOOM!'
+       ③ 연쇄 폭발 (combo ≥ 2 연쇄 폭발 · 연쇄 융합 CHAIN FUSION)                                  → 'WOW!'
+       ④ 멀티 폭발 (한 이벤트에서 동시 2개 이상 폭발 — 트리플 합체 · 빅뱅 · 다중 SOLAR NOVA 접촉 폭파) → 'KABOOM!'
+       ⑤ 태양 등장 (tier 10 태양 탄생 4개 경로 공통 — 일반 합체 · SUPER SUN · 트리플 · 연쇄 융합)  → 'SUPERNOVA!'
+       ⑥ 태양 2개 합체 → 초대형 블랙홀 진입 (이진성 정면 충돌 대폭발)                              → 'HYPERNOVA!'
+       · 안내 제목 문구('해왕성 등장!' · '태양 소멸!' · '연쇄 융합!' 등)는 그대로 — 이 함수는 순수 효과 글자만 고른다.
+       · 압축 연출 'ZIP!' · 피버 배지 'x2!' 는 폭발 효과 글자가 아니라 각 호출부에 그대로 둔다.
+     ===================================================================== */
+  const BOOM_SMALL = 'boom';          // ① 작은 폭발 — 소문자 고정 (캔버스는 대문자 강제 변환 없이 exclaim 문자열 그대로 fillText)
+  const BOOM_BIG = 'BOOM!';           // ② 큰 폭발
+  const BOOM_CHAIN = 'WOW!';          // ③ 연쇄 폭발
+  const BOOM_MULTI = 'KABOOM!';       // ④ 멀티 폭발
+  const BOOM_SUN = 'SUPERNOVA!';      // ⑤ 태양 등장 (tier 10 태양 탄생 4개 경로 공통)
+  const BOOM_HYPER = 'HYPERNOVA!';    // ⑥ 태양 2개 합체 → 초대형 블랙홀 진입 (이진성 정면 충돌 대폭발)
+  function comicExclaim(kind, ti, comboN, multiN) {
+    const m = multiN || 0;
+    /* ⑥ 태양 2개 합체 → 초대형 블랙홀 진입 (이진성 정면 충돌 대폭발) */
+    if (kind === 'supernova') return BOOM_HYPER;
+    /* ⑤ 태양 등장 — tier 10 태양 탄생(일반 합체 · SUPER SUN · 트리플 · 연쇄 융합) */
+    if (kind === 'supersun') return BOOM_SUN;
+    if (kind === 'nova') return m >= 2 ? BOOM_MULTI : BOOM_SUN;   // 다중 SOLAR NOVA 접촉 폭파(2개 이상 동시)만 KABOOM!
+    /* ④ 멀티 폭발 — 트리플 합체 · 빅뱅 올클리어 · 한 이벤트에서 동시 2개 이상 폭발 */
+    if (kind === 'triple' || kind === 'bigbang' || m >= 2) return BOOM_MULTI;
+    /* ③ 연쇄 폭발 — 연쇄 융합(CHAIN FUSION) · combo ≥ 2 (콤보 윈도우 안의 연쇄 폭발) */
+    if (kind === 'chainFuse') return BOOM_CHAIN;
+    if (kind === 'combo') return comboN >= 2 ? BOOM_CHAIN : BOOM_SMALL;
+    if (comboN >= 2 && (gameTime - lastMergeTime) <= CHAIN_FUSION_WINDOW) return BOOM_CHAIN;
+    /* ② 큰 폭발 — 단발 대폭발 (SOLAR BURN · 충격파 파괴 · 중성자별 · 블랙홀 · 고티어 합체 tier ≥ 6) */
+    if (kind === 'burn' || kind === 'break' || kind === 'neutron' || kind === 'neutronArrival' ||
+        kind === 'hole' || kind === 'holeplus' || kind === 'victory' || kind === 'vs') return BOOM_BIG;
+    if (kind === 'appear' || kind === 'merge') return ti >= 6 ? BOOM_BIG : BOOM_SMALL;
+    if (ti >= 4) return BOOM_BIG;
+    /* ① 작은 폭발 — 단발 소형 (tier 1~5 · 조석 파괴 소형 · 작은 스파크/팝) */
+    if (ti >= 2) return BOOM_SMALL;
     return '';
   }
 
   /* v4.9: 스케일 탄성 0.28 → 1.38 → 0.96 → 1.00 — 화면 가득 "뻥!" 터진 뒤 더 빠르게 정착 */
+
+  /* =====================================================================
+     v4.11.5: 폭발 효과 글자 6단계 '폭발하며 터져 나오는' 연출 — 폭발 수준이 올라갈수록
+       크기(scale) · 외곽선(lwK) · 발광(glowK) · 지속(dur) · 흔들림(shake) · 링/광선/스파크가 계단식으로 커진다.
+       ① boom 1.00×  ② BOOM! 1.30×  ③ WOW! 1.55×  ④ KABOOM! 1.80×  ⑤ SUPERNOVA! 2.05×  ⑥ HYPERNOVA! 2.30×
+       · 공통: 0.2 → 1.35 오버슈트 탄성 팝 + 미세 회전/떨림 + 글자 뒤 폭발 링·파편·빛 번짐
+       · ⑤⑥ 은 버스트(화면) 중심에 크게 자리잡고 ctx.measureText 로 maxWidth = WORLD_W × 0.90 자동 클램프 (좌우 잘림 0)
+     ===================================================================== */
+  const EXCLAIM_FX = {
+    'boom':       { lv: 1, scale: 1.00, lwK: 0.26, glowK: 0.00, dur: 0.55, shake: 0.0, rotK: 0.10, rings: 0, rays: 0,  sparks: 0,  flash: 0.00, center: false, c1: '#FFFBD0', c2: '#FFE066', r1: '#ffd166', r2: '#ffffff', g1: '', g2: '' },
+    'BOOM!':      { lv: 2, scale: 1.30, lwK: 0.30, glowK: 0.35, dur: 0.70, shake: 0.6, rotK: 0.14, rings: 1, rays: 0,  sparks: 0,  flash: 0.00, center: false, c1: '#FFFBD0', c2: '#FFD54A', r1: '#ffd166', r2: '#ffffff', g1: 'rgba(255,236,150,0.85)', g2: 'rgba(255,150,50,0.35)' },
+    'WOW!':       { lv: 3, scale: 1.55, lwK: 0.33, glowK: 0.50, dur: 0.85, shake: 0.9, rotK: 0.16, rings: 1, rays: 0,  sparks: 5,  flash: 0.00, center: false, c1: '#FFF7D6', c2: '#FF7A4A', r1: '#ffb347', r2: '#fff7d0', g1: 'rgba(255,214,130,0.90)', g2: 'rgba(255,100,160,0.40)' },
+    'KABOOM!':    { lv: 4, scale: 1.80, lwK: 0.36, glowK: 0.62, dur: 1.00, shake: 1.3, rotK: 0.18, rings: 2, rays: 0,  sparks: 8,  flash: 0.06, center: false, c1: '#FFF0C0', c2: '#FF4A3A', r1: '#ff9f1c', r2: '#ff7be0', g1: 'rgba(255,210,120,0.92)', g2: 'rgba(255,90,60,0.50)' },
+    'SUPERNOVA!': { lv: 5, scale: 2.05, lwK: 0.40, glowK: 0.80, dur: 1.20, shake: 1.8, rotK: 0.10, rings: 2, rays: 12, sparks: 10, flash: 0.16, center: true,  c1: '#FFFDE6', c2: '#FFB02E', r1: '#ffd166', r2: '#fff7d0', g1: 'rgba(255,250,210,0.95)', g2: 'rgba(255,170,40,0.55)' },
+    'HYPERNOVA!': { lv: 6, scale: 2.30, lwK: 0.45, glowK: 1.00, dur: 1.45, shake: 2.6, rotK: 0.08, rings: 3, rays: 16, sparks: 14, flash: 0.30, center: true,  c1: '#FFFFFF', c2: '#C9A8FF', r1: '#ffffff', r2: '#b388ff', g1: 'rgba(255,255,255,0.95)', g2: 'rgba(150,90,255,0.55)' }
+  };
+  function exclaimFx(word) { return EXCLAIM_FX[word] || null; }
+  /* 실제 렌더 폰트 px — 말풍선 글자 크기 size 의 절반 × 단계 scale (단조 증가 1.00 → 1.30 → 1.55 → 1.80 → 2.05 → 2.30) */
+  function exclaimFontPx(size, word) {
+    const fx = EXCLAIM_FX[word];
+    return Math.max(12, (size || 0) * 0.5) * (fx ? fx.scale : 1);
+  }
+
+  const exclaimQueue = [];   // v4.11.5: 폭발 효과 글자 후-패스 큐 — 모든 말풍선/배너 위에 마지막에 그린다
+  /* v4.11.5: 폭발 효과 글자를 화면(월드) 좌표에 그린다 — 6단계 계단 연출 (0.2→1.35 오버슈트 탄성 팝 + 떨림 + 링/파편/글로우) */
+  function drawExclaimWord(c, word, cx, cy, rx, ry, sc, rot, size, life, seed, alpha) {
+    if (!word) return;
+    const fx = EXCLAIM_FX[word];
+    const lv = fx ? fx.lv : 0;
+    const dur = fx ? fx.dur : 0.6;
+    const basePx = exclaimFontPx(size, word);
+    /* 0.2 → 1.35 오버슈트 → 0.93 → 1.0 정착 */
+    const u = clamp(life / dur, 0, 1);
+    let esc;
+    if (u < 0.32) { const k = u / 0.32; esc = 0.2 + 1.15 * (1 - Math.pow(1 - k, 3)); }
+    else if (u < 0.60) { const k = (u - 0.32) / 0.28; esc = 1.35 + (0.93 - 1.35) * (0.5 - 0.5 * Math.cos(Math.PI * k)); }
+    else if (u < 0.80) { const k = (u - 0.60) / 0.20; esc = 0.93 + 0.07 * (1 - Math.pow(1 - k, 2)); }
+    else { const d = u - 0.80; esc = 1.0 + 0.04 * Math.exp(-d * 9) * Math.sin(d * 28); }
+
+    c.save();
+    c.font = '700 ' + basePx.toFixed(1) + 'px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    /* ctx.measureText 기반 최대 폭 클램프 — boardW × 0.90 (오버슈트 피크 1.35× 까지 잘리지 않게 미리 줄인다) */
+    const maxW = WORLD_W * 0.90;
+    const tw0 = c.measureText(word).width;
+    const squeeze = Math.min(1, maxW / Math.max(1, tw0 * 1.35));
+    const tw = tw0 * squeeze;
+
+    /* 위치 — ⑤⑥ 은 버스트(화면) 중심, ①~④ 는 말풍선 오른쪽 위 모서리 (기존 위치) */
+    let ex, ey;
+    if (fx && fx.center) { ex = cx; ey = cy; }
+    else {
+      const lx = rx * 0.70 * sc, ly = -ry * 0.86 * sc;
+      const c0 = Math.cos(rot), s0 = Math.sin(rot);
+      ex = cx + lx * c0 - ly * s0;
+      ey = cy + lx * s0 + ly * c0;
+    }
+    const halfW = tw * 1.35 * 0.5 + 2;
+    ex = clamp(ex, halfW, Math.max(halfW, WORLD_W - halfW));
+    const halfH = basePx * 0.75 * 1.35 + 2;
+    ey = clamp(ey, halfH, Math.max(halfH, WORLD_H - halfH));
+
+    /* 떨림 + 미세 회전 — 단계가 높을수록 강하다 */
+    const shake = fx ? fx.shake : 0;
+    const decay = Math.exp(-life * 3.4);
+    const jx = shake * decay * Math.sin(life * 63 + seed * 3.1) * 3.0;
+    const jy = shake * decay * Math.cos(life * 55 + seed * 1.7) * 2.2;
+    const ang = (fx && fx.center ? 0 : 0.18) + (fx ? fx.rotK : 0.12) * Math.sin(life * 29 + seed * 1.3) * decay;
+
+    c.translate(ex + jx, ey + jy);
+    c.rotate(ang);
+    c.globalAlpha = alpha;
+
+    /* 1) 글자 뒤 빛 번짐 (글로우) */
+    if (fx && fx.glowK > 0) {
+      const gr = Math.max(tw, basePx * 2.2) * (0.66 + 0.10 * esc);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, gr);
+      g.addColorStop(0, fx.g1); g.addColorStop(0.55, fx.g2); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.globalAlpha = alpha * clamp(0.35 + fx.glowK * 0.55, 0, 1);
+      c.fillStyle = g;
+      c.beginPath(); c.arc(0, 0, gr, 0, TAU); c.fill();
+      c.restore();
+    }
+    /* 2) 폭발 링 (0~3겹) */
+    if (fx && fx.rings > 0) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < fx.rings; i++) {
+        const rt = clamp((life - i * 0.07) / (0.42 + lv * 0.05 + i * 0.09), 0, 1);
+        if (rt <= 0 || rt >= 1) continue;
+        const rr = lerp(basePx * 0.6 * esc, Math.max(tw, basePx * 2) * (1.15 + i * 0.42) * esc, 1 - Math.pow(1 - rt, 2.2));
+        c.globalAlpha = alpha * (1 - rt) * Math.max(0.25, 0.9 - i * 0.16);
+        c.strokeStyle = i % 2 ? fx.r2 : fx.r1;
+        c.lineWidth = Math.max(1.2, (2.4 + lv * 0.7) * (1 - rt));
+        c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.stroke();
+      }
+      c.restore();
+    }
+    /* 3) 방사선 광선 (⑤⑥) */
+    if (fx && fx.rays > 0) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const rk = clamp(life / (dur * 0.95), 0, 1);
+      const fade = 1 - rk * rk;
+      const rIn = basePx * 0.55;
+      const rOut = Math.max(tw * 0.62, WORLD_W * 0.44) * (0.86 + 0.2 * (1 - Math.exp(-life * 12)));
+      for (let i = 0; i < fx.rays; i++) {
+        const a = (i / fx.rays) * TAU + seed + life * 0.35;
+        const w = 0.05 + 0.028 * Math.sin(i * 2.3 + seed);
+        c.globalAlpha = alpha * fade * 0.85;
+        c.fillStyle = i % 3 === 0 ? fx.r2 : fx.r1;
+        c.beginPath();
+        c.moveTo(Math.cos(a - w) * rIn, Math.sin(a - w) * rIn);
+        c.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+        c.lineTo(Math.cos(a + w) * rIn, Math.sin(a + w) * rIn);
+        c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+    /* 4) 별·스파크 파편 (③~⑥) */
+    if (fx && fx.sparks > 0) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const sk = clamp(1.25 - life / dur, 0, 1);
+      for (let i = 0; i < fx.sparks; i++) {
+        const a = (i / fx.sparks) * TAU + seed * 2.1 + 0.6;
+        const sp = (1 - Math.exp(-life * 9)) * Math.max(tw * 0.56, basePx * 1.7) * (0.74 + 0.14 * Math.sin(i * 1.9 + seed));
+        const sr = basePx * (0.10 + 0.03 * lv) * (1 - clamp(life / dur, 0, 1) * 0.45);
+        drawComicStar4(c, Math.cos(a) * sp, Math.sin(a) * sp * 0.72, sr, a * 0.3, i % 2 ? fx.r2 : fx.r1, alpha * sk * 0.95);
+      }
+      c.restore();
+    }
+    /* 5) 백색 섬광 (⑤⑥ — 시작 직후) */
+    if (fx && fx.flash > 0) {
+      const ft = clamp(life / 0.16, 0, 1);
+      if (ft < 1) {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = alpha * fx.flash * (1 - ft);
+        const fr = Math.max(tw * 0.62, basePx) * (0.65 + ft * 1.05);
+        const fg = c.createRadialGradient(0, 0, 0, 0, 0, fr);
+        fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.6, 'rgba(255,250,220,0.75)'); fg.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = fg;
+        c.beginPath(); c.arc(0, 0, fr, 0, TAU); c.fill();
+        c.restore();
+      }
+    }
+    /* 6) 글자 — 굵은 외곽선 + 그라데이션 본체 (단계별 외곽선 두께·색) — exclaim 문자열 그대로 fillText (대문자 변환 없음) */
+    c.save();
+    c.scale(esc * squeeze, esc);
+    c.lineJoin = 'round';
+    const lw = Math.max(3.0, basePx * (fx ? fx.lwK : 0.30));
+    c.strokeStyle = COMIC_INK;
+    c.lineWidth = lw;
+    c.strokeText(word, 0, 0);
+    const tg = c.createLinearGradient(0, -basePx * 0.55, 0, basePx * 0.5);
+    tg.addColorStop(0, fx ? fx.c1 : '#FFFBD0');
+    tg.addColorStop(1, fx ? fx.c2 : '#FFE066');
+    c.fillStyle = tg;
+    c.fillText(word, 0, 0);
+    c.restore();
+
+    c.restore();
+  }
   function comicPopScale(t) {
     if (t <= 0) return 0.28;
     if (t < 0.13) {
@@ -13549,26 +13749,7 @@
       c.beginPath(); c.arc(fx, fy, fr, 0, TAU); c.fill();
     }
     c.restore();
-    // 짧은 만화 감탄사 (POP! / BOOM! / 팡!)
-    if (exclaim) {
-      const ex = clamp((prog - 0.08) / 0.4, 0, 1);
-      const esc = 0.25 + 0.95 * (1 - Math.pow(1 - ex, 3)) + (ex > 0 && ex < 1 ? 0.12 * Math.sin(ex * 14) : 0);
-      const esz = Math.max(10, size * 0.5);
-      c.save();
-      c.translate(rx * 0.7, -ry * 0.86);
-      c.rotate(0.18);
-      c.scale(esc, esc);
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = '700 ' + esz.toFixed(1) + 'px Fredoka, Black Han Sans, Jua, Pretendard, sans-serif';
-      c.lineJoin = 'round';
-      c.strokeStyle = COMIC_INK;
-      c.lineWidth = Math.max(3.4, esz * 0.34);
-      c.strokeText(exclaim, 0, 0);
-      c.fillStyle = '#FFFBD0';
-      c.fillText(exclaim, 0, 0);
-      c.restore();
-      drawComicStar4(c, rx * 0.94, -ry * 0.6, Math.max(3, size * 0.16), 0.5, '#fff8c9', clamp(1 - prog * 0.6, 0, 1));
-    }
+    /* v4.11.5: 폭발 효과 글자(exclaim)는 drawExclaimWord 가 화면(월드) 좌표에서 6단계 계단 연출로 따로 그린다 */
     // v4.8: '+2' 단계 점프 배지 (트리플 점프 전용) — 왼쪽 아래 미니 스타버스트 스티커
     if (jump) {
       const jt = clamp((prog - 0.04) / 0.34, 0, 1);
@@ -13654,6 +13835,8 @@
       ctx.restore();
     }
     ctx.restore();
+    /* v4.11.5: 폭발 효과 글자 6단계 계단 연출 — 말풍선 위에 화면(월드) 좌표로 그린다 (좌우 잘림 0 클램프 포함 · 후-패스로 모든 말풍선 위에) */
+    if (p.exclaim) exclaimQueue.push([p.exclaim, cx, cy, rx, ry, sc, rot, p.size, pop, p.seed, alpha]);
   }
 
   /* v4.8: "XX 등장!" · FEVER · SUPERNOVA 배너도 같은 만화 폭발 말풍선으로 */
@@ -13671,6 +13854,7 @@
     ctx.scale(sc, sc);
     drawComicCore(ctx, b.rx, b.ry, b.spikes || 12, b.seed, pal, b.text, b.size, b.color, b.exclaim, prog, false, b.kind === 'supernova' || b.kind === 'fever' || b.kind === 'bigbang', b.color, ti, '');
     ctx.restore();
+    if (b.exclaim) exclaimQueue.push([b.exclaim, WORLD_W / 2, BANNER_Y, b.rx, b.ry, sc, rot, b.size, pop, b.seed, alpha]);
   }
 
   /* v4.9.4: 초신성 빛모임 비트 — 중심으로 모여드는 황금 빛줄기 + 커지는 코어 */
@@ -14175,6 +14359,7 @@
     }
     ctx.restore();
     // floating popups
+    exclaimQueue.length = 0;
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -14199,6 +14384,10 @@
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, p.y);
     }
+    /* v4.11.5: 폭발 효과 글자 후-패스 — 모든 말풍선·배너 위에 마지막으로 그린다 (낮은 단계 먼저 → 큰 단계가 맨 위) */
+    exclaimQueue.sort(function (a, b) { const fa = EXCLAIM_FX[a[0]], fb = EXCLAIM_FX[b[0]]; return (fa ? fa.lv : 0) - (fb ? fb.lv : 0); });
+    for (let qi = 0; qi < exclaimQueue.length; qi++) { const q = exclaimQueue[qi]; drawExclaimWord(ctx, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10]); }
+    exclaimQueue.length = 0;
     ctx.restore();
   }
 
