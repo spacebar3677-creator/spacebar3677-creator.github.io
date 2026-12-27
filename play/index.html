@@ -3762,6 +3762,30 @@
     font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif; font-weight: 800;
     -webkit-text-stroke: 2.8px #17102b; paint-order: stroke fill;
   }
+
+  /* =====================================================================
+     v4.12.13: 상단 HUD(subbar) 미세 조정 — `CLASSIC` · `FEVER 0%` · `NEXT` 한 줄 완전 수용 (겹침·잘림 0px)
+       · v4.12.12 에서 modeBadge 가 '클래식'→'CLASSIC' 으로 길어지며 360px 이하에서 #feverGauge 가 줄어
+         '%' 가 잘리고 CLASSIC 칩(.sub-left)과 겹치던 문제를 수정 (sub-left shrink 금지 · 간격·글자 크기 미세 조정)
+     ===================================================================== */
+  #subbar { gap: 4px; }
+  #subbar .sub-left { flex: 0 0 auto; }
+  #subbar .coin-chip { padding: 0 6px 0 4px; gap: 3px; }
+  #subbar .mode-chip { padding: 0 7px 0 5px; gap: 2px; font-size: 12.5px; }
+  #subbar .mode-chip .chip-ico { width: 14px; height: 14px; }
+  #subbar #feverGauge { flex: 1 1 0; min-width: 0; margin: 0 3px; padding: 2px 6px 3px 7px; gap: 4px; }
+  #subbar #feverGauge .fg-lbl { font-size: 10px; letter-spacing: .02em; }
+  #subbar #feverGauge .fg-track { min-width: 14px; }
+  #subbar #feverGauge .fg-pct { min-width: 28px; font-size: 11px; }
+  #subbar .next-wrap { flex: 0 0 auto; gap: 4px; }
+  #subbar .next-lbl { font-size: 13px; letter-spacing: .05em; }
+  @media (max-width: 340px) {
+    #subbar .coin-chip { padding: 0 5px 0 3px; gap: 2px; }
+    #subbar .mode-chip { padding: 0 6px 0 4px; font-size: 12px; }
+    #subbar #feverGauge { margin: 0 2px; padding: 2px 5px 3px 6px; }
+    #subbar #feverGauge .fg-pct { min-width: 24px; font-size: 10.5px; }
+    #subbar .next-lbl { font-size: 12px; letter-spacing: .03em; }
+  }
 </style>
 </head>
 <body>
@@ -4371,7 +4395,13 @@
              ② KO 모드 게임 플레이 화면 안 한글 0건 — 시작 팝업 "행성 낙하!" + 5인 합창 음성만 예외
                · 보드·캔버스 팝업·배너·모드 배지·HUD·게임오버·보너스 게임·토스트 전부 영어 아케이드 문구 (타이틀·설정·상점·랭킹 등 플레이 밖 UI 는 KO 유지)
              · 버전 4.12.12 / 41212 */
-  const GAME_VERSION = '4.12.12';
+  /* v4.12.13: ① 슈퍼 블랙홀(가르강튀아) 이미지 · 'HYPERNOVA!' 타이틀 완전 제거 — 화면에 텍스트 0 · 블랙홀 0
+             ② 풀스크린(100vw×100vh) '우리 은하 별빛 흡입 (VORTEX PULL-IN)' 단일 연출 — 황금 막대 코어 · 청백/은빛 안개 나선팔 4개 · 분홍 H-II 매듭 · 별무리 450개
+               · 전반 우아한 차등 회전 → 중반 폭발적 가속 + 수백 개 별빛의 긴 꼬리(star trail) 나선 흡입 + 나선팔 타이트 감김·수축 →
+                 피날레 백금/청백색 코어로 한 번에 쏙 응축 → 깔끔한 화이트-골드 플래시 → COSMO 슬롯 보너스 직행
+             ③ 상단 HUD 미세 조정 — `CLASSIC` · `FEVER 0%` · `NEXT` 한 줄 겹침·잘림 0px (sub-left shrink 금지 · 간격/글자 크기)
+             · 버전 4.12.13 / 41213 */
+  const GAME_VERSION = '4.12.13';
 
   /* =====================================================================
      Helpers
@@ -5604,17 +5634,12 @@
   const GIANT_HOLE_R = 52;           // 거대 블랙홀 코어 반지름 (px, 아이템 블랙홀 26의 2배)
   const GIANT_HOLE_DISK = 205;       // 거대 나선 아크레시션 소용돌이 반경 (보드 폭 340의 대부분)
   const GIANT_HOLE_POP = 0.42;       // 종료 POP! 수축 시간
-  /* v4.12.12: 🌌 슈퍼 블랙홀 풀스크린 연출 (태양 2개 합체 → HYPERNOVA!) — 기존 GIANT_HOLE_DUR 1.8s 타이머 그대로
-     · 전반부: 우리 은하 막대 나선 은하 — ~40° 황금 막대 코어 · 청백색 안개 나선팔(주팔 2 + 보조팔 2) · 분홍 H-II 매듭 · 별무리 380개 → 감겨 응축
-     · 후반부: 살아있는 가르강튀아 — −18° 대각선 강착원반(도플러 비밍) · 상·하 앰버 렌즈 헤일로 · 얇은 아이보리 광자 링 · 흐르는 플라즈마 170개
-     · v4.12.12 단독 초대형 타이틀 — 'HYPERNOVA!' 1줄만 (KO '슈퍼 블랙홀!' / EN 'SUPER BLACK HOLE!' 두 번째 줄 제거) · Fredoka 700 ·
-       가로 ~94~96%W + 세로 스트레치 ×1.28 · 빈 상단 하늘 중앙(0.238H) · 잉크 외곽선(#17102b) + 3D 입체 잉크 드롭 섀도우 + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택·빛 쓸림·크레파스 질감
-       · 글자별 부들부들 고주파 지터 · ±3° 틸트 · 중력 파동 · 호흡 · 후광/이중 별폭발/4각 스파클 36개 */
-  const SUPERBH_GALAXY_END = 0.95;     // 전반부 은하 → 후반부 블랙홀 전환 시작 (gh.t)
-  const SUPERBH_SETTLE_T = 0.30;       // 은하 응축 → 사건의 지평선·강착원반 완성 시간
-  const SUPERBH_TEXT_T = 1.10;         // 글자 등장 시작 (gh.t)
-  const SUPERBH_TEXT_POP = 0.42;       // 글자 팝 오버슈트 시간
-  const SUPERBH_TEXT_W = 0.96;         // v4.12.12: 'HYPERNOVA!' 단독 목표 폭 — 가로 ~94~96%W 꽉 차게 (98.5% 안전 클램프)
+  /* v4.12.13: 🌌 슈퍼 블랙홀 풀스크린 연출 — 100vw×100vh '우리 은하 별빛 흡입 (VORTEX PULL-IN)' 단일 연출 (GIANT_HOLE_DUR 1.8s 타이머 그대로)
+     · 가르강튀아(사건의 지평선·광자 링·강착원반) 이미지 · 'HYPERNOVA!' 타이틀/별폭발/스파클 완전 제거 — 텍스트 0 · 블랙홀 이미지 0
+     · 전반(drift 0~0.42s): 황금 막대 코어 + 청백/은빛 안개 나선팔 4개 · 분홍 H-II 매듭 · 별무리 450개 — 우아한 차등 회전
+     · 중반(suck 0.42~1.40s): 회전 폭발적 가속 — 수백 개 별빛이 긴 빛 꼬리(star trail)를 그리며 나선 궤도로 맹렬히 흡입 · 나선팔 타이트 감김·수축
+     · 피날레(collapse 1.40~1.80s): 백금/청백색 코어로 한 번에 쏙 응축 → 깔끔한 화이트-골드 플래시 → COSMO 슬롯 보너스 직행
+     · 상수 · 타임라인은 아래 v4.12.13 블록의 SUPERBH_PULL_T0 · SUPERBH_CORE_T · SUPERBH_FLASH_T0 · SUPERBH_FLASH_FULL */
   const SUPERBH_ARM_COLORS = ['#9b5cff', '#5fe8ff', '#ffd166', '#ff5fd0'];
   const GIANT_ABSORB_PER_TIER = 250; // 흡수 보너스 = tier × 250
   const GIANT_AUTO_MIN = 0.35;       // 대기 행성 자동 드랍 간격 0.35~0.55초
@@ -16300,58 +16325,36 @@
   }
 
   /* =====================================================================
-  /* =====================================================================
-  /* =====================================================================
-  /* =====================================================================
-  /* =====================================================================
-     v4.12.12: 🌌 슈퍼 블랙홀 풀스크린 연출 — 살아있는 우리 은하(막대 나선 은하) → 살아있는 가르강튀아 블랙홀 + 'HYPERNOVA!' 단독 초대형 타이틀
-       · 100% 절차적 Canvas (외부 이미지 0) — 저해상 가스 레이어(은하 0.6× · 원반 1/3×) → 풀해상 업스케일(가우시안풍 소프트 블러)
-         + 풀해상 광자 링 · 플라즈마 흐름 입자 · 글자
-       · 전반부 (0 ~ SUPERBH_GALAXY_END 0.95s): NASA 우리 은하 스타일 막대 나선 은하 —
-         ~40° 기울어진 황금빛 막대 중심부(크림·골드 다중 래디얼 벌지) · 청백색 안개 나선팔(주팔 2 + 보조팔 2 · 부드러운 구름 퍼프 수백 개, 딱딱한 선 0)
-         · 분홍/코랄 H-II 별 형성 매듭 · 청백/화이트 별무리 380개 · 회전 가속하며 팔이 막대 중심으로 감겨 응축
-       · 후반부 (0.95 ~ 1.25s 전환 → 1.8s): 살아있는 가르강튀아 블랙홀 —
-         −18° 대각선 기울기 · 칠흑 사건의 지평선 + 면도날처럼 얇은 아이보리/화이트 광자 링 1줄
-         · 부드러운 샴페인골드·앰버·번트오렌지 강착원반 가스 (도플러 비밍: 왼쪽 아래가 더 두껍고 눈부시게 밝음 · 양 끝 화면 밖까지 가늘어지며 소멸)
-         · 상·하 중력 렌즈 앰버 헤일로(딱딱한 선 0) · 원반·아치를 따라 연속으로 휘도는 플라즈마 흐름 입자 170개 · 가스 밝기 숨 쉬는 명멸
-       · v4.12.12 타이틀 — 두 번째 줄('슈퍼 블랙홀!' / 'SUPER BLACK HOLE!') 완전 제거, 영문 'HYPERNOVA!' 1줄 단독 초대형 —
-         · 'COSMO DROP' 로고와 한 몸인 크레파스 골드 입체 글씨 — 두꺼운 잉크 외곽선(#17102b) + 두꺼운 3D 입체 잉크 드롭 섀도우(금빛 옆면 4겹)
-           + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택 하이라이트 + 미세 크레파스 질감 + 사선 빛 쓸림(shimmer)
-         · 가로 폭 ~94~96%W (화면 폭 98.5% 안전 클램프 — 흔들림 피크·오버슈트에도 좌우 잘림 0px) + 글자 몸체 세로 스트레치 ×1.28 (SUPERBH_STRETCH_V) 로 시원하게 확대
-         · 글자별 부들부들 중력 진동 100% 유지 — 각 글자가 다른 위상으로 고주파 지터(±2~3.5px CSS) · ±3° 미세 틸트 · 개별 부풀기 + 글자 사이를 타고 흐르는 중력 파동
-         · 등장 탄성 팝(오버슈트 바운스) → 은은하게 숨 쉬는 호흡 + 전체 미세 흔들림 (지터·파동·틸트는 v4.12.11 그대로 — 몸체 스트레치는 글자 안쪽에서만 적용)
-         · 배경: 따뜻한 방사형 황금/앰버 후광 + 호흡하듯 맥동·미세 회전하는 이중 별폭발 + 가로 렌즈 플레어 + 튀어 오르는 4각 스파클/불티 36개
-         · 수직 위치: 빈 상단 하늘 중앙(중심 0.230H)으로 내려 사건의 지평선(≈0.485H)·얇은 아이보리 광자 링·−18° 도플러 강착원반과 황금비율 구도 — 블랙홀 가림 0
-       · 기존 GIANT_HOLE_DUR 1.8s 타이머 그대로 → 끝나면 COSMO 슬롯 보너스로 자연 전환
+     v4.12.13: 🌌 슈퍼 블랙홀 풀스크린 연출 — 100% 절차적 '우리 은하 별빛 흡입 (VORTEX PULL-IN)' 단일 연출
+       · v4.12.12 의 가르강튀아(사건의 지평선·광자 링·강착원반) 이미지와 'HYPERNOVA!' 타이틀/별폭발/스파클을 전부 제거
+         → 100vw × 100vh 화면에는 오로지 풀스크린 우리 은하와 별빛 흡입 연출만 (텍스트 0 · 블랙홀 이미지 0)
+       · 타임라인 (gh.dur = GIANT_HOLE_DUR 1.8s · 끝나면 COSMO 슬롯 보너스로 직행)
+           0.00 ~ 0.42s  drift    : 칠흑 우주 가득 퍼진 황금 막대 중심부 + 청백/은빛 안개 나선팔 4개 + 분홍 H-II 매듭 + 별무리 450개가 우아하게 차등 회전
+           0.42 ~ 1.40s  suck     : 회전이 폭발적으로 가속 — 수백 개 별빛이 긴 빛의 꼬리(star trail)를 그리며 나선 궤도로 맹렬히 빨려 들어가고, 나선팔이 타이트하게 감기며 수축
+           1.40 ~ 1.80s  collapse : 외곽의 모든 별빛·성운이 눈부신 백금/청백색 코어로 한 번에 쏙 빨려 들어간 뒤 깔끔한 화이트-골드 플래시 (마지막 0.14s 페이드아웃 → COSMO 보너스)
+       · 60fps: 저해상(0.5×) 가스 레이어 업스케일 + 풀해상 별빛/꼬리 · lighter/screen 합성 · 외부 이미지 0장
      ===================================================================== */
-  const SUPERBH_TILT = -18 * Math.PI / 180;       // v4.12.10: 가르강튀아 강착원반 대각선 기울기 (−18°)
-  const SUPERBH_BAR_ANG = -40 * Math.PI / 180;    // v4.12.10: 우리 은하 막대 중심부 기울기 (~40°)
-  const SUPERBH_FLOW_N = 170;                     // v4.12.10: 살아있는 플라즈마 흐름 입자 수 (원반 + 렌즈 아치)
-  const SUPERBH_GAL_STARS = 380;                  // v4.12.10: 막대 나선 은하 별무리 수
-  const SUPERBH_GAL_LAYER = 0.5;                  // v4.12.10: 은하 가스 레이어 해상도 비율 (→ 업스케일 소프트 블러)
-  const SUPERBH_GAS_LAYER = 3;                    // v4.12.10: 강착원반 가스 레이어 해상도 1/3 (→ 업스케일 소프트 블러)
-  /* v4.12.12: 살아있는 타이틀 — COSMO DROP 로고 테마(잉크 #17102b · 골드 그라데이션 · 3D 잉크 드롭 섀도우) + 글자별 중력 진동
-     · 'HYPERNOVA!' 1줄 단독 초대형 (KO '슈퍼 블랙홀!' / EN 'SUPER BLACK HOLE!' 두 번째 줄 제거) */
-  const SUPERBH_MAIN_Y = 0.230;                   // v4.12.12: 'HYPERNOVA!' 중심 y — 빈 상단 하늘 중앙(지평선 상단 0.485H 의 절반 · 시각 중심 ~0.247H)
-  const SUPERBH_AURA_Y = 0.236;                   // v4.12.12: 후광·이중 별폭발 중심 y (단독 줄의 시각 중심)
-  const SUPERBH_STRETCH_V = 1.28;                 // v4.12.12: 글자 몸체 세로 스트레치 배율 (가로 폭은 그대로 · 세로 두께 ×1.28 확대)
-  const SUPERBH_SPARK_N = 36;                     // v4.12.11: 튀어 오르는 4각 스파클/불티 개수 (30~40)
-  const SUPERBH_DEPTH = 4;                        // v4.12.11: 3D 입체 잉크 드롭 섀도우 겹 수
-  const SUPERBH_INK = '#17102b';                  // v4.12.11: COSMO DROP 로고 잉크 (따뜻한 진남색)
-  const SUPERBH_OL_K = 0.20;                      // v4.12.11: 두꺼운 잉크 외곽선 굵기 (em · 바깥쪽 0.10em)
-  const SUPERBH_JIT_CSS = 3.2;                    // v4.12.11: 글자별 고주파 지터 최대치 (CSS px · 화면 폭 360 기준)
-  const SUPERBH_ROT_DEG = 3.0;                    // v4.12.11: 글자별 미세 틸트 ±3°
-  const SUPERBH_SAFE_W = 0.985;                   // v4.12.11: 지터·호흡·외곽선 포함 최대 점유 폭 (좌우 잘림 0 보장)
-  const SUPERBH_TITLE_FONT = "Fredoka, Jua, 'Black Han Sans', Pretendard, sans-serif";
-  let superBhGalCv = null, superBhGalW = 0, superBhGalH = 0;                 // 은하 가스 레이어
-  let superBhGasBackCv = null, superBhGasFrontCv = null, superBhGasW = 0, superBhGasH = 0;   // 강착원반 가스 레이어 (뒤/앞)
+  const SUPERBH_BAR_ANG = -40 * Math.PI / 180;    // 우리 은하 막대 중심부 기울기 (~40°)
+  const SUPERBH_GAL_STARS = 450;                  // 별무리 450개 (나선팔 380 + 원반 70)
+  const SUPERBH_GAL_LAYER = 0.5;                  // 은하 가스 레이어 해상도 비율 (→ 업스케일 소프트 블러)
+  const SUPERBH_TRAIL_STARS = 300;                // 나선팔 별 중 긴 빛 꼬리(star trail)를 그리는 별 수 (+ 원반 70)
+  const SUPERBH_PULL_T0 = 0.42;                   // 흡입 가속 시작 시각 (gh.t)
+  const SUPERBH_CORE_T = 1.40;                    // 모든 별빛·성운이 코어로 흡수 완료되는 시각 (피날레 진입)
+  const SUPERBH_FLASH_T0 = 1.46;                  // 깔끔한 화이트-골드 플래시 시작
+  const SUPERBH_FLASH_FULL = 1.66;                // 플래시 100% (화면 가득 화이트-골드)
+  const SUPERBH_PULL_EXP = 2.0;                   // 반지름 수축 곡선 r = r0·(1 − e^2) — 갈수록 빨라지는 낙하
+  const SUPERBH_DIFF_ROT = 0.34;                  // 차등 회전 — 안쪽이 바깥보다 빠르게 돈다
+  const SUPERBH_ARMS = [
+    { base: SUPERBH_BAR_ANG + 0.16, str: 1.00, n: 52, r0: 0.25, wk: 1.00, haze: 0.52, mid: 0.46, ridge: 0.32 },
+    { base: SUPERBH_BAR_ANG + Math.PI + 0.16, str: 1.00, n: 52, r0: 0.25, wk: 1.00, haze: 0.52, mid: 0.46, ridge: 0.32 },
+    { base: SUPERBH_BAR_ANG + Math.PI * 0.5 + 0.55, str: 0.62, n: 36, r0: 0.36, wk: 0.84, haze: 0.32, mid: 0.28, ridge: 0.20 },
+    { base: SUPERBH_BAR_ANG - Math.PI * 0.5 + 0.55, str: 0.62, n: 36, r0: 0.36, wk: 0.84, haze: 0.32, mid: 0.28, ridge: 0.20 }
+  ];
+  let superBhGalCv = null, superBhGalW = 0, superBhGalH = 0;   // 은하 가스 레이어
   let superBhSpr = null;                          // 절차적 소프트 글로우 스프라이트
-  let superBhGalStars = null;                     // 막대 나선 은하 별무리 데이터
-  let superBhFlow = null;                         // 플라즈마 흐름 입자 데이터
-  let superBhSparks = null;                       // v4.12.11: 4각 스파클/불티 데이터
-  let superBhCrayonCv = null, superBhCrayonPat = null;   // v4.12.11: 크레파스 질감 타일
-  let superBhTitleCache = {};                     // v4.12.11: 줄별 글리프 레이아웃 캐시 (text·w·ratio 키)
-  let superBhTitleDiag = null;                    // v4.12.11: 마지막 프레임 타이틀 계측 (info() 진단 · 테스트)
+  let superBhGalStars = null;                     // 우리 은하 별무리 450개 데이터
+  let superBhVortexDiag = null;                   // v4.12.13: 마지막 프레임 계측 (info() 진단 · 테스트)
+  let superBhOrbE = 0, superBhOrbR = 0, superBhOrbA = 0, superBhOrbRm = 0;   // superBhOrbit 결과 (할당 0 반환)
 
   function sbhRnd(i, k) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
 
@@ -16389,65 +16392,35 @@
       const cols = [['#ffffff', '#e8f2ff', '#cfe2ff', '#ffffff', '#d8e6ff'], ['#ffffff', '#dfeeff', '#bcd6ff', '#ffffff'],
         ['#ffffff', '#cfe0ff', '#e6f0ff'], ['#fff2d8', '#ffe6b8', '#ffffff']];
       for (let i = 0; i < SUPERBH_GAL_STARS; i++) {
+        const disc = i >= SUPERBH_GAL_STARS - 70;
         const arm = i % 4;
+        const A = SUPERBH_ARMS[arm];
+        let s0, base, wk, spPow, fa;
+        if (disc) {
+          /* 원반 별 — 나선팔 밖에도 흩어져 함께 소용돌이친다 */
+          const dr = Math.pow(sbhRnd(i, 9), 0.7);
+          s0 = 0.12 + 0.88 * Math.pow(dr, 0.8);
+          base = sbhRnd(i, 8) * TAU; wk = 0; spPow = 0;
+          fa = 0.42 * (0.45 + sbhRnd(i, 6) * 0.55);
+        } else {
+          const sp = 0.22 + 0.78 * sbhRnd(i, 1);
+          s0 = A.r0 + (1 - A.r0) * Math.pow(sp, 0.94);
+          base = A.base; wk = A.wk; spPow = Math.pow(sp, 0.92);
+          const tipS = clamp((1 - sp) / 0.16, 0, 1);
+          fa = (0.35 + 0.55 * (0.45 + sbhRnd(i, 6) * 0.55)) * (A.str < 0.8 ? 0.7 : 1) * (0.10 + 0.90 * tipS);
+        }
         superBhGalStars.push({
-          arm: arm, sp: sbhRnd(i, 1), jr: sbhRnd(i, 2) - 0.5, jp: sbhRnd(i, 3) - 0.5,
-          sz: 0.7 + sbhRnd(i, 4) * 1.5, ph: sbhRnd(i, 5) * TAU, a: 0.45 + sbhRnd(i, 6) * 0.55,
+          disc: disc, arm: arm, s0: s0, base: base, wk: wk, spPow: spPow, fa: fa,
+          turns: 0.85 + 0.85 * sbhRnd(i, 30),            // 흡입 나선 회전 수 (0.85 ~ 1.70 바퀴)
+          r1: sbhRnd(i, 31), r2: sbhRnd(i, 32),          // 흡입 시작·도착 시각 지터
+          rJ: (sbhRnd(i, 2) - 0.5) * 0.10, pJ: (sbhRnd(i, 3) - 0.5) * 0.075,
+          sz: 0.7 + sbhRnd(i, 4) * 1.5, ph: sbhRnd(i, 5) * TAU,
           c: cols[arm][Math.floor(sbhRnd(i, 7) * cols[arm].length)],
-          disc: i >= SUPERBH_GAL_STARS - 70, da: sbhRnd(i, 8) * TAU, dr: Math.pow(sbhRnd(i, 9), 0.7)
+          trail: disc || i < SUPERBH_TRAIL_STARS,        // 수백 개 별빛 = 긴 빛 꼬리
+          tl: 0.80 + sbhRnd(i, 33) * 0.45                // 꼬리 길이 배율
         });
       }
     }
-    if (!superBhFlow) {
-      superBhFlow = [];
-      for (let i = 0; i < SUPERBH_FLOW_N; i++) {
-        superBhFlow.push({
-          kind: i < 108 ? 'front' : (i < 150 ? 'archTop' : 'archBot'),
-          ph0: sbhRnd(i, 11), speed: 0.10 + sbhRnd(i, 12) * 0.16,
-          lane: sbhRnd(i, 13) - 0.5, len: 0.030 + sbhRnd(i, 14) * 0.050,
-          w: 0.9 + sbhRnd(i, 15) * 1.2, ph: sbhRnd(i, 16) * TAU, hot: sbhRnd(i, 17) < 0.30
-        });
-      }
-    }
-    /* v4.12.11: 타이틀 주위를 튀어 오르는 4각 스파클/불티 36개 */
-    if (!superBhSparks) {
-      superBhSparks = [];
-      for (let i = 0; i < SUPERBH_SPARK_N; i++) {
-        superBhSparks.push({
-          a: sbhRnd(i, 41) * TAU,
-          erx: 0.52 + sbhRnd(i, 42) * 0.48,          // 후광 가로 반경 대비 위치 (0.52~1.0)
-          ery: 0.34 + sbhRnd(i, 43) * 0.72,          // 후광 세로 반경 대비 위치 (0.34~1.06)
-          size: 0.011 + sbhRnd(i, 44) * 0.018,       // minD 대비 별 크기
-          sp: 0.6 + sbhRnd(i, 45) * 1.8,             // 명멸 속도
-          ph: sbhRnd(i, 46),                         // 튀어 오르는 주기 시작 위상
-          drift: 0.45 + sbhRnd(i, 47) * 0.75,        // 초당 수명 주기 (튀어 오름 속도)
-          hue: sbhRnd(i, 48),
-          rot: sbhRnd(i, 49) * TAU,
-          dot: i % 3 === 2                           // 3개 중 1개는 둥근 불티
-        });
-      }
-    }
-  }
-
-  /* v4.12.11: 크레파스 질감 타일(96×96) — 골드 글자 면 위에 얹히는 밝은 왁스 결 + 어두운 결 */
-  function superBhMakeCrayonTile() {
-    const c = document.createElement('canvas'); c.width = c.height = 96;
-    const x = c.getContext('2d');
-    let sd = 20261211;
-    const rnd = function () { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
-    x.lineCap = 'round';
-    for (let i = 0; i < 150; i++) {
-      const px = rnd() * 96, py = rnd() * 96, len = 6 + rnd() * 16, ang = -0.5 + rnd() * 1.0;
-      x.strokeStyle = rnd() < 0.55 ? 'rgba(255,250,220,' + (0.10 + rnd() * 0.16).toFixed(2) + ')' : 'rgba(120,48,6,' + (0.07 + rnd() * 0.10).toFixed(2) + ')';
-      x.lineWidth = 0.8 + rnd() * 1.6;
-      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); x.stroke();
-    }
-    for (let i = 0; i < 220; i++) {
-      x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,240,' + (0.08 + rnd() * 0.14).toFixed(2) + ')' : 'rgba(90,36,4,' + (0.06 + rnd() * 0.10).toFixed(2) + ')';
-      const s = 0.6 + rnd() * 1.4;
-      x.fillRect(rnd() * 96, rnd() * 96, s, s);
-    }
-    return c;
   }
 
   function superBhResize() {
@@ -16457,17 +16430,11 @@
     const h = Math.max(1, Math.round((window.innerHeight || 640) * dw));
     if (superBhCv.width !== w || superBhCv.height !== h) { superBhCv.width = w; superBhCv.height = h; }
     superBhCvW = w; superBhCvH = h;
-    /* v4.12.10: 저해상 가스 레이어 — 풀해상으로 업스케일하면 부드러운 가우시안풍 블러 (딱딱한 선 0) */
+    /* v4.12.13: 저해상 가스 레이어 — 풀해상으로 업스케일하면 부드러운 가우시안풍 블러 (딱딱한 선 0) */
     const galW = Math.max(8, Math.round(w * SUPERBH_GAL_LAYER)), galH = Math.max(8, Math.round(h * SUPERBH_GAL_LAYER));
     if (!superBhGalCv) superBhGalCv = document.createElement('canvas');
     if (superBhGalCv.width !== galW || superBhGalCv.height !== galH) { superBhGalCv.width = galW; superBhGalCv.height = galH; }
     superBhGalW = galW; superBhGalH = galH;
-    const gasW = Math.max(8, Math.round(w / SUPERBH_GAS_LAYER)), gasH = Math.max(8, Math.round(h / SUPERBH_GAS_LAYER));
-    if (!superBhGasBackCv) superBhGasBackCv = document.createElement('canvas');
-    if (!superBhGasFrontCv) superBhGasFrontCv = document.createElement('canvas');
-    if (superBhGasBackCv.width !== gasW || superBhGasBackCv.height !== gasH) { superBhGasBackCv.width = gasW; superBhGasBackCv.height = gasH; }
-    if (superBhGasFrontCv.width !== gasW || superBhGasFrontCv.height !== gasH) { superBhGasFrontCv.width = gasW; superBhGasFrontCv.height = gasH; }
-    superBhGasW = gasW; superBhGasH = gasH;
     if (!superBhStars.length) {
       let sd = 20261227;
       const rnd = function () { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
@@ -16478,271 +16445,43 @@
     }
   }
 
-  /* =====================================================================
-     v4.12.11: 살아있는 타이틀 — 'COSMO DROP' 로고와 한 몸인 크레파스 골드 입체 글씨 + 글자별 부들부들 중력 진동
-       · 글씨체: 'HYPERNOVA!' / 'SUPER BLACK HOLE!' = Fredoka 700 · '슈퍼 블랙홀!' = Jua (한글 폴백)
-       · 스타일: 두꺼운 잉크 외곽선(#17102b) + 3D 입체 잉크 드롭 섀도우(금빛 옆면 4겹) + 크림→황금→앰버/용암 오렌지 그라데이션
-                 + 광택 하이라이트 + 사선 빛 쓸림(shimmer) + 미세 크레파스 질감
-       · 모션: 글자별 고주파 지터(±2~3.2 CSS px) · ±3° 미세 틸트 · 개별 부풀기 · 중력 파동(글자 사이를 타고 흐름) · 전체 호흡/흔들림
-               등장 탄성 팝(easeOutBack 오버슈트 바운스) → 잦아드는 쉐이크 → 지속 부들부들
-       · 안전: 지터·호흡·외곽선 포함 화면 폭의 98.5% 안 넘음 (좌우 잘림 0px)
-     ===================================================================== */
-  function superBhTitleLayout(g, text, w, ratio, fam, gapEm) {
-    const key = text + '|' + w + '|' + ratio.toFixed(3) + '|' + fam + '|' + (gapEm || 0);
-    if (superBhTitleCache.key === key) return superBhTitleCache.v;
-    const U = w / 360;
-    const jMax = SUPERBH_JIT_CSS * U;
-    g.save();
-    g.font = '700 100px ' + fam;
-    const m100 = g.measureText(text);
-    const ink100 = Math.max(m100.width, m100.actualBoundingBoxLeft + m100.actualBoundingBoxRight);
-    const emK = ink100 / 100 + SUPERBH_OL_K;                     // 잉크 가시 폭 + 외곽선 (em 배수)
-    let size = (w * ratio) / emK;
-    /* 안전 클램프 — v4.12.12: 'HYPERNOVA!' 단독 초대형 (가로 ~94~96%W 꽉 차게) — 지터·틸트·외곽선 여유만 남기고
-       호흡(+2.5%)은 프레임마다 maxSX 로 클램프하므로 여기서는 정착 크기(호흡 1.0 기준)만 정한다 (어떤 순간에도 좌우 잘림 0px) */
-    const sizeMax = (w * SUPERBH_SAFE_W - 6 - 2 * jMax) / (emK + 0.06);
-    if (size > sizeMax) size = sizeMax;
-    g.font = '700 ' + size.toFixed(2) + 'px ' + fam;
-    const full = g.measureText(text);
-    const inkL = -full.actualBoundingBoxLeft, inkR = full.actualBoundingBoxRight;
-    const inkW = Math.max(1, inkR - inkL);
-    const xShift = -((inkL + inkR) / 2);                          // 잉크 중심을 x=0에 맞춘다
-    const glyphs = [];
-    for (let i = 0; i < text.length; i++) {
-      const ch = text.charAt(i);
-      if (ch === ' ') continue;
-      const pre = g.measureText(text.slice(0, i)).width;
-      const cw = g.measureText(ch).width;
-      glyphs.push({ ch: ch, i: i, cx: pre + cw / 2 + xShift, w: cw, ph: (i + 1) * 2.399 });
-    }
-    g.restore();
-    /* 글자 사이 미세 간격(gapEm) — 부들부들 흔들려도 이웃 글자의 잉크 외곽선이 뭉개지지 않게 살짝 띄운다 */
-    const gap = size * (gapEm || 0);
-    const extra = gap * Math.max(0, glyphs.length - 1);
-    if (extra > 0) for (let k = 0; k < glyphs.length; k++) glyphs[k].cx += k * gap - extra / 2;
-    const visW = inkW + extra + size * SUPERBH_OL_K;              // 잉크 + 간격 + 외곽선 가시 폭
-    const v = { size: size, glyphs: glyphs, inkW: inkW, visW: visW, font: '700 ' + size.toFixed(2) + 'px ' + fam };
-    superBhTitleCache = { key: key, v: v };
-    return v;
-  }
-
-  /* 한 줄 그리기 — 부들부들 떨리는 글자별 변환을 diag에 계측해 테스트·진단에 쓴다 */
-  function drawSuperBhTitleLine(g, w, h, text, opt) {
-    const fam = SUPERBH_TITLE_FONT;
-    const L = superBhTitleLayout(g, text, w, opt.ratio, fam, opt.gap);
-    const size = L.size, glyphs = L.glyphs;
-    const V = opt.vStretch || 1;                     // v4.12.12: 글자 몸체 세로 스트레치 (지터·파동·틸트·호흡은 바깥 좌표계 그대로)
-    const U = w / 360;
-    const jMax = SUPERBH_JIT_CSS * U;
-    const t = opt.tt, gt = opt.gt;
-    const tp = clamp(t / SUPERBH_TEXT_POP, 0, 1);
-    /* 등장 탄성 팝 — easeOutBack(OB 2.6): 0.45배에서 부풀어 +8% 오버슈트 → 1.0 안착 */
-    const OB = 2.6;
-    const eob = 1 + (OB + 1) * Math.pow(tp - 1, 3) + OB * Math.pow(tp - 1, 2);
-    const pop = 0.45 + 0.55 * eob;
-    const enterShake = Math.exp(-t * 6.5);                       // 등장 직후 강한 쉐이크 → 잦아듦
-    const tremAmp = 1 + 1.15 * enterShake;                       // 지속 부들부들(1.0) + 등장 직후 최대 2.15배
-    const breath = 1 + 0.016 * Math.sin(gt * 3.1 + opt.seed) + 0.006 * Math.sin(gt * 6.9 + opt.seed * 2.3);
-    /* 가로 스케일은 화면 폭 98.5% - 지터·틸트 여유를 넘지 않게 클램프 (좌우 잘림 0) — 세로는 오버슈트 허용 */
-    const maxSX = (w * SUPERBH_SAFE_W - 2 * jMax * tremAmp - size * 0.07 * tremAmp - 4) / L.visW;
-    const sx = Math.max(0.3, Math.min(pop * breath, maxSX));
-    const sy = Math.max(0.3, Math.min(pop * (1 + 0.02 * Math.sin(gt * 3.1 + opt.seed)), 1.34));
-    const sway = (0.011 * Math.sin(gt * 4.6 + opt.seed) + 0.005 * Math.sin(gt * 7.7 + opt.seed * 2.1)) * (1 + 1.5 * enterShake);
-    const bob = (Math.sin(gt * 5.3 + opt.seed * 1.3) * 0.05 + Math.sin(gt * 8.6 + opt.seed * 0.9) * 0.022) * size;
-
-    /* 글자 면 그라데이션 — COSMO DROP 로고 tsLogGold 팔레트(크림 → 황금 → 앰버/용암 오렌지) */
-    const faceG = g.createLinearGradient(0, -size * 0.52, 0, size * 0.46);
-    faceG.addColorStop(0, '#fffef0'); faceG.addColorStop(0.18, '#fff4a6'); faceG.addColorStop(0.40, '#ffdc48');
-    faceG.addColorStop(0.64, '#ffab22'); faceG.addColorStop(0.84, '#f2720c'); faceG.addColorStop(1, '#ffb52e');
-    /* 광택 하이라이트 — 위쪽 유리 광택(tsLogShine) */
-    const glossG = g.createLinearGradient(0, -size * 0.52, 0, size * 0.46);
-    glossG.addColorStop(0, 'rgba(255,255,255,0.72)'); glossG.addColorStop(0.22, 'rgba(255,255,255,0.22)');
-    glossG.addColorStop(0.46, 'rgba(255,255,255,0)'); glossG.addColorStop(1, 'rgba(255,255,255,0)');
-    /* 3D 입체 잉크 드롭 섀도우 옆면 — 위 황금빛 → 아래 짙은 갈색(tsLogSide) */
-    const oz = size * 0.05;                                      // 3D 두께 1겹
-    const sideG = g.createLinearGradient(0, -size * 0.34, 0, size * 0.46 + oz * SUPERBH_DEPTH);
-    sideG.addColorStop(0, '#f7a816'); sideG.addColorStop(0.42, '#c26a08'); sideG.addColorStop(1, '#6a2800');
-    if (!superBhCrayonPat) {
-      if (!superBhCrayonCv) superBhCrayonCv = superBhMakeCrayonTile();
-      superBhCrayonPat = g.createPattern(superBhCrayonCv, 'repeat');
-    }
-
-    /* 미세 빛 쓸림(shimmer) — 1.45초 주기로 사선 하이라이트 띠가 왼쪽 → 오른쪽으로 스쳐 지나간다 */
-    const SHIM_PERIOD = 1.45;
-    const shU = ((t % SHIM_PERIOD) / SHIM_PERIOD) * 1.3 - 0.15;
-    const shimmerOn = t > 0.30 && shU > 0.005 && shU < 0.995;
-
-    const OL = Math.max(4, size * SUPERBH_OL_K);
-    const rotMax = SUPERBH_ROT_DEG * Math.PI / 180;
-    const diag = { text: text, size: Math.round(size * 100) / 100, glyphCount: glyphs.length, sx: Math.round(sx * 1000) / 1000, sy: Math.round(sy * 1000) / 1000,
-      vStretch: Math.round(V * 1000) / 1000, syVis: Math.round(sy * V * 1000) / 1000, syVisPx: Math.round(size * V * 100) / 100,
-      swayDeg: Math.round(sway * 180 / Math.PI * 100) / 100, bob: Math.round(bob * 10) / 10, tremAmp: Math.round(tremAmp * 1000) / 1000,
-      visW: Math.round(L.visW), visWFrac: Math.round(L.visW * sx / w * 1000) / 1000, shimmer: shimmerOn, glyphs: [] };
-    g.save();
-    g.translate(opt.cx, opt.cy + bob);
-    g.rotate(sway);
-    g.scale(sx, sy);
-    g.font = L.font;   // v4.12.11: 레이아웃 때 잰 바로 그 글씨체로 그린다 (Fredoka 700 / Jua)
-    g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.lineJoin = 'round'; g.lineCap = 'round';
-    for (let gi = 0; gi < glyphs.length; gi++) {
-      const gl = glyphs[gi];
-      const ph = gl.ph + opt.seed * 3.7;
-      /* 글자별 부들부들 — 각 글자가 다른 위상으로 빠르게 떨고(±2~3.2 CSS px) 살짝 들썩이며 ±3° 미세 틸트 */
-      const jx = (Math.sin(t * 47 + ph * 3.1) * 0.55 + Math.sin(t * 73 + ph * 1.7) * 0.45) * (SUPERBH_JIT_CSS * U) * tremAmp;
-      const jy = (Math.sin(t * 53 + ph * 2.3) * 0.60 + Math.sin(t * 83 + ph * 0.9) * 0.40) * (SUPERBH_JIT_CSS * U * 1.08) * tremAmp;
-      const wave = Math.sin(gt * 6.4 - gl.i * 0.62 + opt.seed * 5) * size * 0.036;       // 글자 사이를 타고 흐르는 중력 파동
-      const rot = (Math.sin(t * 41 + ph * 1.9) * 0.60 + Math.sin(t * 67 + ph * 0.7) * 0.40) * rotMax * tremAmp;
-      const gs = 1 + (Math.sin(t * 44 + ph * 2.7) * 0.5 + Math.sin(t * 29 + ph) * 0.5) * 0.03 * tremAmp;
-      g.save();
-      g.translate(gl.cx + jx, wave + jy);
-      g.rotate(rot);
-      g.scale(gs, gs * V);   // v4.12.12: 글자 몸체만 세로 스트레치 (부들부들 지터·파동·틸트는 v4.12.11 그대로)
-      const lx = -gl.w / 2;   // 글리프 중심(gl.cx)을 원점으로 옮겼으므로 = 글리프 자체 중심
-      /* 1) 두꺼운 3D 입체 잉크 드롭 섀도우 — 잉크 실루엣(아래→위) + 금빛 옆면 4겹 */
-      g.strokeStyle = SUPERBH_INK; g.lineWidth = OL;
-      for (let k = SUPERBH_DEPTH; k >= 0; k--) g.strokeText(gl.ch, lx, k * oz);
-      g.fillStyle = sideG;
-      for (let k = SUPERBH_DEPTH; k >= 1; k--) g.fillText(gl.ch, lx, k * oz);
-      /* 2) 크림 → 황금 → 앰버/용암 오렌지 그라데이션 면 */
-      g.fillStyle = faceG; g.fillText(gl.ch, lx, 0);
-      /* 3) 광택 하이라이트 + 4) 미세 빛 쓸림(shimmer) */
-      g.fillStyle = glossG; g.fillText(gl.ch, lx, 0);
-      if (shimmerOn) {
-        const x0 = -L.visW * 0.5 - gl.cx, x1 = L.visW * 0.5 - gl.cx;
-        const shg = g.createLinearGradient(x0, -size * 0.5, x1, size * 0.5);
-        const c0 = clamp(shU - 0.16, 0, 1), c1 = clamp(shU, 0, 1), c2 = clamp(shU + 0.16, 0, 1);
-        shg.addColorStop(0, 'rgba(255,255,255,0)');
-        if (c0 > 0.001) shg.addColorStop(c0, 'rgba(255,250,220,0)');
-        shg.addColorStop(c1, 'rgba(255,252,230,0.62)');
-        shg.addColorStop(c2, 'rgba(255,255,255,0)');
-        if (c2 < 0.999) shg.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = shg; g.fillText(gl.ch, lx, 0);
-      }
-      /* 5) 미세한 크레파스 질감 */
-      if (superBhCrayonPat) { g.globalAlpha = 0.9; g.fillStyle = superBhCrayonPat; g.fillText(gl.ch, lx, 0); g.globalAlpha = 1; }
-      g.restore();
-      diag.glyphs.push({ ch: gl.ch, jx: Math.round(jx * 10) / 10, jy: Math.round((jy + wave) * 10) / 10,
-        rotDeg: Math.round(rot * 180 / Math.PI * 100) / 100, sc: Math.round(gs * 1000) / 1000 });
-    }
-    g.restore();
-    return diag;
-  }
-
-  /* 타이틀 뒤 살아있는 배경 — 따뜻한 방사형 황금/앰버 후광 + 호흡·회전하는 이중 별폭발 + 튀어 오르는 4각 스파클/불티 36개 */
-  function drawSuperBhTitleAura(g, cx, cy, rx, ry, gt, tt, alphaIn, w, h) {
-    const minD = Math.min(w, h);
-    const enter = clamp(tt / 0.28, 0, 1);
-    const on = clamp(alphaIn * enter, 0, 1);
-    if (on <= 0.004) return;
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    /* 1) 따뜻한 방사형 황금/앰버 후광 — 가르강튀아의 빛과 어울리며 숨 쉬듯 밝기가 오르내린다 */
-    const br = 0.86 + 0.14 * Math.sin(gt * 3.1);
-    g.save();
-    g.translate(cx, cy);
-    g.scale(rx, ry);
-    const hg = g.createRadialGradient(0, 0, 0.02, 0, 0, 1);
-    hg.addColorStop(0, 'rgba(255,226,140,' + (0.46 * br * on).toFixed(3) + ')');
-    hg.addColorStop(0.36, 'rgba(255,168,56,' + (0.27 * br * on).toFixed(3) + ')');
-    hg.addColorStop(0.72, 'rgba(232,110,28,' + (0.12 * br * on).toFixed(3) + ')');
-    hg.addColorStop(1, 'rgba(120,44,8,0)');
-    g.fillStyle = hg;
-    g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
-    g.restore();
-    /* 2) 살아 움직이는 이중 별폭발 — 호흡하듯 스케일 맥동 + 서로 반대로 미세 회전 (딱딱한 단색 스탬프 X · 그라데이션으로 끝단이 사그라든다) */
-    for (let layer = 0; layer < 2; layer++) {
-      const n = layer === 0 ? 14 : 10;
-      const rot = gt * (layer === 0 ? 0.20 : -0.28) + layer * 0.26 + 0.06 * Math.sin(gt * 2.7 + layer);
-      const pulse = 1 + (layer === 0 ? 0.07 : 0.05) * Math.sin(gt * (layer === 0 ? 3.3 : 4.1) + layer * 1.3);
-      const k = layer === 0 ? 1.0 : 0.64;
-      const lA = (layer === 0 ? 0.95 : 0.70) * on;
-      g.save();
-      g.translate(cx, cy);
-      g.rotate(rot);
-      g.scale(rx * k * pulse, ry * k * pulse);
-      const bg = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.98);
-      bg.addColorStop(0, 'rgba(255,236,150,' + (0.72 * lA).toFixed(3) + ')');
-      bg.addColorStop(0.32, 'rgba(255,196,72,' + (0.46 * lA).toFixed(3) + ')');
-      bg.addColorStop(0.66, 'rgba(255,140,32,' + (0.22 * lA).toFixed(3) + ')');
-      bg.addColorStop(1, 'rgba(255,90,14,0)');
-      g.fillStyle = bg;
-      g.beginPath();
-      for (let i = 0; i < n * 2; i++) {
-        const ang = (i / (n * 2)) * TAU;
-        const rr = (i % 2 === 0) ? (i % 4 === 0 ? 1.0 : 0.86) : 0.30;
-        const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-      }
-      g.closePath(); g.fill();
-      g.restore();
-    }
-    /* 2b) 가르강튀아 강착원반을 닮은 가로로 긴 렌즈 플레어 한 줄 — 별폭발과 함께 호흡한다 */
-    g.save();
-    g.translate(cx, cy);
-    g.scale(rx * 1.06, ry * 0.10);
-    const fl = g.createRadialGradient(0, 0, 0.02, 0, 0, 1);
-    fl.addColorStop(0, 'rgba(255,246,206,' + (0.55 * on * br).toFixed(3) + ')');
-    fl.addColorStop(0.5, 'rgba(255,190,90,' + (0.20 * on * br).toFixed(3) + ')');
-    fl.addColorStop(1, 'rgba(255,120,30,0)');
-    g.fillStyle = fl;
-    g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
-    g.restore();
-    /* 3) 4각 스파클/불티 36개 — 중심에서 바깥으로 튀어 오르듯 크기·밝기가 맥동 (0 → 1 → 0 수명 주기) */
-    if (superBhSparks) {
-      for (let i = 0; i < superBhSparks.length; i++) {
-        const s = superBhSparks[i];
-        const cyc = (tt * s.drift + s.ph) % 1;
-        const pop = Math.sin(Math.PI * cyc);
-        const tw = 0.55 + 0.45 * Math.sin(gt * (4.5 + s.sp * 4.0) + s.ph * 6.3);
-        const rad = 0.50 + 0.72 * cyc;
-        const ang = s.a + 0.22 * Math.sin(gt * 1.5 + s.ph * 5.0);
-        const rr = minD * s.size * (0.30 + 0.70 * pop) * (0.72 + 0.42 * tw);
-        const al = on * (0.30 + 0.70 * pop) * (0.60 + 0.40 * tw);
-        if (al <= 0.01 || rr <= 0.2) continue;
-        /* v4.12.12: 스파클이 화면 밖으로 튀어 잘리지 않도록 별 크기만큼 안쪽으로 클램프 (좌우 잘림 0px) */
-        const spad = rr * 1.12 + Math.max(3, w * 0.015);   // 화면 가장자리에서 최소 1.5%W 안쪽
-        const px = clamp(cx + Math.cos(ang) * rx * s.erx * rad, spad, w - spad);
-        const py = clamp(cy + Math.sin(ang) * ry * s.ery * rad, spad, h - spad);
-        const col = s.hue < 0.34 ? '#fffbe8' : (s.hue < 0.70 ? '#ffe39a' : '#ffb347');
-        g.save();
-        g.translate(px, py);
-        g.globalAlpha = clamp(al, 0, 1);
-        g.fillStyle = col;
-        if (s.dot) {
-          g.beginPath(); g.arc(0, 0, rr * 0.55, 0, TAU); g.fill();
-        } else {
-          g.rotate(s.rot + gt * (s.hue - 0.5) * 1.6);
-          const kk = rr * 0.20;
-          g.beginPath();
-          g.moveTo(0, -rr);
-          g.quadraticCurveTo(kk, -kk, rr, 0);
-          g.quadraticCurveTo(kk, kk, 0, rr);
-          g.quadraticCurveTo(-kk, kk, -rr, 0);
-          g.quadraticCurveTo(-kk, -kk, 0, -rr);
-          g.closePath(); g.fill();
-          g.globalAlpha = clamp(al * 0.9, 0, 1); g.fillStyle = '#fffdf2';
-          g.beginPath(); g.arc(0, 0, rr * 0.20, 0, TAU); g.fill();
-        }
-        g.restore();
-      }
-    }
-    g.restore();
+  /* v4.12.13: 별빛 하나의 나선 궤도 — 결과는 모듈 변수(superBhOrbE/R/A/Rm)에 쓴다 (프레임당 수천 번 호출 · 할당 0)
+     · s0: 초기 반지름 비율(0~1) · base: 나선팔 기준각 · wk: 감김 가중치 · spPow: 반지름→각 비선형 · turns: 흡입 나선 회전 수
+     · span: 은하 외곽 반지름(px) · t: 현재 gh.t · D: 전체 길이
+     · r = span·(1 − 0.84u^1.9)·s0·(1 − e^2)  ·  a = base + wind(wk)·TAU·spPow + θ(t)·(1+DIFF·(1−s0)) + turns·TAU·e^2
+     · e: 개별 흡입 진행도 (안쪽 별은 일찍, 바깥 별은 늦게 빨려 들어가 피날레에 모두 합류) */
+  function superBhOrbit(t, D, span, s0, base, wk, spPow, turns, r1, r2) {
+    const uu = t <= 0 ? 0 : (t >= D ? 1 : t / D);
+    const wind = 0.68 + 0.95 * Math.pow(uu, 1.8);
+    const th = 0.95 * t + 1.5 * t * t + 0.8 * t * t * t;
+    const rOut = span * (1 - 0.84 * Math.pow(uu, 1.9));
+    const tIn = SUPERBH_PULL_T0 + 0.30 * s0 + 0.12 * r1;
+    const aT = SUPERBH_CORE_T - 0.22 * (1 - s0) * r2;
+    const dur = Math.max(0.30, aT - tIn);
+    let e = (t - tIn) / dur; if (e < 0) e = 0; else if (e > 1) e = 1;
+    const rm = 1 - Math.pow(e, SUPERBH_PULL_EXP);
+    superBhOrbE = e;
+    superBhOrbR = rOut * s0 * rm;
+    superBhOrbRm = rm;
+    superBhOrbA = base + wind * wk * TAU * spPow + th * (1 + SUPERBH_DIFF_ROT * (1 - s0)) + turns * TAU * e * e;
   }
 
   /* =====================================================================
-     v4.12.10 전반부: 살아있는 우리 은하 (막대 나선 은하 · NASA 스타일) — 100% 절차적
-       · 황금빛 막대 중심부(~40°) · 청백색 안개 나선팔(구름 퍼프) · 분홍 H-II 매듭 · 별무리 420개
-       · 회전 가속 + 바깥 팔이 막대 중심으로 감겨 응축
+     v4.12.13: 풀스크린 은하 별빛 흡입 (VORTEX PULL-IN) — 100% 절차적 · 외부 이미지 0
+       · 전반: NASA 우리 은하 스타일 막대 나선 은하 — ~40° 황금 막대 코어(크림·골드 다중 래디얼 벌지) ·
+         청백/은빛 안개 나선팔(주팔 2 + 보조팔 2 · 부드러운 구름 퍼프) · 분홍/코랄 H-II 매듭 · 별무리 450개
+       · 중반: 차등 회전 가속 + 나선팔 감김(wind) + 반지름 수축(rOut) + 개별 흡입(e) —
+         수백 개 별빛이 긴 빛 꼬리를 그리며 나선 궤도로 코어에 맹렬히 빨려 들어간다
+       · 피날레: 백금/청백색 코어로 응축(쏙) → drawSuperBhFx 의 화이트-골드 플래시
      ===================================================================== */
-  function drawSuperBhGalaxy(g, cx, cy, w, h, gt, gk, endK) {
+  function drawSuperBhGalaxy(g, cx, cy, w, h, t, D, span) {
     const minD = Math.min(w, h);
-    const u = clamp(gt / SUPERBH_GALAXY_END, 0, 1);
-    const th = 0.95 * gt + 2.6 * gt * gt;             // 점점 빨라지는 회전
-    const wind = 0.66 + 0.50 * u * u;                 // 나선팔 감김 (응축)
-    const rOut = minD * (0.55 - 0.13 * Math.pow(u, 1.7));
-    const gcy = h * 0.50 + (cy - h * 0.50) * Math.pow(u, 2.2);   // 처음엔 화면 중앙 → 응축하며 블랙홀 중심(0.615H)으로
-    const galA = endK * gk;
+    const u = clamp(t / D, 0, 1);
+    const endK = clamp((D - t) / 0.14, 0, 1);
+    const galA = endK;
+    const th = 0.95 * t + 1.5 * t * t + 0.8 * t * t * t;
+    const wind = 0.68 + 0.95 * Math.pow(u, 1.8);
+    const rOut = span * (1 - 0.84 * Math.pow(u, 1.9));
     const galW = superBhGalW, galH = superBhGalH;
     const sc = galW / w;
     const gg = superBhGalCv.getContext('2d');
@@ -16751,88 +16490,97 @@
     gg.setTransform(sc, 0, 0, sc, 0, 0);
     gg.globalCompositeOperation = 'lighter';
     gg.globalAlpha = 1;
-    gg.translate(cx, gcy);
-    gg.rotate(th);
+    gg.translate(cx, cy);
     const spr = superBhSpr;
-    /* 0) 은하 전체의 옅은 은청색 성운 후광 */
-    const hg = gg.createRadialGradient(0, 0, rOut * 0.08, 0, 0, rOut * 1.18);
-    hg.addColorStop(0, 'rgba(190,205,255,0.20)');
-    hg.addColorStop(0.45, 'rgba(110,140,235,0.11)');
-    hg.addColorStop(0.82, 'rgba(70,90,180,0.04)');
-    hg.addColorStop(1, 'rgba(30,40,90,0)');
-    gg.fillStyle = hg;
-    gg.beginPath(); gg.arc(0, 0, rOut * 1.18, 0, TAU); gg.fill();
 
-    /* 1) 나선팔 — 주팔 2 + 보조팔 2 · 부드러운 구름 퍼프 수백 개 (딱딱한 선 0) */
-    const arms = [
-      { base: SUPERBH_BAR_ANG + 0.16, str: 1.00, n: 48, r0: 0.25, wk: 1.00, haze: 0.52, mid: 0.46, ridge: 0.32 },
-      { base: SUPERBH_BAR_ANG + Math.PI + 0.16, str: 1.00, n: 48, r0: 0.25, wk: 1.00, haze: 0.52, mid: 0.46, ridge: 0.32 },
-      { base: SUPERBH_BAR_ANG + Math.PI * 0.5 + 0.55, str: 0.62, n: 34, r0: 0.36, wk: 0.84, haze: 0.32, mid: 0.28, ridge: 0.20 },
-      { base: SUPERBH_BAR_ANG - Math.PI * 0.5 + 0.55, str: 0.62, n: 34, r0: 0.36, wk: 0.84, haze: 0.32, mid: 0.28, ridge: 0.20 }
-    ];
-    for (let a = 0; a < arms.length; a++) {
-      const A = arms[a];
+    /* 0) 은하 전체의 옅은 은청색 성운 후광 — 수축하며 함께 오그라든다 */
+    if (rOut > 6) {
+      const hg = gg.createRadialGradient(0, 0, rOut * 0.08, 0, 0, rOut * 1.18);
+      hg.addColorStop(0, 'rgba(190,205,255,0.20)');
+      hg.addColorStop(0.45, 'rgba(110,140,235,0.11)');
+      hg.addColorStop(0.82, 'rgba(70,90,180,0.04)');
+      hg.addColorStop(1, 'rgba(30,40,90,0)');
+      gg.fillStyle = hg;
+      gg.beginPath(); gg.arc(0, 0, rOut * 1.18, 0, TAU); gg.fill();
+    }
+
+    /* 1) 나선팔 — 주팔 2 + 보조팔 2 · 부드러운 구름 퍼프가 각자 나선 궤도로 코어에 빨려 들어간다 (딱딱한 선 0) */
+    for (let a = 0; a < SUPERBH_ARMS.length; a++) {
+      const A = SUPERBH_ARMS[a];
       for (let i = 0; i < A.n; i++) {
         const sp = Math.sqrt((i + 0.5) / A.n);          // 바깥일수록 촘촘히 (호 길이 균등 → 구름 퍼프가 끊기지 않는다)
-        const ss = A.r0 + (1 - A.r0) * Math.pow(sp, 0.94);
-        const rr = rOut * ss;
-        const ang = A.base + wind * A.wk * TAU * Math.pow(sp, 0.92);
+        const s0 = A.r0 + (1 - A.r0) * Math.pow(sp, 0.94);
+        const spPow = Math.pow(sp, 0.92);
+        superBhOrbit(t, D, span, s0, A.base, A.wk, spPow, 0.80 + 0.80 * sbhRnd(i, a * 11 + 22), sbhRnd(i, a * 11 + 20), sbhRnd(i, a * 11 + 21));
+        const e = superBhOrbE, rr = superBhOrbR, ang = superBhOrbA, rm = superBhOrbRm;
+        if (rr < 1) continue;
+        const swallow = clamp((1 - e) / 0.05, 0, 1);    // e→1 이면 코어에 삼켜져 사라진다
+        if (swallow <= 0.01) continue;
         const ca = Math.cos(ang), sa = Math.sin(ang);
-        const jr = (sbhRnd(i, a * 11 + 1) - 0.5) * 0.10 * rOut * (0.4 + sp * 0.6);
-        const jp = (sbhRnd(i, a * 11 + 2) - 0.5) * 0.070 * rOut * (0.55 + sp * 0.55);
+        const jr = (sbhRnd(i, a * 11 + 1) - 0.5) * 0.10 * rOut * (0.4 + sp * 0.6) * rm;
+        const jp = (sbhRnd(i, a * 11 + 2) - 0.5) * 0.070 * rOut * (0.55 + sp * 0.55) * rm;
         const px = ca * (rr + jr) - sa * jp, py = sa * (rr + jr) + ca * jp;
         const shape = 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, sp * 1.05));
         const tipF = clamp((1 - sp) / 0.16, 0, 1);      // 팔 끝은 실키하게 스르륵 사라지며
-        const br = (0.78 + 0.22 * Math.sin(th * 1.6 + a * 1.9 + i * 0.2)) * (0.15 + 0.85 * tipF);
+        const br = (0.78 + 0.22 * Math.sin(t * 1.6 + a * 1.9 + i * 0.2)) * (0.15 + 0.85 * tipF);
+        const shrink = 0.42 + 0.58 * rm;               // 코어로 빨려 들어갈수록 퍼프가 작아진다
         /* 넓은 청백/연보라 안개 퍼프 */
-        const hsz = rOut * (0.120 + 0.085 * sbhRnd(i, a * 11 + 3)) * (0.72 + 0.5 * shape);
-        gg.globalAlpha = clamp(galA * A.haze * (0.30 + 0.36 * sbhRnd(i, a * 11 + 4)) * br, 0, 1);
-        gg.drawImage(i % 5 === 0 ? spr.lav : (i % 3 === 0 ? spr.cyan : spr.blue), px - hsz, py - hsz, hsz * 2, hsz * 2);
-        /* 중간 은백색 퍼프 (팔 능선) */
-        const msz = rOut * (0.046 + 0.044 * sbhRnd(i, a * 11 + 5)) * (0.7 + 0.55 * shape);
-        const jp2 = (sbhRnd(i, a * 11 + 6) - 0.5) * 0.042 * rOut;
-        const px2 = ca * rr - sa * jp2, py2 = sa * rr + ca * jp2;
-        gg.globalAlpha = clamp(galA * A.mid * (0.36 + 0.38 * sbhRnd(i, a * 11 + 7)) * br, 0, 1);
-        gg.drawImage(i % 4 === 0 ? spr.blue : spr.silver, px2 - msz, py2 - msz, msz * 2, msz * 2);
-        /* 팔 안쪽 밝은 능선 */
-        if (i % 3 === 0) {
-          const rsz = rOut * (0.020 + 0.018 * sbhRnd(i, a * 11 + 8)) * (0.7 + 0.5 * shape);
-          gg.globalAlpha = clamp(galA * A.ridge * (0.40 + 0.34 * sbhRnd(i, a * 11 + 9)) * br, 0, 1);
-          gg.drawImage(spr.silver, px2 - rsz, py2 - rsz, rsz * 2, rsz * 2);
-        }
-        /* H-II 별 형성 매듭 (분홍/코랄) — 팔 능선을 따라 */
-        if (sbhRnd(i, a * 11 + 10) < 0.32 && sp > 0.10) {
-          const ksz = rOut * (0.012 + 0.016 * sbhRnd(i, a * 11 + 11));
-          gg.globalAlpha = clamp(galA * (0.40 + 0.30 * sbhRnd(i, a * 11 + 12)), 0, 1);
-          gg.drawImage(i % 2 === 0 ? spr.pink : spr.coral, px2 - ksz, py2 - ksz, ksz * 2, ksz * 2);
+        const hsz = rOut * (0.120 + 0.085 * sbhRnd(i, a * 11 + 3)) * (0.72 + 0.5 * shape) * shrink;
+        if (hsz > 0.4) {
+          gg.globalAlpha = clamp(galA * A.haze * (0.30 + 0.36 * sbhRnd(i, a * 11 + 4)) * br * swallow, 0, 1);
+          gg.drawImage(i % 5 === 0 ? spr.lav : (i % 3 === 0 ? spr.cyan : spr.blue), px - hsz, py - hsz, hsz * 2, hsz * 2);
+          /* 중간 은백색 퍼프 (팔 능선) */
+          const msz = rOut * (0.046 + 0.044 * sbhRnd(i, a * 11 + 5)) * (0.7 + 0.55 * shape) * shrink;
+          const jp2 = (sbhRnd(i, a * 11 + 6) - 0.5) * 0.042 * rOut * rm;
+          const px2 = ca * rr - sa * jp2, py2 = sa * rr + ca * jp2;
+          if (msz > 0.3) {
+            gg.globalAlpha = clamp(galA * A.mid * (0.36 + 0.38 * sbhRnd(i, a * 11 + 7)) * br * swallow, 0, 1);
+            gg.drawImage(i % 4 === 0 ? spr.blue : spr.silver, px2 - msz, py2 - msz, msz * 2, msz * 2);
+            /* 팔 안쪽 밝은 능선 */
+            if (i % 3 === 0) {
+              const rsz = rOut * (0.020 + 0.018 * sbhRnd(i, a * 11 + 8)) * (0.7 + 0.5 * shape) * shrink;
+              gg.globalAlpha = clamp(galA * A.ridge * (0.40 + 0.34 * sbhRnd(i, a * 11 + 9)) * br * swallow, 0, 1);
+              gg.drawImage(spr.silver, px2 - rsz, py2 - rsz, rsz * 2, rsz * 2);
+            }
+            /* H-II 별 형성 매듭 (분홍/코랄) — 팔 능선을 따라 */
+            if (sbhRnd(i, a * 11 + 10) < 0.32 && sp > 0.10) {
+              const ksz = rOut * (0.012 + 0.016 * sbhRnd(i, a * 11 + 11)) * shrink;
+              gg.globalAlpha = clamp(galA * (0.40 + 0.30 * sbhRnd(i, a * 11 + 12)) * swallow, 0, 1);
+              gg.drawImage(i % 2 === 0 ? spr.pink : spr.coral, px2 - ksz, py2 - ksz, ksz * 2, ksz * 2);
+            }
+          }
         }
       }
     }
+
     /* 2) 황금빛 막대 중심부 (Barred Core) — ~40° 기울어진 크림·골드 타원 벌지 (다중 래디얼 그라데이션) */
-    gg.save();
-    gg.rotate(SUPERBH_BAR_ANG);
-    gg.scale(1, 0.34);
-    const barR = rOut * 0.335 * (1 - 0.14 * u);
-    const bg1 = gg.createRadialGradient(0, 0, 0, 0, 0, barR);
-    bg1.addColorStop(0, 'rgba(255,246,220,0.80)');
-    bg1.addColorStop(0.30, 'rgba(255,222,158,0.60)');
-    bg1.addColorStop(0.60, 'rgba(236,168,88,0.28)');
-    bg1.addColorStop(0.84, 'rgba(170,100,45,0.08)');
-    bg1.addColorStop(1, 'rgba(120,70,30,0)');
-    gg.globalAlpha = clamp(galA, 0, 1);
-    gg.fillStyle = bg1;
-    gg.beginPath(); gg.arc(0, 0, barR, 0, TAU); gg.fill();
-    const bg2 = gg.createRadialGradient(0, 0, 0, 0, 0, barR * 0.50);
-    bg2.addColorStop(0, 'rgba(255,252,238,0.80)');
-    bg2.addColorStop(0.42, 'rgba(255,236,186,0.50)');
-    bg2.addColorStop(1, 'rgba(255,205,120,0)');
-    gg.fillStyle = bg2;
-    gg.beginPath(); gg.arc(0, 0, barR * 0.50, 0, TAU); gg.fill();
-    /* 막대 양끝의 부드러운 크림 온기 (나선팔이 막대 끝에서 자연스럽게 이어지도록) */
-    gg.globalAlpha = clamp(galA * 0.55, 0, 1);
-    gg.drawImage(spr.cream, -barR * 1.05, -barR * 0.62, barR * 0.90, barR * 1.24);
-    gg.drawImage(spr.cream, barR * 0.15, -barR * 0.62, barR * 0.90, barR * 1.24);
-    gg.restore();
+    const barFade = clamp((1.04 - t) / 0.22, 0, 1);   // 흡입이 본격화되면 백금 코어에 자리를 넘긴다
+    if (barFade > 0.01) {
+      gg.save();
+      gg.rotate(SUPERBH_BAR_ANG + th * (1 + SUPERBH_DIFF_ROT * 0.8));
+      gg.scale(1, 0.34);
+      const barR = rOut * 0.335 * (1 + 0.30 * u);
+      const bg1 = gg.createRadialGradient(0, 0, 0, 0, 0, barR);
+      bg1.addColorStop(0, 'rgba(255,246,220,0.80)');
+      bg1.addColorStop(0.30, 'rgba(255,222,158,0.60)');
+      bg1.addColorStop(0.60, 'rgba(236,168,88,0.28)');
+      bg1.addColorStop(0.84, 'rgba(170,100,45,0.08)');
+      bg1.addColorStop(1, 'rgba(120,70,30,0)');
+      gg.globalAlpha = clamp(galA * barFade, 0, 1);
+      gg.fillStyle = bg1;
+      gg.beginPath(); gg.arc(0, 0, barR, 0, TAU); gg.fill();
+      const bg2 = gg.createRadialGradient(0, 0, 0, 0, 0, barR * 0.50);
+      bg2.addColorStop(0, 'rgba(255,252,238,0.80)');
+      bg2.addColorStop(0.42, 'rgba(255,236,186,0.50)');
+      bg2.addColorStop(1, 'rgba(255,205,120,0)');
+      gg.fillStyle = bg2;
+      gg.beginPath(); gg.arc(0, 0, barR * 0.50, 0, TAU); gg.fill();
+      /* 막대 양끝의 부드러운 크림 온기 (나선팔이 막대 끝에서 자연스럽게 이어지도록) */
+      gg.globalAlpha = clamp(galA * 0.55 * barFade, 0, 1);
+      gg.drawImage(spr.cream, -barR * 1.05, -barR * 0.62, barR * 0.90, barR * 1.24);
+      gg.drawImage(spr.cream, barR * 0.15, -barR * 0.62, barR * 0.90, barR * 1.24);
+      gg.restore();
+    }
 
     /* 3) 저해상 은하 레이어 → 풀해상 업스케일 (소프트 블러) */
     g.save();
@@ -16842,264 +16590,138 @@
     g.drawImage(superBhGalCv, 0, 0, w, h);
     g.restore();
 
-    /* 4) 풀해상 별무리 420개 — 은하와 함께 회전하며 반짝임 */
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    g.translate(cx, gcy);
-    g.rotate(th);
-    for (let i = 0; i < superBhGalStars.length; i++) {
-      const st = superBhGalStars[i];
-      let px, py, fa;
-      if (st.disc) {
-        const dr = rOut * (0.12 + 0.88 * Math.pow(st.dr, 0.8));
-        const da = st.da + st.sp * 0.8;
-        px = Math.cos(da) * dr; py = Math.sin(da) * dr;
-        fa = 0.42 * st.a;
-      } else {
-        const A = arms[st.arm];
-        const sp = 0.25 + 0.75 * st.sp;
-        const tipS = clamp((1 - sp) / 0.16, 0, 1);
-        const rr = rOut * (A.r0 + (1 - A.r0) * Math.pow(sp, 0.94)) * (1 + st.jr * 0.10);
-        const ang = A.base + wind * A.wk * TAU * Math.pow(sp, 0.92);
-        const jp = st.jp * 0.075 * rOut;
-        px = Math.cos(ang) * rr - Math.sin(ang) * jp; py = Math.sin(ang) * rr + Math.cos(ang) * jp;
-        fa = (0.35 + 0.55 * st.a) * (A.str < 0.8 ? 0.7 : 1) * (0.10 + 0.90 * tipS);
-      }
-      g.globalAlpha = clamp(galA * fa * (0.5 + 0.5 * Math.sin(gt * 6.4 + st.ph)), 0, 1);
-      g.fillStyle = st.c;
-      g.beginPath(); g.arc(px, py, st.sz * (0.9 + 0.35 * Math.sin(gt * 5 + st.ph)), 0, TAU); g.fill();
-    }
-    g.restore();
-  }
-
-  /* =====================================================================
-     v4.12.10 후반부: 살아있는 가르강튀아 블랙홀 — 100% 절차적 멀티레이어 가우시안 글로우 + 흐르는 플라즈마
-       · −18° 기울어진 샴페인골드 강착원반 (도플러 비밍: 왼쪽 아래가 더 두껍고 눈부심 · 양 끝 가늘어짐)
-       · 상·하 중력 렌즈 앰버 헤일로 (부드러운 안개, 딱딱한 선 0) · 칠흑의 사건의 지평선 + 얇은 아이보리 광자 링
-       · 원반 궤도·렌즈 아치를 따라 흐르는 플라즈마 입자 170개 · 가스 밝기 숨 쉬는 명멸
-     ===================================================================== */
-  function drawSuperBhHole(g, cx, cy, w, h, gt, bk, endK) {
-    const minD = Math.min(w, h);
-    const ease = 1 - Math.pow(1 - bk, 3);
-    const R = minD * 0.225 * (0.82 + 0.18 * ease);
-    const tilt = SUPERBH_TILT;
-    const a = w * 0.68;                          // 원반 긴 반지름 (양쪽 화면 밖까지)
-    const b = a * 0.105;                         // 원반 짧은 반지름
-    const holeA = clamp(endK * bk, 0, 1);
-    const breathe = 0.88 + 0.12 * Math.sin(gt * 3.4);
-    const spr = superBhSpr;
-    const gw = superBhGasW, gh2 = superBhGasH, sc = gw / w;
-
-    /* ---------- 1) 가스 레이어 (뒤): 원반 먼쪽 반 + 상·하 중력 렌즈 앰버 헤일로 ---------- */
-    const gb = superBhGasBackCv.getContext('2d');
-    gb.setTransform(1, 0, 0, 1, 0, 0);
-    gb.clearRect(0, 0, gw, gh2);
-    gb.setTransform(sc, 0, 0, sc, 0, 0);
-    gb.globalCompositeOperation = 'lighter';
-    gb.save();
-    gb.translate(cx, cy);
-    gb.rotate(tilt);
-    /* 1a) 상·하 중력 렌즈 앰버 헤일로 — 부드럽게 감싸 안는 안개 (딱딱한 선 0) */
-    const hR0 = R * 0.96, hR1 = R * 2.05;
-    const hg = gb.createRadialGradient(0, 0, hR0, 0, 0, hR1);
-    hg.addColorStop(0, 'rgba(255,214,150,0)');
-    hg.addColorStop(0.08, 'rgba(255,220,160,' + (0.44 * breathe).toFixed(3) + ')');
-    hg.addColorStop(0.24, 'rgba(252,186,104,' + (0.28 * breathe).toFixed(3) + ')');
-    hg.addColorStop(0.50, 'rgba(196,112,52,' + (0.13 * breathe).toFixed(3) + ')');
-    hg.addColorStop(0.80, 'rgba(130,66,28,0.045)');
-    hg.addColorStop(1, 'rgba(90,45,20,0)');
-    gb.globalAlpha = 1;
-    gb.fillStyle = hg;
-    gb.beginPath(); gb.arc(0, 0, hR1, Math.PI, TAU); gb.fill();       // 위쪽 아치 (더 밝게)
-    gb.globalAlpha = 0.62;
-    gb.beginPath(); gb.arc(0, 0, hR1, 0, Math.PI); gb.fill();        // 아래쪽 아치 (은은하게)
-    gb.globalAlpha = 1;
-    /* 도플러 — 왼쪽 어깨(다가오는 쪽)의 샴페인빛 온기 */
-    gb.globalAlpha = clamp(0.55 * breathe, 0, 1);
-    gb.drawImage(spr.cream, -R * 1.72, -R * 0.62, R * 1.5, R * 1.24);
-    gb.globalAlpha = clamp(0.30 * breathe, 0, 1);
-    gb.drawImage(spr.amber, R * 0.30, -R * 0.50, R * 1.5, R * 1.0);
-    gb.globalAlpha = 1;
-    /* 1b) 원반 먼쪽 반 (지평선 뒤) — 부드러운 샴페인골드/앰버 가스 퍼프 */
-    const NB = 46;
-    for (let i = 0; i < NB; i++) {
-      const th0 = Math.PI + (i + 0.5) / NB * Math.PI;              // θ ∈ (π, 2π): y<0 (먼쪽)
-      const ct = Math.cos(th0), stn = Math.sin(th0);
-      const x = a * ct, y = b * stn;
-      const beam = 0.22 + 1.0 * Math.pow((1 - ct) / 2, 1.7);      // 왼쪽(다가옴) 밝음 · 오른쪽 흐림
-      const fade = clamp((1 - Math.abs(ct)) / 0.24, 0, 1);
-      if (fade <= 0.01) continue;
-      const A = fade * (0.55 + 0.5 * beam);
-      let sz = b * (1.6 + 1.4 * beam);
-      gb.globalAlpha = clamp(A * 0.16, 0, 1);
-      gb.drawImage(beam > 0.7 ? spr.amber : spr.burnt, x - sz, y - sz * 0.7, sz * 2, sz * 1.4);
-      sz = b * (0.7 + 0.5 * beam);
-      gb.globalAlpha = clamp(A * 0.26, 0, 1);
-      gb.drawImage(spr.amber, x - sz, y - sz * 0.6, sz * 2, sz * 1.2);
-      sz = b * (0.22 + 0.16 * beam);
-      gb.globalAlpha = clamp(A * (0.34 + 0.5 * beam), 0, 1);
-      gb.drawImage(beam > 0.8 ? spr.cream : spr.gold, x - sz, y - sz * 0.6, sz * 2, sz * 1.2);
-    }
-    gb.restore();
-    g.save();
-    g.globalAlpha = holeA;
-    g.globalCompositeOperation = 'lighter';
-    g.imageSmoothingEnabled = true;
-    g.drawImage(superBhGasBackCv, 0, 0, w, h);
-    g.restore();
-
-    /* ---------- 2) 칠흑의 사건의 지평선 + 면도날처럼 얇은 아이보리/화이트 광자 링 1줄 ---------- */
-    g.save();
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = holeA;
-    g.fillStyle = '#000000';
-    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
-    const eh = g.createRadialGradient(cx, cy, R * 0.90, cx, cy, R * 1.03);
-    eh.addColorStop(0, 'rgba(0,0,0,1)');
-    eh.addColorStop(0.72, 'rgba(0,0,0,1)');
-    eh.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = eh;
-    g.beginPath(); g.arc(cx, cy, R * 1.03, 0, TAU); g.fill();
-    g.restore();
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = holeA;
-    const ringPulse = 0.92 + 0.08 * Math.sin(gt * 5.2);
-    const rg = g.createRadialGradient(cx, cy, R * 0.985, cx, cy, R * 1.16);
-    rg.addColorStop(0, 'rgba(255,236,200,0)');
-    rg.addColorStop(0.28, 'rgba(255,226,170,' + (0.34 * ringPulse).toFixed(3) + ')');
-    rg.addColorStop(0.5, 'rgba(255,214,150,' + (0.20 * ringPulse).toFixed(3) + ')');
-    rg.addColorStop(1, 'rgba(255,150,60,0)');
-    g.fillStyle = rg;
-    g.beginPath(); g.arc(cx, cy, R * 1.16, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(255,248,228,' + (0.95 * ringPulse).toFixed(3) + ')';
-    g.lineWidth = Math.max(1.6, R * 0.020);
-    g.beginPath(); g.arc(cx, cy, R * 1.015, 0, TAU); g.stroke();
-    g.restore();
-
-    /* ---------- 3) 가스 레이어 (앞): 원반 가까운 쪽 반 — 지평선 앞을 가로지르는 빛나는 띠 ---------- */
-    const gf = superBhGasFrontCv.getContext('2d');
-    gf.setTransform(1, 0, 0, 1, 0, 0);
-    gf.clearRect(0, 0, gw, gh2);
-    gf.setTransform(sc, 0, 0, sc, 0, 0);
-    gf.globalCompositeOperation = 'lighter';
-    gf.save();
-    gf.translate(cx, cy);
-    gf.rotate(tilt);
-    const NF = 54;
-    for (let i = 0; i < NF; i++) {
-      const th0 = (i + 0.5) / NF * Math.PI;                        // θ ∈ (0, π): y>0 (가까운 쪽)
-      const ct = Math.cos(th0), stn = Math.sin(th0);
-      const x = a * ct, y = b * stn;
-      const beam = 0.22 + 1.0 * Math.pow((1 - ct) / 2, 1.7);
-      const fade = clamp((1 - Math.abs(ct)) / 0.24, 0, 1);
-      if (fade <= 0.01) continue;
-      const A = fade * breathe;
-      const jt1 = (sbhRnd(i, 31) - 0.5) * b * (0.6 + 0.7 * beam);
-      const jt2 = (sbhRnd(i, 32) - 0.5) * b * (0.6 + 0.7 * beam);
-      let sz = b * (1.5 + 1.3 * beam);
-      gf.globalAlpha = clamp(A * (0.12 + 0.16 * beam), 0, 1);
-      gf.drawImage(beam > 0.75 ? spr.amber : spr.burnt, x - sz, y + jt1 - sz * 0.66, sz * 2, sz * 1.32);
-      sz = b * (0.62 + 0.5 * beam);
-      gf.globalAlpha = clamp(A * (0.18 + 0.20 * beam), 0, 1);
-      gf.drawImage(spr.amber, x - sz, y + jt1 * 0.5 - sz * 0.58, sz * 2, sz * 1.16);
-      sz = b * (0.16 + 0.16 * beam);
-      gf.globalAlpha = clamp(A * (0.36 + 0.58 * beam), 0, 1);
-      gf.drawImage(beam > 0.86 ? spr.ivory : (beam > 0.62 ? spr.cream : spr.gold), x - sz, y + jt2 * 0.35 - sz * 0.5, sz * 2, sz * 1.0);
-    }
-    /* 앞쪽 원반 얇은 고온 필라멘트 (왼쪽 아이보리 → 오른쪽 앰버로 스르륵) */
-    const filG = gf.createLinearGradient(-a, 0, a, 0);
-    filG.addColorStop(0, 'rgba(255,240,210,0)');
-    filG.addColorStop(0.18, 'rgba(255,244,220,0.55)');
-    filG.addColorStop(0.42, 'rgba(255,232,186,0.78)');
-    filG.addColorStop(0.62, 'rgba(255,205,136,0.55)');
-    filG.addColorStop(0.86, 'rgba(210,130,62,0.25)');
-    filG.addColorStop(1, 'rgba(140,80,36,0)');
-    gf.strokeStyle = filG;
-    gf.lineWidth = b * 0.34;
-    gf.beginPath(); gf.ellipse(0, 0, a, b, 0, 0, Math.PI); gf.stroke();
-    gf.restore();
-    g.save();
-    g.globalAlpha = holeA;
-    g.globalCompositeOperation = 'lighter';
-    g.imageSmoothingEnabled = true;
-    g.drawImage(superBhGasFrontCv, 0, 0, w, h);
-    g.restore();
-
-    /* ---------- 4) 살아있는 플라즈마 흐름 — 원반 궤도 + 상·하 렌즈 아치를 따라 휘도는 빛줄기 170개 ---------- */
+    /* 4) 풀해상 별무리 450개 — 별빛 꼬리(star trail)를 그리며 나선 궤도로 맹렬히 빨려 들어간다 */
     g.save();
     g.globalCompositeOperation = 'lighter';
     g.lineCap = 'round';
-    g.translate(cx, cy);
-    g.rotate(tilt);
-    for (let i = 0; i < superBhFlow.length; i++) {
-      const p = superBhFlow[i];
-      const ph = (p.ph0 + gt * p.speed * 3.0) % 1;
-      let px, py, tx, ty, beam, archA;
-      if (p.kind === 'front') {
-        const th0 = ph * Math.PI;
-        const ct = Math.cos(th0), stn = Math.sin(th0);
-        px = a * ct; py = b * stn + p.lane * b * 1.1;
-        beam = 0.20 + 1.0 * Math.pow((1 - ct) / 2, 1.7);
-        const dx = -a * stn, dy = b * ct;
-        const dl = Math.hypot(dx, dy) || 1;
-        tx = dx / dl; ty = dy / dl;
-        archA = 1;
-      } else {
-        const isTop = p.kind === 'archTop';
-        const a0 = isTop ? Math.PI * 1.08 : Math.PI * 0.08;
-        const a1 = isTop ? Math.PI * 1.92 : Math.PI * 0.92;
-        const ang0 = a0 + ph * (a1 - a0);
-        const arx = R * 1.16, ary = R * 1.30;              // 앰버 헤일로 안쪽을 따라 흐른다
-        px = Math.cos(ang0) * arx; py = Math.sin(ang0) * ary;
-        const dx = -Math.sin(ang0) * arx, dy = Math.cos(ang0) * ary;
-        const dl = Math.hypot(dx, dy) || 1;
-        tx = dx / dl; ty = dy / dl;
-        beam = 0.35 + 0.65 * Math.pow((1 - Math.cos(ang0)) / 2, 1.4);
-        archA = isTop ? 0.24 : 0.15;
+    let trailsDrawn = 0, maxE = 0, sumE = 0, nE = 0, trailStarN = 0;
+    for (let i = 0; i < superBhGalStars.length; i++) {
+      const st = superBhGalStars[i];
+      if (st.trail) trailStarN++;
+      superBhOrbit(t, D, span, st.s0, st.base, st.wk, st.spPow, st.turns, st.r1, st.r2);
+      const e = superBhOrbE, r0 = superBhOrbR, ang = superBhOrbA, rm = superBhOrbRm;
+      if (e > maxE) maxE = e;
+      sumE += e; nE++;
+      if (r0 < 0.8) continue;
+      const swallow = e > 0.90 ? clamp((1 - e) / 0.10, 0, 1) : 1;
+      if (swallow <= 0) continue;
+      const jr = st.rJ * rOut * rm, jp = st.pJ * rOut * rm;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const jxo = ca * jr - sa * jp, jyo = sa * jr + ca * jp;      // v4.12.13: 지터는 꼬리 전체에 같은 오프셋으로 적용 (꺾임 0)
+      const px = cx + ca * r0 + jxo, py = cy + sa * r0 + jyo;
+      const tw = 0.5 + 0.5 * Math.sin(t * 6.4 + st.ph);
+      const alpha = clamp(galA * st.fa * (0.5 + 0.5 * tw) * swallow * (1 + 0.55 * e), 0, 1);
+      const hs = st.sz * 1.45 * (1 + 0.45 * e) * (0.9 + 0.35 * Math.sin(t * 5 + st.ph));
+      /* 별빛 꼬리 — 흡입이 시작된 별은 진행 방향 뒤로 휘어 흐르는 긴 빛줄기를 그린다 (꼬리는 빨려 들어갈수록 길어진다) */
+      if (st.trail && e > 0.015) {
+        /* 꼬리 길이(시간) — 각속도가 폭발하는 만큼 시간을 줄여 꼬리 각도가 20~40° 로 유지되게 한다 */
+        const tl = (0.105 / (1 + 4.2 * e)) * st.tl;
+        const tA = clamp((e - 0.015) / 0.10, 0, 1);
+        superBhOrbit(t - tl * 0.33, D, span, st.s0, st.base, st.wk, st.spPow, st.turns, st.r1, st.r2);
+        const p1x = cx + Math.cos(superBhOrbA) * superBhOrbR + jxo, p1y = cy + Math.sin(superBhOrbA) * superBhOrbR + jyo;
+        superBhOrbit(t - tl * 0.66, D, span, st.s0, st.base, st.wk, st.spPow, st.turns, st.r1, st.r2);
+        const p2x = cx + Math.cos(superBhOrbA) * superBhOrbR + jxo, p2y = cy + Math.sin(superBhOrbA) * superBhOrbR + jyo;
+        superBhOrbit(t - tl, D, span, st.s0, st.base, st.wk, st.spPow, st.turns, st.r1, st.r2);
+        const p3x = cx + Math.cos(superBhOrbA) * superBhOrbR + jxo, p3y = cy + Math.sin(superBhOrbA) * superBhOrbR + jyo;
+        g.strokeStyle = st.c;
+        /* 꼬리 끝 → 머리 전체 경로 (가늘고 흐리게) — 중간점 2차 베지어로 매끄러운 곡선 꼬리 */
+        const m2x = (p2x + p1x) * 0.5, m2y = (p2y + p1y) * 0.5;
+        const m1x = (p1x + px) * 0.5, m1y = (p1y + py) * 0.5;
+        g.globalAlpha = alpha * tA * 0.26;
+        g.lineWidth = Math.max(0.9, hs * 1.0 + 0.5);
+        g.beginPath(); g.moveTo(p3x, p3y);
+        g.quadraticCurveTo(p2x, p2y, m2x, m2y); g.quadraticCurveTo(p1x, p1y, m1x, m1y); g.lineTo(px, py); g.stroke();
+        /* 머리쪽 2/3 (굵고 밝게 — 진행 방향으로 갈수록 빛이 진해진다) */
+        g.globalAlpha = alpha * tA * 0.58;
+        g.lineWidth = Math.max(0.8, hs * 0.72 + 0.3);
+        g.beginPath(); g.moveTo(p2x, p2y); g.quadraticCurveTo(p1x, p1y, m1x, m1y); g.lineTo(px, py); g.stroke();
+        trailsDrawn++;
       }
-      const len = p.len * (a + b) * (0.6 + 0.7 * beam) * (p.kind === 'front' ? 1 : 0.55);
-      const flick = 0.72 + 0.28 * Math.sin(gt * 5.0 + p.ph);
-      g.globalAlpha = clamp(holeA * archA * flick * (0.14 + 0.40 * beam), 0, 1);
-      g.strokeStyle = p.hot ? '#fff6e0' : (beam > 0.7 ? '#ffe0a8' : '#e8a860');
-      g.lineWidth = p.w * (0.7 + 0.5 * beam);
-      g.beginPath();
-      g.moveTo(px - tx * len * 0.5, py - ty * len * 0.5);
-      g.lineTo(px + tx * len * 0.5, py + ty * len * 0.5);
-      g.stroke();
+      /* 별빛 머리 */
+      g.fillStyle = st.c;
+      g.globalAlpha = alpha;
+      g.beginPath(); g.arc(px, py, Math.max(0.5, hs), 0, TAU); g.fill();
+      if (e > 0.35) {
+        /* 빨려 들어가는 별의 눈부신 백색 심 — 속도감 강조 */
+        g.globalAlpha = clamp(alpha * 0.85, 0, 1);
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(px, py, Math.max(0.4, hs * 0.42), 0, TAU); g.fill();
+      }
     }
     g.restore();
 
-    /* ---------- 5) v4.12.12: 'HYPERNOVA!' 단독 초대형 타이틀 (두 번째 줄 '슈퍼 블랙홀!' / 'SUPER BLACK HOLE!' 완전 제거) ----------
-       · COSMO DROP 로고와 한 몸인 크레파스 골드 입체 글씨(잉크 외곽선 · 3D 드롭 섀도우 · 크림→골드→앰버) + 글자별 부들부들 중력 진동
-       · 가로 폭 ~94~96%W (98.5% 안전 클램프 — 어느 순간에도 좌우 잘림 0px) + 세로 스트레치 ×1.28 로 시원한 두께
-       · 뒤에 따뜻한 황금/앰버 후광 + 호흡하는 이중 별폭발 + 튀어 오르는 4각 스파클/불티 36개
-       · 빈 상단 하늘 중앙(0.230H)에 단독 배치 — 사건의 지평선(≈0.485H)·광자 링·강착원반을 가리지 않는다 */
-    const tt = gt - SUPERBH_TEXT_T;
-    if (tt > 0) {
-      drawSuperBhTitleAura(g, cx, h * SUPERBH_AURA_Y, w * 0.50, h * 0.148, gt, tt, holeA, w, h);
-      const dMain = drawSuperBhTitleLine(g, w, h, 'HYPERNOVA!', { cx: cx, cy: h * SUPERBH_MAIN_Y, ratio: SUPERBH_TEXT_W, gap: 0.016, vStretch: SUPERBH_STRETCH_V, seed: 0.37, tt: tt, gt: gt });
-      superBhTitleDiag = {
-        t: Math.round(gt * 1000) / 1000, tt: Math.round(tt * 1000) / 1000, w: w, h: h, U: Math.round(w / 360 * 1000) / 1000,
-        main: dMain, sub: null, subText: '', sparkN: superBhSparks ? superBhSparks.length : 0,
-        vStretch: SUPERBH_STRETCH_V, colorMode: 'en-only-hypernova',
-        auraY: Math.round(h * SUPERBH_AURA_Y), mainY: Math.round(h * SUPERBH_MAIN_Y), subY: 0,
-        mainTop: Math.round(h * SUPERBH_MAIN_Y - dMain.size * 0.62 * SUPERBH_STRETCH_V),
-        mainBottom: Math.round(h * SUPERBH_MAIN_Y + dMain.size * 0.76 * SUPERBH_STRETCH_V),
-        bhTop: Math.round(cy - R * 1.03)
-      };
-    } else {
-      superBhTitleDiag = null;
+    /* 5) 백금/청백색 코어 — 은하 중심이 점점 눈부시게 타오르다가, 피날레에 한 점으로 '쏙' 응축된다 */
+    const coreK = clamp((t - 0.20) / (SUPERBH_CORE_T - 0.20), 0, 1);
+    const coreA = Math.pow(coreK, 1.5);
+    const imp = clamp((t - SUPERBH_CORE_T) / 0.20, 0, 1);              // 응축(쏙)
+    const cr = minD * (0.045 + 0.125 * Math.pow(coreK, 2.0)) * (1 - 0.80 * imp);
+    if (coreA > 0.004 && endK > 0) {
+      g.save();
+      g.translate(cx, cy);
+      g.globalCompositeOperation = 'lighter';
+      const pulse = 0.90 + 0.10 * Math.sin(t * 14);
+      const R1 = Math.max(8, cr * 3.6);
+      /* 초반: 황금빛 중심 (막대와 한 몸) → 후반: 백금/청백 코어로 서서히 전환 */
+      if (coreK < 0.90) {
+        const wa = clamp((1 - coreK) * coreA * 0.85, 0, 1);
+        const wg = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(6, cr * 2.4));
+        wg.addColorStop(0, 'rgba(255,246,214,' + wa.toFixed(3) + ')');
+        wg.addColorStop(0.32, 'rgba(255,216,140,' + (wa * 0.62).toFixed(3) + ')');
+        wg.addColorStop(0.68, 'rgba(238,160,80,' + (wa * 0.24).toFixed(3) + ')');
+        wg.addColorStop(1, 'rgba(180,100,40,0)');
+        g.fillStyle = wg;
+        g.beginPath(); g.arc(0, 0, Math.max(6, cr * 2.4), 0, TAU); g.fill();
+      }
+      const coolA = clamp(coreA * pulse, 0, 1);
+      const cg = g.createRadialGradient(0, 0, 0, 0, 0, R1);
+      cg.addColorStop(0, 'rgba(255,255,255,' + clamp(coolA * 0.98, 0, 1).toFixed(3) + ')');
+      cg.addColorStop(0.18, 'rgba(238,247,255,' + clamp(coolA * 0.88, 0, 1).toFixed(3) + ')');
+      cg.addColorStop(0.40, 'rgba(178,210,255,' + clamp(coolA * 0.48, 0, 1).toFixed(3) + ')');
+      cg.addColorStop(0.70, 'rgba(110,150,255,' + clamp(coolA * 0.16, 0, 1).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(60,90,220,0)');
+      g.fillStyle = cg;
+      g.beginPath(); g.arc(0, 0, R1, 0, TAU); g.fill();
+      /* 백금빛 십자 광선 — 코어가 커질수록 길게 뻗는다 */
+      const rayK = clamp((coreK - 0.25) / 0.75, 0, 1) * (1 - imp);   // 응축(쏙) 때는 광선도 함께 오그라든다
+      if (rayK > 0.01) {
+        for (let k = 0; k < 2; k++) {
+          g.save();
+          g.rotate(k * Math.PI / 2 + t * 0.30 + 0.16);
+          g.scale(Math.min(cr * (6.0 + 4.0 * coreK), minD * 0.46), cr * 0.07);
+          const rg = g.createRadialGradient(0, 0, 0.02, 0, 0, 1);
+          rg.addColorStop(0, 'rgba(255,255,255,' + clamp(0.72 * rayK * coolA, 0, 1).toFixed(3) + ')');
+          rg.addColorStop(0.35, 'rgba(214,232,255,' + clamp(0.30 * rayK * coolA, 0, 1).toFixed(3) + ')');
+          rg.addColorStop(1, 'rgba(140,180,255,0)');
+          g.fillStyle = rg;
+          g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
+          g.restore();
+        }
+      }
+      g.restore();
     }
+
+    superBhVortexDiag = {
+      t: Math.round(t * 1000) / 1000, D: D, u: Math.round(u * 1000) / 1000,
+      phase: t < SUPERBH_PULL_T0 ? 'drift' : (t < SUPERBH_CORE_T ? 'suck' : 'collapse'),
+      stars: superBhGalStars.length, trailStars: trailStarN, trails: trailsDrawn,
+      maxE: Math.round(maxE * 1000) / 1000, avgE: Math.round((nE ? sumE / nE : 0) * 1000) / 1000,
+      coreK: Math.round(coreK * 1000) / 1000, coreR: Math.round(cr), imp: Math.round(imp * 1000) / 1000,
+      flashK: 0, rOut: Math.round(rOut), span: Math.round(span),
+      wind: Math.round(wind * 1000) / 1000, th: Math.round(th * 1000) / 1000,
+      cx: Math.round(cx), cy: Math.round(cy), w: w, h: h, hasTitle: false, hasBlackHole: false
+    };
   }
 
+  /* =====================================================================
+     v4.12.13: 풀스크린 오버레이 프레임 — 칠흑 우주 + 원경 별(같이 빨려 들어감) + 은하 별빛 흡입 + 화이트-골드 플래시
+     ===================================================================== */
   function drawSuperBhFx(nowSec) {
     if (!superBhCv) return;
     const g = superBhCv.getContext('2d');
     if (!g) return;
     const gh = giantHole;
     if (!gh) {
-      superBhTitleDiag = null;   // v4.12.11: 오버레이가 사라지면 타이틀 계측도 초기화
+      superBhVortexDiag = null;
       if (superBhShown) {
         superBhShown = false;
         superBhCv.classList.remove('show');
@@ -17113,50 +16735,61 @@
     const w = superBhCv.width, h = superBhCv.height;
     if (!w || !h) return;
     const gt = gh.t, D = gh.dur || GIANT_HOLE_DUR;
-    const endK = clamp((D - gt) / 0.20, 0, 1);                 // 마지막 0.20s 페이드아웃 → COSMO 슬롯으로 자연 전환
-    const cx = w / 2, cy = h * 0.615;
-    const minD = Math.min(w, h), maxD = Math.max(w, h);
-    const gk = 1 - clamp((gt - SUPERBH_GALAXY_END) / SUPERBH_SETTLE_T, 0, 1);   // 은하 가중치 (1 → 0)
-    const bk = clamp((gt - SUPERBH_GALAXY_END) / SUPERBH_SETTLE_T, 0, 1);       // 블랙홀 가중치 (0 → 1)
+    const endK = clamp((D - gt) / 0.14, 0, 1);                 // 마지막 0.14s 페이드아웃 → COSMO 슬롯으로 자연 전환
+    const cx = w / 2, cy = h / 2;
+    const maxD = Math.max(w, h);
+    const span = maxD * 0.50;                                  // 은하 외곽 반지름 = 화면 긴 변 절반 (풀스크린 가득)
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
     g.globalAlpha = endK;
-    /* 공통 배경 — 칠흑 우주 (은하: #000~#05050a 푸른 검정 → 블랙홀: #030201~#090604 흑갈색 검정) */
-    g.fillStyle = '#020203';
+    /* 깊은 칠흑 우주 — 아주 옅은 남보라 중심광 */
+    g.fillStyle = '#020206';
     g.fillRect(0, 0, w, h);
-    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, maxD * 0.78);
-    bg.addColorStop(0, 'rgba(' + Math.round(22 + 14 * bk) + ',' + Math.round(32 - 10 * bk) + ',' + Math.round(70 - 58 * bk) + ',0.42)');
-    bg.addColorStop(0.55, 'rgba(' + Math.round(8 + 6 * bk) + ',' + Math.round(10 - 2 * bk) + ',' + Math.round(24 - 19 * bk) + ',0.30)');
+    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, maxD * 0.72);
+    bg.addColorStop(0, 'rgba(30,44,96,0.40)');
+    bg.addColorStop(0.5, 'rgba(12,16,40,0.28)');
     bg.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
-    /* 먼 별빛 — 은은한 원경 별 (블랙홀 근처는 중력 렌즈로 살짝 휘어 보인다) */
+    /* 원경 별 150개 — 은하와 함께 나선 궤도로 중심 코어로 빨려 들어간다 (중력 렌즈 왜곡 없음) */
     g.save();
     g.globalCompositeOperation = 'lighter';
-    const Rl = minD * 0.225;
     for (let i = 0; i < superBhStars.length; i++) {
       const st = superBhStars[i];
-      const rr0 = st.r * maxD * 0.66;
-      const dx0 = Math.cos(st.a) * rr0, dy0 = Math.sin(st.a) * rr0 * 0.98;
-      let px, py;
-      if (bk > 0.02) {
-        const d = Math.hypot(dx0, dy0) || 1;
-        const lens = clamp((Rl * 2.6) / d, 0, 1) * bk;
-        const ang2 = st.a + lens * 0.62;
-        const r2 = d * (1 + 0.18 * lens * lens);
-        px = cx + Math.cos(ang2) * r2; py = cy + Math.sin(ang2) * r2 * 0.98;
-      } else { px = cx + dx0; py = cy + dy0; }
+      superBhOrbit(gt, D, st.r * maxD * 0.66, 1, st.a, 0, 0, 0.75 + 0.90 * sbhRnd(i, 61), sbhRnd(i, 62), sbhRnd(i, 63));
+      const e = superBhOrbE, rr = superBhOrbR;
+      if (rr < 1) continue;
+      const sw = e > 0.90 ? clamp((1 - e) / 0.10, 0, 1) : 1;
+      const px = cx + Math.cos(superBhOrbA) * rr, py = cy + Math.sin(superBhOrbA) * rr;
       if (px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
-      g.globalAlpha = clamp(endK * (bk > 0.02 ? 0.34 : 0.46) * (0.55 + 0.45 * Math.sin(nowSec * 2.2 + st.ph)), 0, 1);
+      g.globalAlpha = clamp(endK * 0.46 * (0.55 + 0.45 * Math.sin(gt * 2.2 + st.ph)) * sw * (1 + 0.5 * e), 0, 1);
       g.fillStyle = st.c;
-      g.beginPath(); g.arc(px, py, st.s, 0, TAU); g.fill();
+      g.beginPath(); g.arc(px, py, st.s * (1 + 0.4 * e), 0, TAU); g.fill();
     }
     g.restore();
 
-    if (gk > 0.004) drawSuperBhGalaxy(g, cx, cy, w, h, gt, gk, endK);
-    if (bk > 0.004) drawSuperBhHole(g, cx, cy, w, h, gt, bk, endK);
+    drawSuperBhGalaxy(g, cx, cy, w, h, gt, D, span);
+
+    /* 깔끔한 화이트-골드 플래시 — 피날레 코어가 터지며 화면 가득 번쩍 → 페이드아웃 (COSMO 슬롯 보너스로 직행) */
+    const fk = clamp((gt - SUPERBH_FLASH_T0) / (SUPERBH_FLASH_FULL - SUPERBH_FLASH_T0), 0, 1);
+    if (fk > 0.001) {
+      const fa = Math.min(1, Math.pow(fk, 0.9) * 1.55);       // 0.1s 안에 화면 가득 — 깔끔한 화이트-골드
+      g.save();
+      g.globalCompositeOperation = 'source-over';
+      const fr = Math.hypot(w, h) * 0.60;
+      const fg = g.createRadialGradient(cx, cy, 0, cx, cy, fr);
+      fg.addColorStop(0, 'rgba(255,255,250,' + (0.995 * fa).toFixed(3) + ')');
+      fg.addColorStop(0.30, 'rgba(255,251,232,' + (0.975 * fa).toFixed(3) + ')');
+      fg.addColorStop(0.62, 'rgba(255,236,178,' + (0.955 * fa).toFixed(3) + ')');
+      fg.addColorStop(0.88, 'rgba(255,214,122,' + (0.935 * fa).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(255,198,96,' + (0.92 * fa).toFixed(3) + ')');
+      g.fillStyle = fg;
+      g.fillRect(0, 0, w, h);
+      g.restore();
+      if (superBhVortexDiag) superBhVortexDiag.flashK = Math.round(fk * 1000) / 1000;
+    }
     g.restore();
   }
 
@@ -17227,7 +16860,7 @@
       ctx.fillStyle = 'rgba(255,238,196,' + Math.min(0.82, flash * 0.82).toFixed(3) + ')';
       ctx.fillRect(0, 0, cv.width, cv.height);
     }
-    drawSuperBhFx(nowSec);   // v4.12.12: 슈퍼 블랙홀 풀스크린 연출 (막대 나선 은하 → 살아있는 가르강튀아 → 'HYPERNOVA!' 단독 초대형 타이틀)
+    drawSuperBhFx(nowSec);   // v4.12.13: 슈퍼 블랙홀 풀스크린 연출 — 풀스크린 우리 은하 별빛 흡입 (VORTEX PULL-IN) → 화이트-골드 플래시 (블랙홀·타이틀 0)
   }
 
   /* v4.11.0: GAME OVER — Just 1 Step Short! (최고 기록까지 남은 점수 / 신기록 + 다음 목표 행성까지 부족한 단계) */
@@ -18522,7 +18155,7 @@
         snapMaxMul: (function () { let m = 1; for (const k in snapHold) { const s = snapHold[k]; if (s && s.t > SNAP_HOLD_T) m = Math.max(m, 1 + (SNAP_MUL_MAX - 1) * Math.min(1, (s.t - SNAP_HOLD_T) / SNAP_RAMP_T)); } return Math.round(m * 1000) / 1000; })(),
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
         superBhShown: superBhShown, superBhCanvas: superBhCv ? { w: superBhCv.width, h: superBhCv.height, cls: superBhCv.className, cssW: superBhCv.clientWidth, cssH: superBhCv.clientHeight } : null,
-        superBhTitle: superBhTitleDiag,   // v4.12.12: 'HYPERNOVA!' 단독 타이틀 마지막 프레임 계측 (글리프별 jx·jy·rotDeg·sc · sx·sy·vStretch·syVis · tremAmp)
+        superBhVortex: superBhVortexDiag,   // v4.12.13: 은하 별빛 흡입 마지막 프레임 계측 (phase·trails·maxE·avgE·coreK·coreR·imp·flashK·rOut·wind·th)
         popupBoost: POPUP_SIZE_BOOST, popupPadK: POPUP_PAD_K_DEFAULT,
         supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y, act: supernovaSeq.act || 0, glare: Math.round((supernovaSeq.glare || 0) * 1000) / 1000, drag: Math.round((supernovaSeq.drag || 0) * 1000) / 1000, heat: Math.round((supernovaSeq.heat || 0) * 1000) / 1000, hit: !!supernovaSeq.hit, sunA: supernovaSeq.sunA || 0, sunB: supernovaSeq.sunB || 0 } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble,
