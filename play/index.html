@@ -17174,7 +17174,7 @@
   function startCheerText() { return t('startCheer'); }
   function startCheerY() {
     /* 보드 중앙 상단 — 데드라인(DEAD_Y) 아래 · 첫 행성(DROP_Y)·힌트(Move left/right) 위 빈 우주 공간 */
-    return Math.max(DEAD_Y + 102, Math.min(WORLD_H * 0.44, WORLD_H - 118));
+    return Math.max(DEAD_Y + 120, Math.min(WORLD_H * 0.50, WORLD_H - 118));   // v4.12.9: KO "행성 낙하!" 로 커진 글씨(ry 84)도 상승(최대 ~19px) 후 데드라인 아래 유지
   }
   function startCheerArrayBuffer(l) {
     try {
