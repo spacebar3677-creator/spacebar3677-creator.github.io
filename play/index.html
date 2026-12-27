@@ -3450,9 +3450,10 @@
   }
   @keyframes slotRaysSpin { to { transform: rotate(360deg); } }
 
+  /* v4.12.16: 리치 텐션 스포트라이트는 캐비닛 배경(z-index 1)에만 — 릴·프레임(z-index 2+) 위를 덮어 컬러를 흐리게 하지 않는다 */
   .slot-machine.tension::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-    background: radial-gradient(58% 56% at 50% 48%, rgba(255, 218, 100, .28), rgba(255, 95, 208, .16) 55%, rgba(255, 95, 208, 0) 84%);
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(58% 56% at 50% 48%, rgba(255, 218, 100, .30), rgba(255, 95, 208, .16) 55%, rgba(255, 95, 208, 0) 84%);
     animation: slotSpot .24s ease-in-out infinite alternate;
   }
   @keyframes slotSpot { from { opacity: .5; } to { opacity: 1; } }
@@ -3544,7 +3545,7 @@
     font-size: clamp(9px, 2.7vw, 11.5px); line-height: 1; color: #ffe066; white-space: nowrap;
     text-shadow: 0 1px 0 #17102b;
   }
-  .slot-pay-item.hit { background: rgba(255, 209, 102, .22); transform: translateY(-1px); }
+  .slot-pay-item.hit { background: rgba(255, 209, 102, .26); box-shadow: 0 0 0 2px #ffd166, 0 0 10px rgba(255, 209, 102, .75); transform: translateY(-1px); }   /* v4.12.16: 황금 테두리로 또렷하게 */
   .slot-pay-item.hit .slot-pay-x { color: #fff; }
 
   /* ---------- 금빛 비벨드 3릴 프레임 ---------- */
@@ -3562,18 +3563,22 @@
   .slot-window {
     position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
     display: flex; gap: 6px; padding: 6px; border-radius: 16px;
-    background: linear-gradient(180deg, #7a4a00 0%, #3a1c00 100%);
-    box-shadow: inset 0 4px 9px rgba(0, 0, 0, .75), inset 0 -2px 0 rgba(255, 220, 120, .55);
+    background: linear-gradient(180deg, #5b3300 0%, #240f00 100%);   /* v4.12.16: 더 짙은 금-브라운으로 셀 남보라/금빛 대비 강화 */
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, .82), inset 0 -2px 0 rgba(255, 220, 120, .6);
   }
+  /* v4.12.16: 흐린 아이보리 안개 → 깊은 우주 남보라/로열 블루 원통 드럼 — 행성 원색이 쨍하게 튀는 배경 */
   .slot-cell {
     position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: 12px; overflow: hidden;
-    background: linear-gradient(180deg, #a69fc4 0%, #ddd7ec 14%, #ffffff 44%, #fbf8ff 56%, #d3cce4 82%, #8f86a8 100%);
+    background:
+      radial-gradient(110% 46% at 50% 50%, rgba(104, 92, 255, .46) 0%, rgba(58, 40, 190, .20) 48%, rgba(10, 6, 40, 0) 80%),
+      linear-gradient(180deg, #241b82 0%, #1a1368 16%, #130d52 50%, #110b48 84%, #090628 100%);
     border: 3px solid #4a2600;
-    box-shadow: inset 0 10px 16px rgba(20, 10, 50, .42), inset 0 -10px 16px rgba(20, 10, 50, .42), 0 0 0 1.5px rgba(255, 209, 102, .55);
+    box-shadow: inset 0 12px 18px rgba(2, 0, 14, .66), inset 0 -12px 18px rgba(2, 0, 14, .66), 0 0 0 1.5px rgba(255, 209, 102, .85), inset 0 0 0 1.5px rgba(140, 190, 255, .20);
     transition: border-color .12s ease, box-shadow .12s ease;
   }
-  .slot-cell.win { border-color: #ffb02e; box-shadow: inset 0 0 22px rgba(255, 200, 70, .8), 0 0 20px rgba(255, 209, 102, .95); }
-  .slot-cell canvas { display: block; width: 100%; height: 100%; }
+  /* v4.12.16: 당첨 칸 — 과한 흰-금 안개 대신 또렷한 황금 테두리 + 외곽 글로우 (행성 얼굴·색은 그대로 선명) */
+  .slot-cell.win { border-color: #ffd166; box-shadow: inset 0 0 0 2px rgba(255, 226, 110, .95), inset 0 0 14px rgba(255, 190, 40, .26), 0 0 0 1.5px #fff3a8, 0 0 22px rgba(255, 209, 102, .95); }
+  .slot-cell canvas { display: block; width: 100%; height: 100%; filter: saturate(1.24) contrast(1.06); }   /* v4.12.16: 행성 채도·명암 부스트(미지원 웹뷰는 무시) */
   .slot-payline {
     position: absolute; left: 10px; right: 10px; top: 50%; height: 4px; margin-top: -2px; pointer-events: none; z-index: 2;
     border-radius: 999px;
@@ -3582,11 +3587,12 @@
     opacity: .5;
   }
   .slot-machine.tension .slot-payline { opacity: 1; background: linear-gradient(90deg, rgba(255, 95, 208, 0), rgba(255, 220, 120, .95) 16%, rgba(255, 255, 255, 1) 50%, rgba(255, 220, 120, .95) 84%, rgba(255, 95, 208, 0)); }
+  /* v4.12.16: 유리 덮개 대폭 축소 — 흰 베일(0.34/0.30) 제거, 얇은 대각 광택만 남겨 릴 컬러를 가리지 않는다 */
   .slot-glass {
     position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: 13px;
     background:
-      linear-gradient(112deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .08) 20%, rgba(255, 255, 255, 0) 38%),
-      linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0) 82%, rgba(40, 20, 80, .2) 100%);
+      linear-gradient(112deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 10%, rgba(255, 255, 255, 0) 20%),
+      linear-gradient(180deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0) 94%, rgba(8, 4, 30, .18) 100%);
   }
 
   /* 파란 다이아몬드 왕관 · 루비 · 화살표 · 레버 */
@@ -3725,7 +3731,7 @@
     min-height: 42px; margin-top: 2px; padding: 4px 10px; border-radius: 14px;
     background: linear-gradient(180deg, rgba(42, 16, 96, .78) 0%, rgba(16, 7, 44, .88) 100%);
     border: 3px solid #17102b; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), 0 3px 0 #17102b, 0 0 14px rgba(255, 190, 60, .35);
-    backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+    /* v4.12.16: backdrop-filter blur 제거 — 흐림 원인 제거(불투명 배경 그대로) */
   }
   .slot-deck-lights { display: inline-flex; align-items: center; gap: 5px; }
   .slot-deck-lights i { display: block; width: 9px; height: 9px; border-radius: 50%; background: #3a2a78; border: 1.5px solid #17102b; }
@@ -4466,7 +4472,14 @@
               ③ 태양 2개 등장·초신성·은하 흡입·COSMO 슬롯 등장 후 1.5초(1500ms) 화면 터치 잠금 — 모든 터치/클릭/드롭/스킵 무시,
                  1.5초 뒤 정상 조작·슬롯 탭 스킵 복귀, 게임오버·다시 도전·새 게임·슬롯 종료 때 초기화
               · 버전 4.12.15 / 41215 */
-  const GAME_VERSION = '4.12.15';
+  /* v4.12.16: 보너스(COSMO 슬롯) 화면 선명도 개선 — "보너스 게임 진행할때 화면이 좀 흐려. 컬러감이 선명하게 보이도록 반영해."
+              ① 릴 칸(.slot-cell) 흐린 아이보리 → 깊은 우주 남보라/로열 블루 원통 드럼 + 황금/푸른 이중 림 · 캔버스 saturate(1.24) contrast(1.06)
+              ② 유리 덮개(.slot-glass) 흰 베일 0.34/0.30 → 0.10/0.05 · 리치 스포트라이트(.tension::before) z-index 3→1(캐비닛 배경에만) · .slot-deck backdrop blur 제거
+              ③ 스핀 모션블러: 흰 풀폭 베일(0.22) 제거 · 잔상 꼬리 0.42→0.26 · 원통 알파 최소 0.32→0.62 · 가운데 흰 하이라이트 0.26→0.06 · 금빛 속도선만
+              ④ 당첨 하이라이트: 얼굴 덮는 황금 안개(0.40~0.70) → 행성 바깥 황금 림 글로우 + 또렷한 황금 링 + .slot-cell.win 황금 테두리 · .slot-pay-item.hit 테두리
+              ⑤ 은하→슬롯 전환 플래시 페이드아웃 가속(endK pow 4.0) — 슬롯 등장(~1.66s) 뒤 ~0.06s 만에 100% 선명한 컬러
+              · 버전 4.12.16 / 41216 */
+  const GAME_VERSION = '4.12.16';
 
   /* =====================================================================
      Helpers
@@ -12431,47 +12444,48 @@
       if (cy < -cellH * 0.7 || cy > H + cellH * 0.7) continue;
       /* 원통 곡률: 가운데 줄에 가까울수록 크고 선명, 위/아래 줄은 작게·흐리게 */
       const curve = 1 - 0.17 * Math.min(1.4, dist);
-      const alpha = clamp(1 - 0.34 * Math.max(0, dist - 0.12), 0.32, 1);
+      const alpha = clamp(1 - 0.18 * Math.max(0, dist - 0.12), 0.62, 1);   // v4.12.16: 원통 깊이는 유지하되 행성 원색이 탁해지지 않게 알파 하한 0.32→0.62
       const R = R0 * sc * curve;
       if (blur) {
-        const dy = cellH * 0.42 * speedK;
-        g.save(); g.globalAlpha = 0.16; g.translate(W / 2 + xo, cy + dy); drawSlotSymbol(g, idx, R * 0.94); g.restore();
-        g.save(); g.globalAlpha = 0.3; g.translate(W / 2 + xo, cy + dy * 0.5); drawSlotSymbol(g, idx, R * 0.97); g.restore();
+        /* v4.12.16: 잔상 꼬리는 짧고 진하게(거리 0.42→0.26) — 행성 본체는 알파 감소 없이 100% 원색 유지 */
+        const dy = cellH * 0.26 * Math.min(1.2, speedK);
+        g.save(); g.globalAlpha = 0.16; g.translate(W / 2 + xo, cy + dy); drawSlotSymbol(g, idx, R * 0.95); g.restore();
+        g.save(); g.globalAlpha = 0.26; g.translate(W / 2 + xo, cy + dy * 0.5); drawSlotSymbol(g, idx, R * 0.98); g.restore();
       }
       g.save(); g.globalAlpha = alpha; g.translate(W / 2 + xo, cy); drawSlotSymbol(g, idx, R); g.restore();
     }
     skinId = keepSkin;
-    /* 회전 스트릭 (모션 블러) */
+    /* 회전 속도선 — v4.12.16: 흰 모션블러 베일(0.22) 제거, 얇은 금빛 속도선만 남겨 릴 컬러를 유지 */
     if (blur) {
       g.save();
-      const sg = g.createLinearGradient(0, 0, 0, H);
-      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.30, 'rgba(90,70,160,0.10)');
-      sg.addColorStop(0.5, 'rgba(255,255,255,0.22)');
-      sg.addColorStop(0.70, 'rgba(90,70,160,0.10)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = sg; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(120,100,190,0.16)'; g.lineWidth = Math.max(1, W * 0.018);
+      g.strokeStyle = 'rgba(255, 228, 140, 0.22)'; g.lineWidth = Math.max(1.5, W * 0.02); g.lineCap = 'round';
       for (let s = 0; s < 3; s++) {
         const yy = (sb.t * (1500 + s * 420) + s * H * 0.37) % H;
-        g.beginPath(); g.moveTo(W * 0.12, yy); g.lineTo(W * 0.88, yy); g.stroke();
+        g.beginPath(); g.moveTo(W * 0.14, yy); g.lineTo(W * 0.86, yy); g.stroke();
       }
       g.restore();
     }
-    /* 위아래 드럼 음영 (아이보리 원통 곡률) + 가운데 줄 하이라이트 */
+    /* 위아래 드럼 음영 (깊은 우주 원통 곡률) — v4.12.16: 가운데 흰 하이라이트(0.26→0.06)로 낮춰 행성 색이 뜨지 않고 진하게 */
     const vg = g.createLinearGradient(0, 0, 0, H);
-    vg.addColorStop(0, 'rgba(24,12,52,0.62)'); vg.addColorStop(0.22, 'rgba(24,12,52,0)');
-    vg.addColorStop(0.42, 'rgba(255,255,255,0)'); vg.addColorStop(0.5, 'rgba(255,255,255,0.26)');
-    vg.addColorStop(0.58, 'rgba(255,255,255,0)');
-    vg.addColorStop(0.78, 'rgba(24,12,52,0)'); vg.addColorStop(1, 'rgba(24,12,52,0.62)');
+    vg.addColorStop(0, 'rgba(2,0,12,0.72)'); vg.addColorStop(0.20, 'rgba(2,0,12,0)');
+    vg.addColorStop(0.44, 'rgba(255,255,255,0)'); vg.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+    vg.addColorStop(0.56, 'rgba(255,255,255,0)');
+    vg.addColorStop(0.80, 'rgba(2,0,12,0)'); vg.addColorStop(1, 'rgba(2,0,12,0.72)');
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    /* 정지한 당첨 칸 황금 글로우 */
+    /* 정지한 당첨 칸 황금 림 글로우 — v4.12.16: 얼굴 위를 덮는 흰-금 안개(최대 0.70) 제거 → 행성 바깥 테두리만 황금빛으로 맥동 */
     if (sb.stopped[i] && sb.result && slotWinMask(sb.reels)[i]) {
       const pulse = 0.5 + 0.5 * Math.sin(sb.resultT * 15 + i * 0.7);
+      const Rw = Math.min(W * 0.44, cellH * 0.40);
       g.save();
-      const rg = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, cellH * 0.9);
-      rg.addColorStop(0, 'rgba(255,222,96,' + (0.40 + 0.30 * pulse).toFixed(3) + ')');
-      rg.addColorStop(0.6, 'rgba(255,170,40,' + (0.22 * pulse).toFixed(3) + ')');
+      const rg = g.createRadialGradient(W / 2, H / 2, Rw * 0.98, W / 2, H / 2, Rw * 1.95);
+      rg.addColorStop(0, 'rgba(255,226,110,0)');   // v4.12.16: r<0.98Rw(행성 얼굴)는 완전 투명 — 얼굴을 덮지 않는다
+      rg.addColorStop(0.22, 'rgba(255,226,110,' + (0.50 + 0.26 * pulse).toFixed(3) + ')');
+      rg.addColorStop(0.55, 'rgba(255,196,60,' + (0.16 + 0.12 * pulse).toFixed(3) + ')');
       rg.addColorStop(1, 'rgba(255,170,40,0)');
       g.fillStyle = rg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(255,232,130,' + (0.55 + 0.35 * pulse).toFixed(3) + ')';   // 또렷한 황금 테두리 링
+      g.lineWidth = Math.max(2, W * 0.03);
+      g.beginPath(); g.arc(W / 2, H / 2, Rw * 1.06, 0, TAU); g.stroke();
       g.restore();
     }
   }
@@ -16881,7 +16895,9 @@
     const w = superBhCv.width, h = superBhCv.height;
     if (!w || !h) return;
     const gt = gh.t, D = gh.dur || GIANT_HOLE_DUR;
-    const endK = clamp((D - gt) / 0.14, 0, 1);                 // 마지막 0.14s 페이드아웃 → COSMO 슬롯으로 자연 전환
+    /* v4.12.16: 슬롯 위에 남는 화이트-골드 플래시 안개 제거 — 100% 플래시(1.66s) 전 구간은 종전과 동일(clamp=1),
+       슬롯이 깔린 마지막 0.14s(1.66→1.80s)는 가속 곡선(pow 4.0)으로 걷혀 ~0.06s 만에 100% 선명한 슬롯 컬러가 드러난다 */
+    const endK = Math.pow(clamp((D - gt) / 0.14, 0, 1), 4.0);
     const cx = w / 2, cy = h / 2;
     const maxD = Math.max(w, h);
     const span = maxD * 0.50;                                  // 은하 외곽 반지름 = 화면 긴 변 절반 (풀스크린 가득)
