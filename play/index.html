@@ -4342,9 +4342,12 @@
              · 웅장한 시작 인사 팝업 + 유치원 합창 보이스(START_CHEER_B64) 유지 · 일반 합체 SFX/폭발 연출 그대로 */
   /* v4.12.8: EN 시작 문구·합창 최종 확정 "Drop a planet!" (KO "별 따러 가자!" 유지) · EN 합창 5인 새 녹음
              · 시작 팝업 글씨 더 크고 웅장하게 — 잉크 외곽선 포함 글씨 폭 약 83~85%W (KO ~54.9px · EN ~42.9px)
-             · 별폭발 정착 약 91%W · 피크 약 95%W (fill 0.95 · peak 1.05 · padK 0.30) · grand 별폭발 지그 0 · 스파클 궤도 86~94% · 좌우 잘림 0
-             · 버전 4.12.8 / 41208 */
-  const GAME_VERSION = '4.12.8';
+             · 별폭발 정착 약 91%W · 피크 약 95%W (fill 0.95 · peak 1.05 · padK 0.30) · grand 별폭발 지그 0 · 스파클 궤도 86~94% · 좌우 잘림 0 */
+  /* v4.12.9: 🌀 중성자별 새 룰 — 중성자별이 활성화되면 보드 위 기존 행성(tier 1~9 · 남아 있는 태양 포함)을 전부 흡수·삭제(전폭 · 8개 제한 해제)
+             → 삭제 완료 0.42초 뒤 보드 중앙 하단에 태양(tier 10 · r 85) 1개 탄생 + 태양 모드(지구급 50% 무폭발 드랍) 진입
+             · 등장 확률 NEUTRON_CHANCE 0.3% 그대로 · PULSAR 등장 연출 그대로 · 태양 2개 HYPERNOVA/슈퍼 블랙홀/슬롯 시퀀스 가드
+             · 버전 4.12.9 / 41209 */
+  const GAME_VERSION = '4.12.9';
 
   /* =====================================================================
      Helpers
@@ -4414,13 +4417,22 @@
   const NOVA_PULL_R = 240;
   const NOVA_MAX_ABSORB = 8;
   const NOVA_ABSORB_SCORE = 250;  // × planet tier (v4.11.0: 콤보 배율 제외)
-  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 0.3% 확률(v4.9.1: 0.3% → 0.3%), 블랙홀 아이템의 정확히 2배 파워 */
+  /* v4.8: 중성자별 특수 드롭 — 일반 드롭 큐(NEXT)에서 약 0.3% 확률(v4.9.1: 0.3% → 0.3%) */
   const NEUTRON_STAR = 100;         // 드롭 큐 센티널 값 (일반 tier 1~4 와 구분)
-  const NEUTRON_CHANCE = 0.003;     // 0.3% 등장 확률 (v4.9.1)
+  const NEUTRON_CHANCE = 0.003;     // 0.3% 등장 확률 (v4.9.1 → v4.12.9 그대로 유지)
   const NEUTRON_DROP_R = 22;        // 낙하·대기 중 반지름
   const NEUTRON_PULL_R = 330;            // v4.11.3: 중성자별은 기존 밸런스 유지 (구 블랙홀 아이템 165의 2배) — 아이템 상향과 별개
-  const NEUTRON_MAX_ABSORB = 8;          // 8개 = 두 파도(4+4) 연쇄 흡입 · 기존 밸런스 유지
+  const NEUTRON_MAX_ABSORB = 8;          // v4.12.9: 레거시 상수(정보 표기용) — 전폭(NEUTRON_ABSORB_ALL)으로 8개 제한 폐지
   const NEUTRON_ABSORB_SCORE = ITEM_ABSORB_SCORE * 2;  // v4.11.0: 행성당 140 × tier × 피버 (콤보 배율 제외)
+  /* v4.12.9: 🌀 중성자별 전폭 → 태양 탄생 (새 룰)
+     · 착지하면 보드 위 기존 행성(tier 1~9 · 남아 있는 태양 10 포함)을 모조리 흡수·삭제한다(8개 제한 해제 · 두 파도 0s/0.22s).
+     · 마지막 파도 뒤 NEUTRON_SUN_SPAWN_DELAY(0.42초) → 보드 중앙 하단(x 50% · y 70%)에 태양(tier 10 · r 85) 1개 탄생 + enterSolarDropMode()
+     · 흡수 완료 보장 타이머(neutronSunPending) · 잔존 행성 0 재확인 가드 · 태양 2개 HYPERNOVA/슈퍼 블랙홀/슬롯 시퀀스 중에는 태양을 건드리지도 만들지도 않는다 */
+  const NEUTRON_ABSORB_ALL = true;
+  const NEUTRON_WAVE1_SHARE = 0.6;        // 1파도 = 가까운 60% 흡수 · 2파도 = 남은 전부(거리 무관)
+  const NEUTRON_SUN_SPAWN_DELAY = 0.42;   // 마지막 파도 → 태양 탄생까지 (완충 연출)
+  const NEUTRON_SUN_SPAWN_X_RATIO = 0.5;  // 보드 가로 중앙
+  const NEUTRON_SUN_SPAWN_Y_RATIO = 0.70; // 보드 중앙 하단 (자연스러운 낙하 위치 · 바닥까지 떨어진다)
 
   /* =====================================================================
      DOM
@@ -4771,7 +4783,8 @@
       baseModePop: '기본 모드!',
       startCheer: '별 따러 가자!',
       neutronTag: '0.3%! 중성자별',
-      neutronPop: '중성자별! x2 파워!',
+      neutronPop: '중성자별 전폭!',
+      neutronSunPop: '태양 탄생!',
       timerUnit: '초',
       secDaily: '📅 오늘의 미션',
       msn1: '머지 15회',
@@ -5012,7 +5025,8 @@
       baseModePop: 'BASE MODE!',
       startCheer: "Drop a planet!",
       neutronTag: '0.3%! Neutron Star',
-      neutronPop: 'NEUTRON STAR! 2x!',
+      neutronPop: 'NEUTRON WIPE!',
+      neutronSunPop: 'SUN IS BORN!',
       timerUnit: 's',
       secDaily: "📅 Today's Missions",
       msn1: 'Merge 15 times',
@@ -5623,6 +5637,9 @@
   let lastFeverFillW = '', lastFeverPctTxt = '';
   let neutronArrival = null;      // { t, x, y, burst, ring2, jetsDrawn }
   let neutronArrivalCount = 0;
+  let neutronSunPending = null;   // v4.12.9: 중성자별 전폭 완료 → 태양 탄생 대기 타이머 { t }
+  let neutronWipeCount = 0;       // v4.12.9: 중성자별 전폭으로 흡수·삭제된 행성 수 (누적 진단)
+  let neutronSunSpawnCount = 0;   // v4.12.9: 중성자별 전폭 → 태양 탄생 횟수
   let popups = [];
   let pendingMerges = [];
   let graceMap = {};          // v4.8.1: 0.18초 트리플 유예 쌍 "idA_idB" → { a, b, t }
@@ -10803,9 +10820,13 @@
     chainFusionCount = 0; chainFuseWaves = []; chainFusionLast = null;
   }
 
-  /* 안전 가드: 게임오버 · 초신성 빛모임/거대 블랙홀 시퀀스 중에는 발동하지 않는다 */
+  /* 안전 가드: 게임오버 · 초신성 빛모임/거대 블랙홀 시퀀스 · 중성자별 전폭/태양 탄생 대기 중에는 발동하지 않는다 */
   function chainFusionGuardBlocked() {
-    return state !== 'playing' || !!supernovaSeq || !!supernovaLock || !!giantHole || !!slotBonus;
+    return state !== 'playing' || !!supernovaSeq || !!supernovaLock || !!giantHole || !!slotBonus || neutronWipeActive();
+  }
+  /* v4.12.9: 중성자별 전폭이 진행 중이거나 전폭 뒤 태양 탄생을 기다리는 중인가 */
+  function neutronWipeActive() {
+    return neutronWaves.length > 0 || !!neutronSunPending;
   }
 
   /* 연쇄로 사라진 개체 1건 누적 — 활성 연쇄(chainActive) 중일 때만 */
@@ -11859,7 +11880,7 @@
     for (let i = 0; i < slotPayItems.length; i++) slotPayItems[i].classList.remove('hit');
     /* 보드·연출 상태를 깨끗하게 비우고 — 점수(score)·최고 기록(best)·저장 데이터는 그대로 — 기본 모드로 재시작 */
     bodies = []; pendingMerges = []; graceMap = {}; graceBodyMap = {}; snapHold = {};
-    holes = []; orbs = []; neutronWaves = []; sunRays = []; popups = []; banner = null; armed = false; neutronArrival = null;
+    holes = []; orbs = []; neutronWaves = []; neutronSunPending = null; sunRays = []; popups = []; banner = null; armed = false; neutronArrival = null;
     supernovaSeq = null; supernovaLock = false; giantHole = null; stopGiantRumble(); showGiantHoleHud(false);
     resetChainFusionBuffer(); chainFuseWaves = [];
     combo = 0; lastMergeTime = gameTime - 10;
@@ -13895,14 +13916,15 @@
     g.restore();
   }
 
-  /* 중성자별 낙하 오브가 착지 → 2회 연쇄 흡입 파도 예약 + 만화 폭발 팝업/충격파/플래시/사운드/햅틱 */
+  /* 중성자별 낙하 오브가 착지 → 2회 연쇄 흡입 파도 예약 + 만화 폭발 팝업/충격파/플래시/사운드/햅틱
+     v4.12.9: 이제 두 파도가 보드 위 기존 행성을 전부 흡수·삭제(전폭)한 뒤 태양 1개를 탄생시킨다. */
   function detonateNeutron(x, y) {
     const nx = clamp(x, 24, WORLD_W - 24), ny = clamp(y, DEAD_Y, WORLD_H - 20);
     neutronWaves.push({ x: nx, y: ny, delay: 0, idx: 1 });
     neutronWaves.push({ x: nx, y: ny, delay: 0.22, idx: 2 });
     addPopup(nx, ny - 34, t('neutronPop'), '#e8fbff', 21, 1.25, {
       burst: true, kind: 'neutron', tier: 5, glow: '#7df9ff', deep: '#06304a',
-      sparks: 10, ring: true, comboN: combo, comicPal: 0
+      sparks: 10, ring: true, comboN: 0, comicPal: 0
     });
     spawnRing(nx, ny, 28, '#7df9ff', 6, 0.55);
     spawnRing(nx, ny, 46, '#c8fbff', 4.5, 0.8);
@@ -13915,6 +13937,46 @@
     haptic([25, 15, 35, 15, 45]);
   }
 
+  /* v4.12.9: 태양 2개 HYPERNOVA(초신성) · 거대 블랙홀 · 슬롯 보너스 시퀀스 중에는 태양을 건드리지도, 새 태양을 만들지도 않는다 */
+  function neutronSunBlocked() {
+    return state !== 'playing' || !!supernovaSeq || !!supernovaLock || !!giantHole || !!slotBonus || aliveSunCount() >= 2;
+  }
+
+  /* v4.12.9: 흡수된 행성 하나 — 중심으로 빨려 들어가는 빛줄기 + 기존 흡수 점수(140 × tier × 피버) · 코인 */
+  function neutronSuckBody(b, x, y, fm) {
+    b.dead = true;
+    bumpCombo();
+    /* v4.11.0: 블랙홀 아이템의 2배 점수 × 단계 × 피버(×2) — 콤보 배율 제외 (v4.12.9 밸런스 유지) */
+    const gain = Math.round(NEUTRON_ABSORB_SCORE * b.tier * fm);
+    gainMeta = { kind: 'neutron', tier: b.tier };
+    addScore(gain);
+    addCoins(3 * fm, false);
+    spawnNeutronSuckTrail(b.x, b.y, x, y);
+    spawnBurst(b.x, b.y, Math.min(b.tier, 8), 6 + b.tier);
+    spawnStardust(b.x, b.y, Math.min(b.tier, 8));
+    neutronWipeCount++;
+    return gain;
+  }
+
+  /* v4.12.9: 행성 → 중성자별 중심으로 빨려 들어가는 시안 빛줄기 파편 (pullX/pullY 로 중심을 향해 가속) */
+  function spawnNeutronSuckTrail(bx, by, tx, ty) {
+    const dx = tx - bx, dy = ty - by;
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d, uy = dy / d;
+    for (let i = 0; i < 5; i++) {
+      const sp = Math.max(90, d / 0.24) * (0.82 + Math.random() * 0.36);
+      const side = (Math.random() - 0.5) * 0.42;
+      particles.push({
+        x: bx + (Math.random() - 0.5) * 14, y: by + (Math.random() - 0.5) * 14,
+        vx: ux * sp - uy * sp * side, vy: uy * sp + ux * sp * side,
+        r: 1.3 + Math.random() * 1.6, life: 0, max: 0.24 + Math.random() * 0.14,
+        color: i % 2 === 0 ? '#e8fbff' : '#7df9ff', grav: 0, drag: 1,
+        pullX: tx, pullY: ty, pullK: 2400
+      });
+    }
+    if (particles.length > 560) particles.splice(0, particles.length - 560);
+  }
+
   function updateNeutronWaves(dt) {
     for (let i = neutronWaves.length - 1; i >= 0; i--) {
       const w = neutronWaves[i];
@@ -13923,35 +13985,46 @@
       neutronWaves.splice(i, 1);
       neutronAbsorbWave(w.x, w.y, w.idx);
     }
+    /* v4.12.9: 전폭 완료 보장 타이머 — 마지막 파도 뒤 NEUTRON_SUN_SPAWN_DELAY(0.42초) 뒤 태양 1개 탄생 */
+    if (neutronSunPending) {
+      neutronSunPending.t += dt;
+      if (neutronSunPending.t >= NEUTRON_SUN_SPAWN_DELAY) {
+        neutronSunPending = null;
+        spawnNeutronSun();
+      }
+    }
   }
 
-  /* 한 파도 = 최대 4개(두 파도 합 8 = 블랙홀 아이템 4개의 2배), 반경 330 = 165의 2배 */
+  /* v4.12.9: 중성자별 전폭 파도.
+     · 1파도(idx 1) = 보드 위 모든 행성 중 중성자별에 가까운 60% 흡수 (거리 330 제한 없이 전 보드)
+     · 2파도(idx 2) = 남은 행성 전부(거리 무관) 흡수 → 전멸 완료 → 태양 탄생 타이머 예약
+     · 남아 있는 태양(tier 10)도 함께 흡수하되, 초신성(태양 2개)·블랙홀·슬롯 시퀀스 중에는 건드리지 않는다
+     · 흡수한 행성은 연쇄 융합 버퍼에 누적하지 않는다(기존 v4.10.0 규칙 그대로) */
   function neutronAbsorbWave(x, y, idx) {
-    const pullR = NEUTRON_PULL_R, maxN = Math.max(1, Math.round(NEUTRON_MAX_ABSORB / 2));
+    const blocked = neutronSunBlocked();
     const arr = [];
     for (const b of bodies) {
       if (b.dead || b.absorbed) continue;
+      if (b.tier === 10 && blocked) continue;   // v4.12.9: 태양 2개 HYPERNOVA 등 시퀀스 중에는 태양 보호
       const d = Math.hypot(b.x - x, b.y - y);
-      if (d - b.r > pullR) continue;
-      arr.push({ b: b, key: d + b.tier * 12 });
+      arr.push({ b: b, d: d, key: d + b.tier * 12 });
     }
-    arr.sort(function (p, q) { return p.key - q.key; });
-    const n = Math.min(maxN, arr.length);
+    let targets;
+    if (NEUTRON_ABSORB_ALL) {
+      if (idx === 1) {
+        arr.sort(function (p, q) { return p.key - q.key; });
+        targets = arr.slice(0, Math.max(1, Math.ceil(arr.length * NEUTRON_WAVE1_SHARE)));
+      } else {
+        targets = arr;   // 2파도: 남은 전부 (거리 무관 · 전폭)
+      }
+    } else {
+      arr.sort(function (p, q) { return p.key - q.key; });
+      targets = arr.slice(0, Math.max(1, Math.round(NEUTRON_MAX_ABSORB / 2)));
+    }
     let sum = 0;
     const fm = feverMul();
-    for (let i = 0; i < n; i++) {
-      const b = arr[i].b;
-      b.dead = true;
-      bumpCombo();
-      /* v4.11.0: 블랙홀 아이템의 2배 점수 × 단계 × 피버(×2) — 콤보 배율 제외 */
-      const gain = Math.round(NEUTRON_ABSORB_SCORE * b.tier * fm);
-      sum += gain;
-      gainMeta = { kind: 'neutron', tier: b.tier };
-      addScore(gain);
-      addCoins(3 * fm, false);
-      spawnBurst(b.x, b.y, Math.min(b.tier, 8), 6 + b.tier);
-      spawnStardust(b.x, b.y, Math.min(b.tier, 8));
-    }
+    for (let i = 0; i < targets.length; i++) sum += neutronSuckBody(targets[i].b, x, y, fm);
+    const n = targets.length;
     if (n > 0) {
       addScorePopup(x + (idx === 2 ? 16 : -14), y - 18 - idx * 30, sum, 18 + Math.min(10, n * 2), 0.95, { boost: n >= 5 ? 0.5 : 0, fill: clamp(0.5 + n * 0.035, 0.5, 0.86) });
       spawnRing(x, y, 18 + idx * 12, '#9ff4ff', 3.5, 0.5);
@@ -13960,6 +14033,70 @@
       sfxNeutronSuck(idx);
     }
     bodies = bodies.filter(function (b) { return !b.dead; });
+    /* 2파도 = 전폭 완료 → 태양 1개 탄생 예약 (흡수 완료 보장 타이머) */
+    if (NEUTRON_ABSORB_ALL && idx === 2 && !blocked && !neutronSunPending) {
+      spawnRing(x, y, 64, '#ffffff', 5, 0.6);
+      spawnRing(x, y, 92, '#7df9ff', 4, 0.85);
+      flash = Math.max(flash, 0.36);
+      shakeMag = Math.max(shakeMag, 14);
+      neutronSunPending = { t: 0 };
+    }
+  }
+
+  /* v4.12.9: 중성자별 전폭 완료 → 태양(tier 10 · r 85) 1개 탄생.
+     · 보장 가드 1: 혹시 남아 있는 행성(tier 1~9)이 있으면 한 번 더 흡수·정리 (누락 0)
+     · 보장 가드 2: 초신성/거대 블랙홀/슬롯 시퀀스 중이면 태양을 만들지 않는다
+     · 보장 가드 3: 이미 태양이 있으면 새 태양을 만들지 않는다(태양 2개 → HYPERNOVA! 충돌 0)
+     · trySolarNova(SUPERNOVA!)·trySolarShrink 는 부르지 않는다 — 빈 보드에서 전폭이 이중으로 터지지 않게 분리
+     · 태양 모드 진입(enterSolarDropMode) → 이후 지구급 50% 무폭발 드랍 */
+  function spawnNeutronSun() {
+    if (state !== 'playing') return null;
+    if (supernovaSeq || supernovaLock || giantHole || slotBonus) return null;
+    /* 1) 잔존 행성(tier 1~9) 마지막 정리 — 흡수 완료 보장 */
+    const fm = feverMul();
+    const leftovers = [];
+    for (const b of bodies) {
+      if (b.dead || b.absorbed) continue;
+      if (b.tier >= 1 && b.tier <= 9) leftovers.push(b);
+    }
+    for (let i = 0; i < leftovers.length; i++) neutronSuckBody(leftovers[i], WORLD_W / 2, WORLD_H * NEUTRON_SUN_SPAWN_Y_RATIO, fm);
+    if (leftovers.length) {
+      pendingMerges = pendingMerges.filter(function (pr) { return !pr[0].dead && !pr[1].dead; });
+      bodies = bodies.filter(function (b) { return !b.dead; });
+    }
+    /* 2) 이미 태양이 있으면 새로 만들지 않는다 (태양 2개 HYPERNOVA! 방지) */
+    if (aliveSunCount() >= 1) {
+      enterSolarDropMode();
+      return null;
+    }
+    /* 3) 태양 1개 탄생 — 원래 크기 r 85 (tier 10 은 태양 모드 50% 축소 대상 아님) */
+    const R = TIERS[10].r;
+    const sx = clamp(WORLD_W * NEUTRON_SUN_SPAWN_X_RATIO, R + 2, WORLD_W - R - 2);
+    const sy = clamp(WORLD_H * NEUTRON_SUN_SPAWN_Y_RATIO, DEAD_Y + R + 2, WORLD_H - R - 2);
+    const nb = makeBody(10, sx, sy);
+    nb.vx = 0; nb.vy = -36; nb.angle = 0;
+    nb.popT = 0.0001; nb.happyT = 1.15;
+    nb.sx = 0.84; nb.sy = 1.18;
+    bodies.push(nb);
+    neutronSunSpawnCount++;
+    enterSolarDropMode();   // 태양 모드: 지구급 50% 무폭발 드랍
+    /* 화려한 태양 탄생 연출 — 황금 빛줄기 · 다중 충격파 링 · 별가루 · 크레파스 팝업 */
+    spawnSunRays(sx, sy);
+    spawnStardust(sx, sy, 10);
+    spawnBurst(sx, sy, 10, 56);
+    spawnBurst(sx, sy, 8, 26);
+    spawnRing(sx, sy, 34, '#fff7d0', 12, 0.55);
+    spawnRing(sx, sy, 58, '#ffd166', 10, 0.85);
+    spawnRing(sx, sy, 44, '#ff9f1c', 8, 1.1);
+    spawnRing(sx, sy, 22, '#ffffff', 6, 0.42);
+    flash = Math.max(flash, 0.55);
+    shakeMag = Math.max(shakeMag, 22);
+    triggerHitstop(0.04, sx, sy);
+    /* 태양 1개 탄생 배너 — 단일 배너 슬롯(상단 y 140)이라 태양 본체·황금 광선·충격파 링을 가리지 않는다 (SUPERNOVA! 효과 글자 없음) */
+    showBanner(t('neutronSunPop'), '#ffe08a', 1.8, 30, { kind: 'sunBirth', tier: 10, comicPal: 5, exclaim: '' });
+    sfxSuperSun();
+    haptic(HAPTIC_SUPERSUN);
+    return nb;
   }
 
 
@@ -14179,7 +14316,7 @@
 
     if (orbs.length) updateOrbs(dt);
     if (holes.length) updateHoles(dt);
-    if (neutronWaves.length) updateNeutronWaves(dt);
+    if (neutronWaves.length || neutronSunPending) updateNeutronWaves(dt);   // v4.12.9: 전폭 → 태양 탄생 보장 타이머 포함
     updateSupernova(dt);                  // v4.12.0: 태양 2개 감지 → 적열·충돌 → HYPERNOVA! → 슈퍼 블랙홀(1.8s) → 슬롯 보너스
     if (giantHole) updateGiantHole(dt);    // v4.12.0: 슈퍼 블랙홀 1.8초 (자동 흡수 포함)
     if (slotBonus) { updateVisuals(dt, nowSec); return; }   // v4.12.0: 슬롯 보너스 시작 순간 — 이번 스텝 물리·드랍 정지
@@ -14221,10 +14358,21 @@
       const p = particles[i];
       p.life += dt;
       if (p.life >= p.max) { particles.splice(i, 1); continue; }
+      if (p.pullX !== undefined) {
+        /* v4.12.9: 중성자별 흡입 빛줄기 — (pullX, pullY) 중심으로 가속 */
+        const pdx = p.pullX - p.x, pdy = p.pullY - p.y;
+        const pd = Math.sqrt(pdx * pdx + pdy * pdy) || 1;
+        const pk = p.pullK || 2400;
+        p.vx += (pdx / pd) * pk * dt; p.vy += (pdy / pd) * pk * dt;
+      }
       if (p.grav) p.vy += p.grav * dt;
       const dr = Math.pow(p.drag || 1, dt * 60);
       p.vx *= dr; p.vy *= dr;
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.pullX !== undefined) {   // v4.12.9: 중심(중성자별)에 닿으면 소멸
+        const qx = p.pullX - p.x, qy = p.pullY - p.y;
+        if (qx * qx + qy * qy < 144) { particles.splice(i, 1); continue; }
+      }
     }
     if (particles.length > 560) particles.splice(0, particles.length - 560);
     for (let i = rings.length - 1; i >= 0; i--) {
@@ -16943,6 +17091,7 @@
     solarBurnCount = 0;                            // v4.11.4: 태양 소멸(SOLAR BURN) 카운터 초기화
     resetChainFusionAll();                          // v4.10.0: 연쇄 융합 상태·버퍼·응축 링·카운터 완전 초기화
     feverGauge = 0; feverQueued = false; neutronArrival = null;   // v4.11.0: 피버 게이지·중성자별 연출 초기화
+    neutronSunPending = null; neutronWipeCount = 0; neutronSunSpawnCount = 0;   // v4.12.9: 중성자별 전폭 → 태양 탄생 상태 초기화
     state = 'playing';
     endFever(); lastFeverSec = '';
     score = 0; displayScore = 0; combo = 0; lastMergeTime = gameTime - 10;
@@ -17408,6 +17557,9 @@
         mergeScores: MERGE_SCORE.slice(), supernovaScore: SUPERNOVA_SCORE, holeMax: HOLE_MAX,
         neutronChance: NEUTRON_CHANCE, neutronStar: NEUTRON_STAR, neutronPullR: NEUTRON_PULL_R,
         neutronMaxAbsorb: NEUTRON_MAX_ABSORB, neutronAbsorbScore: NEUTRON_ABSORB_SCORE, neutronWaves: neutronWaves.length,
+        neutronAbsorbAll: NEUTRON_ABSORB_ALL, neutronWave1Share: NEUTRON_WAVE1_SHARE, neutronSunSpawnDelay: NEUTRON_SUN_SPAWN_DELAY,
+        neutronSunPending: neutronSunPending ? { t: Math.round(neutronSunPending.t * 1000) / 1000 } : null,
+        neutronWipeCount: neutronWipeCount, neutronSunSpawnCount: neutronSunSpawnCount,
         orbs: orbs.map(function (o) { return { x: o.x, y: o.y, r: o.r, vy: o.vy, t: o.t, k: o.k || '' }; }),
         holes: holes.map(function (h) {
           return { id: h.id, kind: h.kind, x: h.x, y: h.y, t: h.t, dur: h.dur, R: h.R, pullR: h.pullR,
