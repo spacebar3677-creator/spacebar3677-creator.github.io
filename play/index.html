@@ -4504,7 +4504,17 @@
                  → v4.12.18 의 일반(Classic) 모드 동반 폭파 제거(pickShockwaveBreak · superSunUpgrade 스킵 · tidalRule)와
                    v4.12.17/16/15 수정 사항은 그대로 유지.
               · 버전 4.12.19 / 41219 */
-  const GAME_VERSION = '4.12.19';
+  /* v4.12.20: ① 토성(8) 2개 합체 → 태양(10) 20% 점프 복원 — "토성 2개. 토성 2개 합쳐졌을 때 태양으로 20% 점프 가능성은 열어 둬." (2026-12-28 사용자 지시)
+                 → superSunUpgrade(): Math.random() < SUPER_SUN_CHANCE(0.20) 이면 토성(8)×2 → 목성(9)을 건너뛰고 태양(10) SUPER SUN! (모든 모드).
+                 → 목성(9)×2 → 태양(10) 은 기존처럼 100% · 트리플(토성 8×3 → 태양 10) 그대로.
+                 → v4.12.18 의 동반 폭파 2종(pickShockwaveBreak → return null · tidalRule → return 0)은 그대로 비활성 유지.
+                 → v4.12.19 반지름표(15 · 20 · 26 · 32 · 34 · 36 · 42 · 49 · 56 · 85) · applyFreshDropBurn 태양 모드 비활성화 · v4.12.17/16/15 수정 사항은 그대로 유지.
+               ② 보너스 게임 여러 번 할 때 터치가 없으면 화면이 꺼지는 현상 수정 — "보너스 게임 여러 번 할 때 화면 터치를 안 하면 화면이 꺼지는 현상이 있는데, 이거 수정해 줘."
+                 → Screen Wake Lock API: 게임 플레이 중(playing — 초신성 · 은하 흡입 · COSMO 슬롯 보너스 포함)일 때 navigator.wakeLock.request('screen') 유지,
+                   타이틀 · 게임오버 · 백그라운드(document.hidden)에서는 release · visibilitychange 로 다시 보이면 재요청 · 미지원/거부는 try/catch 로 조용히 무시(에러 0).
+                 → Android 네이티브(cosmo-drop-android scripts/patch_android.py → MainActivity.java): onCreate/onResume 에서 FLAG_KEEP_SCREEN_ON 으로 보강.
+              · 버전 4.12.20 / 41220 */
+  const GAME_VERSION = '4.12.20';
 
   /* =====================================================================
      Helpers
@@ -5625,7 +5635,7 @@
   const CLUSTER_PULL_MUL = 2.6;     // 클러스터 끌림 가속 배율
   const CLUSTER_APPROACH_MUL = 2.4; // 클러스터 접근 속도 상한 배율
   const CLUSTER_PAIR_FOLLOW = 0.42; // 클러스터에서 쌍(A·B)이 함께 끌려오는 비율
-  const SUPER_SUN_CHANCE = 0.20;    // 토성급(8·9) 클러스터 폭발 시 태양(10) 대진화 확률
+  const SUPER_SUN_CHANCE = 0.20;    // v4.12.20: 토성급(8·9) 클러스터 폭발 시 태양(10) 대진화 확률 (토성 8×2 → 태양 20% 복원)
   /* =====================================================================
      v4.9.5: 지구급 이상 합체 동반 파괴 (SHOCKWAVE BREAK)
        · 같은 행성 2개(pairTier)가 합체 폭발할 때 pairTier >= 6(지구·해왕성·토성·목성)이면,
@@ -11129,10 +11139,12 @@
      ===================================================================== */
   function superSunUpgrade(tier, nt) {
     if (tier !== 8 && tier !== 9) return { nt: nt, super: false };
-    /* v4.12.18: [전면] 20% 확률 토성(8) 2개 → 태양(10) 스킵 대진화(SUPER_SUN_CHANCE) 제거 — 모든 모드.
-       v4.12.15 에서 태양 모드만 막았지만 일반 모드에서도 토성 2개가 20% 확률로 목성(9)을 건너뛰어 태양이 되며
-       SOLAR NOVA 전폭까지 유발해 정상 진화를 방해했다. 이제 태양(10)은 오직 정상 진화(목성 9×2 → 10) ·
-       트리플 +2(토성 8×3 → 10) 에서만 태어난다 (super:true 는 nt >= 10 정상 태양 탄생 연출 전용). */
+    /* v4.12.20: 20% 확률 토성(8) 2개 → 태양(10) 스킵 대진화(SUPER_SUN_CHANCE) 복원 — 모든 모드.
+       "토성 2개. 토성 2개 합쳐졌을 때 태양으로 20% 점프 가능성은 열어 둬." (2026-12-28 사용자 지시)
+       · 토성(8)×2 + 난수 < 0.20 → 목성(9)을 건너뛰고 태양(10) SUPER SUN! (v4.9.4 원래 규칙)
+       · 목성(9)×2 → 태양(10) 은 기존처럼 100% · 트리플(토성 8×3 → 태양 10) 그대로
+       · v4.12.18 에서 끈 동반 폭파 2종(pickShockwaveBreak → return null · tidalRule → return 0)은 그대로 비활성. */
+    if (Math.random() < SUPER_SUN_CHANCE) return { nt: 10, super: true };
     if (nt >= 10) return { nt: 10, super: true };
     return { nt: nt, super: false };
   }
@@ -18161,6 +18173,7 @@
     /* v4.9.7: 백그라운드에서는 AudioContext를 suspend(배터리·오디오 경합 방지), 복귀하면 resume.
        같은 단일 소스가 그 자리에서 이어지므로 소스 재생성·중복 재생이 없다. */
     if (document.visibilityState !== 'visible') {
+      releaseWakeLock();   // v4.12.20: 백그라운드 전환 시 Screen Wake Lock 해제
       if (actx && actx.state === 'running' && typeof actx.suspend === 'function') {
         try { const sp = actx.suspend(); if (sp && typeof sp.catch === 'function') sp.catch(function () {}); } catch (e) {}
       }
@@ -18170,6 +18183,7 @@
     }
     if (bgm && bgm.kind === 'audio-el') { try { const rp = bgmAudioEl.play(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } catch (e) {} }
     tryStartBgm();     // v4.9.1: 탭·앱 복귀 시 BGM 자동 재개
+    syncWakeLock(true);   // v4.12.20: 화면 복귀 시 게임 중이면 Screen Wake Lock 재요청
     if (rankTab === 'country') fetchCountries(false);
     else fetchRanking(rankTab, false);
   });
@@ -18209,6 +18223,64 @@
   }
 
   /* =====================================================================
+     v4.12.20: 화면 꺼짐 방지 — Screen Wake Lock API
+       · 보너스(COSMO 슬롯) 게임을 여러 번 반복해도 터치가 없으면 화면이 꺼지던 문제 수정
+       · 게임 플레이 중(playing — 초신성 · 은하 흡입 · COSMO 슬롯 보너스 포함)에만 Wake Lock 유지,
+         타이틀(titleOpen) · 게임오버(state 'over') · 백그라운드(document.hidden)에서는 해제
+       · visibilitychange 로 다시 보이면 재요청 · 미지원 브라우저/거부(policy)는 try/catch 로 조용히 무시(에러 0)
+       · Android WebView 보강: 네이티브 MainActivity 의 FLAG_KEEP_SCREEN_ON (scripts/patch_android.py)
+     ===================================================================== */
+  const wakeLockState = { supported: false, sentinel: null, requesting: false, failedAt: -1e9, lastErr: '', granted: 0 };
+  function wakeLockSupported() {
+    return typeof navigator !== 'undefined' && !!navigator.wakeLock && typeof navigator.wakeLock.request === 'function';
+  }
+  function wakeLockWanted() {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return false;
+    if (titleOpen) return false;
+    return state === 'playing';
+  }
+  function releaseWakeLock() {
+    const s = wakeLockState.sentinel;
+    wakeLockState.sentinel = null;
+    if (!s) return;
+    try { const p = s.release(); if (p && typeof p.catch === 'function') p.catch(function () {}); } catch (e) {}
+  }
+  function syncWakeLock(force) {
+    try {
+      wakeLockState.supported = wakeLockSupported();
+      if (!wakeLockWanted()) { releaseWakeLock(); return; }
+      if (!wakeLockState.supported) return;
+      if (wakeLockState.sentinel || wakeLockState.requesting) return;
+      const t = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (!force && t - wakeLockState.failedAt < 2500) return;   // 거부된 환경에서 2.5초에 1번만 재시도
+      wakeLockState.requesting = true;
+      const pr = navigator.wakeLock.request('screen');
+      if (!pr || typeof pr.then !== 'function') { wakeLockState.requesting = false; return; }
+      pr.then(function (sentinel) {
+        wakeLockState.requesting = false;
+        wakeLockState.failedAt = -1e9;
+        wakeLockState.lastErr = '';
+        if (!wakeLockWanted()) { try { const rp = sentinel && sentinel.release(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } catch (e) {} return; }
+        wakeLockState.sentinel = sentinel;
+        wakeLockState.granted++;
+        try {
+          sentinel.addEventListener('release', function () {
+            if (wakeLockState.sentinel === sentinel) wakeLockState.sentinel = null;   // OS 해제 → 다음 프레임/복귀 때 다시 요청
+          });
+        } catch (e) {}
+      }).catch(function (err) {
+        wakeLockState.requesting = false;
+        wakeLockState.failedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        wakeLockState.lastErr = String((err && (err.name || err.message)) || err);
+      });
+    } catch (e) {
+      wakeLockState.requesting = false;
+      wakeLockState.failedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      wakeLockState.lastErr = String((e && (e.name || e.message)) || e);
+    }
+  }
+
+  /* =====================================================================
      Loop
      ===================================================================== */
   let lastTs = 0, acc = 0;
@@ -18218,6 +18290,7 @@
     /* v4.12.17: [방어 가드] 프레임 예외가 나도 rAF 루프는 절대 멈추지 않는다 — 예외를 기록만 하고 다음 프레임을 계속 진행,
        3프레임 연속 실패하면 히트스톱/펀치 잔여를 강제로 비워 상태가 다시 흐르게 한다. */
     try {
+      syncWakeLock();   // v4.12.20: 화면 꺼짐 방지 — 게임 중(playing)일 때만 Screen Wake Lock 유지, 아니면 해제
       if (!lastTs) { lastTs = ts; return; }
       let dt = (ts - lastTs) / 1000;
       lastTs = ts;
@@ -18337,6 +18410,7 @@
         playstore: !!PFG, version: GAME_VERSION, nearCount: Object.keys(nearMergeMap).length,
         graceCount: Object.keys(graceMap).length,
         titleOpen: titleOpen, titleVisible: !!(titleScreen && !titleScreen.classList.contains('gone') && !titleScreen.classList.contains('closing')),
+        wakeLock: { supported: wakeLockSupported(), active: !!wakeLockState.sentinel, requesting: wakeLockState.requesting, granted: wakeLockState.granted, lastErr: wakeLockState.lastErr },
         tierGravMul: TIER_GRAV_MUL.slice(), firebaseEnabled: FB_ENABLED,
         fbProject: FB_CONF ? FB_CONF.projectId : '', fbCollection: FB_CONF ? FB_CONF.collection : '', fbUid: FB_ENABLED ? apiUser() : '',
         gracePairs: Object.keys(graceMap).map(function (k) { const g = graceMap[k]; return { a: g.a.id, b: g.b.id, t: Math.round(g.t * 1000) / 1000 }; }),
