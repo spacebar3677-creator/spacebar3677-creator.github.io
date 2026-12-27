@@ -3862,7 +3862,7 @@
 
   <section id="stage" aria-label="코스모 드롭 게임 화면">
     <canvas id="cv"></canvas>
-    <div id="hint">DRAG & RELEASE TO DROP!</div>
+    <div id="hint">좌우로 움직여 손을 떼면 드롭!</div>
     <!-- v4.9.4: 거대 블랙홀 10.0초 카운트다운 크레파스 배지 -->
     <div id="ghHud" class="gh-hud notranslate" aria-hidden="true" translate="no"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><ellipse cx="14" cy="14" rx="12.4" ry="5.2" fill="none" stroke="#ffd166" stroke-width="2.6" transform="rotate(-18 14 14)"/><circle cx="14" cy="14" r="6.2" fill="#0a0420" stroke="#17102b" stroke-width="2.6"/><path d="M8.8 12.2c1.4-2.2 4.2-3.1 6.8-2.4" stroke="#b388ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="ghSec">10.0s</span></div>
     <div id="feverBadge" aria-hidden="true"><span id="feverBadgeTxt">FEVER! x2</span><span class="fb-sec" id="feverSec">15.0s</span></div>
@@ -3875,8 +3875,8 @@
           <div class="over-score notranslate" id="overScore" translate="no">0</div>
           <div class="rank-badge" id="rankBadge"><span class="rk-lbl">RANK</span><span id="rankVal">C</span></div>
         </div>
-        <div class="record-badge" id="recordBadge">NEW RECORD!</div>
-        <div class="over-short" id="overShort">JUST 1 STEP SHORT!</div>
+        <div class="record-badge" id="recordBadge">신기록!</div>
+        <div class="over-short" id="overShort">한 끗 차이!</div>
         <div class="over-gap" id="overGap"></div>
         <div class="over-goal" id="overGoal"></div>
         <div class="vs-result" id="vsResult" hidden>
@@ -3885,22 +3885,22 @@
         </div>
         <button class="global-badge" id="globalBadge" type="button" hidden></button>
         <div class="over-row">
-          <span class="k" id="overPlanetLbl">BEST PLANET</span>
+          <span class="k" id="overPlanetLbl">최고 행성</span>
           <canvas id="overPlanet" aria-label="최고 도달 행성"></canvas>
-          <span class="over-planet-name" id="overPlanetName">Asteroid</span>
+          <span class="over-planet-name" id="overPlanetName">소행성</span>
         </div>
         <div class="over-stats" id="overStats"></div>
         <div class="over-actions">
-          <button class="ad-btn" id="btnContinue" type="button">Watch ad to continue (demo)</button>
-          <button class="retry-btn big" id="btnRetry" type="button">PLAY AGAIN</button>
+          <button class="ad-btn" id="btnContinue" type="button">광고 보고 이어하기 (데모)</button>
+          <button class="retry-btn big" id="btnRetry" type="button">다시 도전</button>
           <div class="vs-actions" id="vsActions" hidden>
             <button class="vs-act-btn rematch" id="btnVsRematch" type="button" data-i18n="vsRematch">⚔ 재대결</button>
             <button class="vs-act-btn other" id="btnVsOther" type="button" data-i18n="vsOther">🌍 다른 나라 도전</button>
           </div>
-          <button class="share-btn" id="btnShare" type="button">COPY CHALLENGE</button>
+          <button class="share-btn" id="btnShare" type="button">도전장 복사</button>
         </div>
         <div class="share-fallback" id="shareFallback" hidden>
-          <div class="sf-hint" id="shareFallbackHint">👇 Press and hold the text to select & copy</div>
+          <div class="sf-hint" id="shareFallbackHint">👇 길게 눌러 전체 선택 → 복사</div>
           <div class="sf-text" id="shareFallbackText" tabindex="0"></div>
         </div>
       </div>
@@ -3909,20 +3909,20 @@
 
   <section id="evo" aria-label="행성 진화 트리">
     <div id="evoTrack"></div>
-    <div id="evoTag">Moon</div>
+    <div id="evoTag">달</div>
   </section>
 
   <footer id="tools">
     <button class="tool-btn" id="btnShake" type="button">
       <span class="ico" aria-hidden="true">
         <svg class="svg-ico ic-shake" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7.4 10.4c-2.3 3.3-2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><path d="M24.6 10.4c2.3 3.3 2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><circle cx="16" cy="16" r="7.3" fill="#fff6e0" stroke="#1b1035" stroke-width="2.7"/><circle cx="13.4" cy="15.2" r="1.2" fill="#1b1035"/><circle cx="18.6" cy="15.2" r="1.2" fill="#1b1035"/><path d="M14 18.3c1.2 1.2 2.8 1.2 4 0" stroke="#1b1035" stroke-width="1.9"/><path d="M11.2 12.8c.9-1.4 2.3-2.4 3.9-2.8" stroke="rgba(255,255,255,.9)" stroke-width="1.7"/></svg>
-      </span><span id="lblShake">SHAKE</span><span class="charge" id="chgShake">×1</span>
+      </span><span id="lblShake">중력 흔들기</span><span class="charge" id="chgShake">×1</span>
     </button>
     <button class="tool-btn" id="btnHole" type="button" aria-pressed="false" title="드롭형 블랙홀: 누른 뒤 원하는 위치에 떨어뜨리세요">
       <span class="ico" aria-hidden="true" id="icoHole">
         <svg class="svg-ico ic-hole" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="16" cy="16" rx="12.2" ry="5.4" transform="rotate(-24 16 16)" fill="#ffd84d" stroke="#1b1035" stroke-width="2.7"/><circle cx="16" cy="16" r="6.4" fill="#1b1035" stroke="#1b1035" stroke-width="1.6"/><circle cx="13.7" cy="13.7" r="1.5" fill="#fff6e0"/><circle cx="18.2" cy="18.4" r="0.9" fill="#fff6e0" opacity=".8"/><path d="M25.4 7.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#fff6e0" stroke="#1b1035" stroke-width="1.2"/></svg>
         <svg class="svg-ico ic-swirl" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#1b1035" stroke-width="3.4"/><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#fff6e0" stroke-width="1.6"/></svg>
-      </span><span id="lblHole">BLACK HOLE</span><span class="charge" id="chgHole">×1</span>
+      </span><span id="lblHole">블랙홀 드롭</span><span class="charge" id="chgHole">×1</span>
     </button>
   </footer>
 
@@ -4055,11 +4055,11 @@
 
   <div class="modal center" id="adModal" aria-hidden="true">
     <div class="ad-card" role="dialog" aria-label="보상형 광고 데모">
-      <span class="ad-label" id="adLabel">Demo · AdMob slot for launch</span>
-      <div class="ad-title" id="adTitle">🎬 Watch ad to continue (demo)</div>
-      <div class="ad-desc" id="adDesc">Reward is granted after the 3-second countdown</div>
+      <span class="ad-label" id="adLabel">데모 · 출시 시 AdMob 연동 슬롯</span>
+      <div class="ad-title" id="adTitle">🎬 광고 보고 이어하기 (데모)</div>
+      <div class="ad-desc" id="adDesc">3초 카운트다운 뒤 보상이 지급됩니다</div>
       <div class="ad-ring"><span id="adCount">3</span></div>
-      <button class="ad-cancel" id="adCancel" type="button">Skip (no reward)</button>
+      <button class="ad-cancel" id="adCancel" type="button">건너뛰기 (보상 없음)</button>
     </div>
   </div>
 
@@ -4401,7 +4401,18 @@
                  피날레 백금/청백색 코어로 한 번에 쏙 응축 → 깔끔한 화이트-골드 플래시 → COSMO 슬롯 보너스 직행
              ③ 상단 HUD 미세 조정 — `CLASSIC` · `FEVER 0%` · `NEXT` 한 줄 겹침·잘림 0px (sub-left shrink 금지 · 간격/글자 크기)
              · 버전 4.12.13 / 41213 */
-  const GAME_VERSION = '4.12.13';
+  /* v4.12.14: KO 모드 한글 복원 — v4.12.12 에서 영어 아케이드로 바꾼 83키를 'UI/안내/토스트/광고/게임오버' ↔ '보드 안 연출·팝업' 으로 정밀 분리
+             ① 한글 복원 40키 — 보상형 광고 데모 모달(adLabel·adTitle*·adDesc·adCancel·adGranted·adCancelled·continueAd·continueFree·toastPassSkip)
+                · 게임오버 카드(overShort·overPlanetLbl·retry·record·statLine·overGap*·overGoal*·shareBtn·toastShare*·shareFallbackHint)
+                · 월드 랭킹 배지(globalRank·globalChecking·globalOffline·globalHint) · 일일 미션 토스트(msnDoneToast) · 환영 토스트(toastWelcome)
+                · 하단 아이템 버튼(shake·hole·holeArmed) · 플레이 안내(hint·hintRush) · 모드 전환 토스트(toastModeRush / modeClassic)
+                · JS: shareChallengeText() KO 한글 · 하단 진화 바 라벨·게임오버 카드 행성 이름 tierName(KO) · msnDoneToast 미션 이름 KO
+             ② 영어 아케이드 유지 43키 — 실제 플레이 보드 안 연출·팝업만 (NEUTRON WIPE!·SUN IS BORN!·SOLAR MODE · EARTH 50%·FEVER! x2·BASIC MODE!·CHAIN FUSION!
+                · SUPER SUN!·SOLAR NOVA!·SOLAR BURN!·PULSAR!·중성자별 스티커·타이머·DANGER!·블랙홀/흔들기 강화 팝업·BIG BANG!·BREAK!·SOLAR SHRINK!·SUPERNOVA!
+                · COSMO 슬롯 오버레이(COSMO BONUS!·STAR BONUS!·MATCH 3 PLANETS!·TAP TO SKIP·마퀴·누적)·모드 전환 보드 팝업(CLASSIC MODE!·3s RUSH!)·상단 HUD(CLASSIC·3s RUSH·FEVER! x2))
+             ③ 유일한 보드 안 한글 예외 — 시작 팝업 "행성 낙하!" + 5인 합창 음성 유지
+             · 버전 4.12.14 / 41214 */
+  const GAME_VERSION = '4.12.14';
 
   /* =====================================================================
      Helpers
@@ -4787,19 +4798,19 @@
     ko: {
       modeClassic: '클래식',
       modeRush: '3초 챌린지',
-      hint: 'DRAG & RELEASE TO DROP!',
-      hintRush: 'DROP WITHIN 3s! AUTO-DROP AT 0',
+      hint: '좌우로 움직여 손을 떼면 드롭!',
+      hintRush: '3초 안에 떨어뜨려! 0초면 자동 낙하',
       overTitle: 'GAME OVER',
       titlePlay: 'PLAY!',
-      record: 'NEW RECORD!',
-      overPlanetLbl: 'BEST PLANET',
-      retry: 'PLAY AGAIN',
-      continueAd: 'Watch ad to continue (demo)',
-      continueFree: 'Pass: continue without ads',
-      statLine: function (m, tot) { return 'MERGES ' + m + ' · TOTAL ' + tot; },
-      shake: 'SHAKE',
-      hole: 'BLACK HOLE',
-      holeArmed: 'ARMED · TAP CANCEL',
+      record: '신기록!',
+      overPlanetLbl: '최고 행성',
+      retry: '다시 도전',
+      continueAd: '광고 보고 이어하기 (데모)',
+      continueFree: '패스: 광고 없이 이어하기',
+      statLine: function (m, tot) { return '이번 판 합체 ' + m + '회 · 누적 ' + tot + '회'; },
+      shake: '중력 흔들기',
+      hole: '블랙홀 드롭',
+      holeArmed: '장착됨 · 취소 가능',
       bannerAppear: function (n) { return n + ' appears!'; },
       supernova: 'SUPERNOVA!',
       toolCharge: 'UTIL CHARGED!',
@@ -4849,7 +4860,7 @@
       msn3: '3초 챌린지 1판',
       msn3Sub: '3초 챌린지 모드에서 한 판 완료',
       msnDone: '완료!',
-      msnDoneToast: function (name, r) { return 'DAILY MISSION · ' + name + ' +⭐' + r; },
+      msnDoneToast: function (name, r) { return '일일 미션 완료 · ' + name + ' +⭐' + r; },
       shopTitle: '🛍️ 상점',
       secSkins: '🎨 테마 스킨',
       secPass: '🚫 광고 제거 패스',
@@ -4865,21 +4876,21 @@
       passOff: '체험 켜기',
       passOn: '체험 중 (끄기)',
       shopNote: '데모 모드: 실제 결제·광고 송출은 없습니다. 출시 시 AdMob·인앱결제 슬롯에 연결됩니다.',
-      adLabel: 'Demo · AdMob slot for launch',
-      adTitleRevive: '🎬 Watch ad to continue (demo)',
-      adTitleShake: '🎬 Watch ad to refill (demo) · Shake',
-      adTitleHole: '🎬 Watch ad to refill (demo) · Black hole',
-      adDesc: 'Reward is granted after the 3-second countdown',
-      adCancel: 'Skip (no reward)',
-      adGranted: 'Reward granted!',
-      adCancelled: 'Closed without reward',
-      toastWelcome: 'WELCOME! ⭐100 STAR COINS!',
+      adLabel: '데모 · 출시 시 AdMob 연동 슬롯',
+      adTitleRevive: '🎬 광고 보고 이어하기 (데모)',
+      adTitleShake: '🎬 광고 보고 충전 (데모) · 중력 흔들기',
+      adTitleHole: '🎬 광고 보고 충전 (데모) · 블랙홀',
+      adDesc: '3초 카운트다운이 끝나면 보상이 지급됩니다',
+      adCancel: '건너뛰기 (보상 없음)',
+      adGranted: '보상 지급 완료!',
+      adCancelled: '보상 없이 닫았어요',
+      toastWelcome: '웰컴 스타 코인 ⭐100 지급!',
       toastUnlocked: function (n) { return n + ' 해금!'; },
       toastApplied: function (n) { return n + ' 테마 적용!'; },
       toastNeedCoin: function (n) { return '코인이 부족해요 (⭐' + n + ' 더 필요)'; },
       toastPassOn: '광고 제거 패스 체험 ON · 실제 결제 없음',
       toastPassOff: '광고 제거 패스 체험 OFF',
-      toastPassSkip: 'Pass perk: granted instantly without ads!',
+      toastPassSkip: '패스 혜택: 광고 없이 바로 지급!',
       /* ---- native Android bridge (AdMob / Google Play Billing) ---- */
       passBuy: '광고 제거 구매',
       passOwned: '구매 완료 ✓',
@@ -4909,7 +4920,7 @@
       restoreNone: '복원할 구매 내역이 없어요.',
       restoreFailed: '구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.',
       restoreUnavailable: '지금은 구매 복원을 사용할 수 없어요.',
-      toastModeRush: '3s RUSH: DROP WITHIN 3 SECONDS!',
+      toastModeRush: '3초 챌린지: 3초 안에 떨어뜨리세요!',
       /* ---- v4: global ranking ---- */
       rankTitle: '월드 랭킹',
       rankBtn: '월드 랭킹',
@@ -4940,31 +4951,31 @@
       toastRankError: '등록에 실패했어요. 잠시 후 다시 시도해 주세요',
       toastRankBanned: '닉네임에 사용할 수 없는 단어가 있어요',
       toastRankOffline: '오프라인이에요. 나중에 다시 시도해 주세요',
-      globalRank: function (n) { return 'GLOBAL #' + n + '!'; },
-      globalChecking: 'Checking global rank…',
-      globalOffline: 'Offline · not ranked',
-      globalHint: 'Tap to enter the ranking',
+      globalRank: function (n) { return '글로벌 #' + n + '위!'; },
+      globalChecking: '글로벌 순위 확인 중…',
+      globalOffline: '오프라인 · 랭킹 미반영',
+      globalHint: '탭해서 랭킹에 등록',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
       feverBanner: 'FEVER! x2',
       feverBadgeTxt: 'FEVER! x2',
       feverGaugeLbl: 'FEVER',
       /* ---- v4.11.0: GALAXY FEVER · 게임오버 목표 · PULSAR ---- */
-      overShort: 'JUST 1 STEP SHORT!',
-      overGapBest: function (n) { return n + ' POINTS TO BEST!'; },
-      overGapNew: function (n) { return 'NEW RECORD! +' + n + ' PTS!'; },
-      overGapTie: 'TIED WITH BEST!',
-      overGoal: function (target, cur, n) { return n + ' MORE ' + cur + ' TO ' + target + '!'; },
-      overGoalReady: function (target, cur) { return 'MERGE READY FOR ' + target + '!'; },
-      overGoalMax: function (n) { return n + ' MORE SUNS TO BIG BANG!'; },
-      overGoalMaxReady: 'ONE MERGE FROM BIG BANG!',
+      overShort: '한 끗 차이!',
+      overGapBest: function (n) { return '최고 기록까지 ' + n + '점 부족!'; },
+      overGapNew: function (n) { return '신기록! +' + n + '점!'; },
+      overGapTie: '최고 기록과 동점!',
+      overGoal: function (target, cur, n) { return target + '까지 ' + cur + ' ' + n + '개 부족!'; },
+      overGoalReady: function (target, cur) { return target + '까지 ' + cur + ' 합체 직전!'; },
+      overGoalMax: function (n) { return '빅뱅까지 태양 ' + n + '개 부족!'; },
+      overGoalMaxReady: '태양 3개 빅뱅 직전!',
       neutronArrival: 'PULSAR!',
       toastBgmOn: '♪ 우주 전자비트 BGM ON',
       toastBgmOff: '♪ BGM OFF',
-      shareBtn: 'COPY CHALLENGE',
-      toastShareCopied: 'Challenge copied! Paste it to a friend',
-      toastShareFail: "Couldn't copy — long-press to copy manually",
-      toastSharePick: "Copy isn't available here — press and hold the text below to copy",
-      shareFallbackHint: '👇 Press and hold the text to select & copy',
+      shareBtn: '도전장 복사',
+      toastShareCopied: '도전장 복사 완료! 친구에게 붙여넣어 보내보세요',
+      toastShareFail: '복사가 실패했어요. 길게 눌러 직접 복사해 주세요',
+      toastSharePick: '이 화면은 자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요',
+      shareFallbackHint: '👇 문구를 길게 눌러 전체 선택 → 복사',
       bgmLabel: '우주 전자비트 BGM 켜기/끄기',
       rankTabCountry: '국가 대항전',
       countryPlayers: function (n) { return n + '명 참여'; },
@@ -8175,8 +8186,8 @@
       const el = document.createElement('div');
       el.className = 'evo-item';
       el.setAttribute('role', 'img');
-      el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + t + ' ' + gameTierName(t));   // v4.12.12: 플레이 화면 행성 이름표 — KO 도 영어
-      el.title = t + '. ' + gameTierName(t);
+      el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + t + ' ' + tierName(t));   // v4.12.14: 하단 진화 바 라벨 KO 한글 복원
+      el.title = t + '. ' + tierName(t);
       el.style.setProperty('--g', TIERS[t].glow);
       const c = document.createElement('canvas');
       el.appendChild(c);
@@ -8215,7 +8226,7 @@
     if (evoItems[cur - 1]) {
       const el = evoItems[cur - 1];
       const T = TIERS[cur];
-      evoTag.textContent = gameTierName(cur);   // v4.12.12: 플레이 화면 행성 이름표 — KO 도 영어
+      evoTag.textContent = tierName(cur);   // v4.12.14: 하단 진화 바 라벨 KO 한글 복원
       evoTag.style.display = 'block';
       /* v4.8: 카툰 스티커 말풍선 — 행성 글로우는 포인트 광택으로만, 글자는 잉크색 유지 */
       evoTag.style.setProperty('--evo-glow', T.glow);
@@ -8364,7 +8375,7 @@
     renderMissions();
     if (prev < def.goal && daily[key] >= def.goal) {
       addCoins(def.reward, true);
-      toast(tf('msnDoneToast', lang === 'en' ? t(def.nameKey) : def.enName, def.reward));   // v4.12.12: 플레이 중 토스트 — KO 도 영어
+      toast(tf('msnDoneToast', t(def.nameKey), def.reward));   // v4.12.14: 일일 미션 토스트 KO 한글 복원
       if (state === 'playing') addPopup(WORLD_W / 2, BANNER_Y, '⭐ +' + def.reward, '#ffe08a', 22, 1.3);
     }
   }
@@ -10172,8 +10183,11 @@
   function shareChallengeText() {
     const sc = fmt(score);
     const rk = cosmicRank(score).id;
-    /* v4.12.12: 게임오버 카드(플레이 화면 안)의 도전장 — KO 모드도 영어 아케이드 문구 */
-    return 'The Fate of the Cosmos Is in Your Hands. ☀️➡️🕳️ I hit ' + sc + ' (' + rk + ') in COSMO DROP! Can you beat me?';
+    /* v4.12.14: 게임오버 카드 도전장 — KO 모드 한글 복원 (EN 유지) */
+    if (lang === 'en') {
+      return 'The Fate of the Cosmos Is in Your Hands. ☀️➡️🕳️ I hit ' + sc + ' (' + rk + ') in COSMO DROP! Can you beat me?';
+    }
+    return '우주의 패권이 당신에게 걸려있다! ☀️➡️🕳️ 코스모 드롭 ' + sc + '점 (' + rk + ') 달성! 내 기록 깰 수 있어?';
   }
   function fallbackCopyText(text) {
     let ta = null;
@@ -10265,8 +10279,8 @@
     mode = m;
     updateModeUi();
     newGame();
-    addPopup(WORLD_W / 2, BANNER_Y, t(m === 'challenge' ? 'modePopRush' : 'modePopClassic'), '#9ff8ff', 22, 1.2);   // v4.12.12: 플레이 중 모드 배너 — KO 도 영어 아케이드
-    toast(m === 'challenge' ? t('toastModeRush') : t('modePopClassic'));
+    addPopup(WORLD_W / 2, BANNER_Y, t(m === 'challenge' ? 'modePopRush' : 'modePopClassic'), '#9ff8ff', 22, 1.2);   // v4.12.14: 보드 모드 팝업은 영어 아케이드 유지
+    toast(m === 'challenge' ? t('toastModeRush') : t('modeClassic'));   // v4.12.14: 모드 전환 토스트 KO 한글 복원
   }
   function applyLang() {
     document.documentElement.lang = lang;
@@ -10300,13 +10314,13 @@
     if (nextWrap) { nextWrap.title = t('nextLabel'); nextWrap.setAttribute('aria-label', t('nextLabel')); }
     updateContinueBtn();
     evoItems.forEach(function (el, i) {
-      const nm = gameTierName(i + 1);
+      const nm = tierName(i + 1);   // v4.12.14: 하단 진화 바 라벨 KO 한글 복원
       el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + (i + 1) + ' ' + nm);
       el.title = (i + 1) + '. ' + nm;
     });
     updateEvo();
     if (state === 'over') {
-      overPlanetName.textContent = gameTierName(Math.max(1, maxTierThisGame));
+      overPlanetName.textContent = tierName(Math.max(1, maxTierThisGame));   // v4.12.14: 게임오버 카드 KO 한글 복원
       overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
       updateOverGoalUi();   // v4.11.0: 게임오버 목표 문구도 언어 전환에 맞춰 갱신
     }
@@ -13795,7 +13809,7 @@
       void rankBadge.offsetWidth;
       rankBadge.classList.add('show');
       const pt = Math.max(1, maxTierThisGame);
-      overPlanetName.textContent = gameTierName(pt);
+      overPlanetName.textContent = tierName(pt);   // v4.12.14: 게임오버 카드 KO 한글 복원
       drawOverPlanet(pt);
       overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
       armed = false;
@@ -16873,7 +16887,7 @@
       if (need <= 0) return t('overGoalMaxReady');
       return tf('overGoalMax', Math.max(1, need));
     }
-    const target = gameTierName(pt + 1), cur = gameTierName(pt);   // v4.12.12: 게임오버 목표 문구 — KO 도 영어 행성 이름
+    const target = tierName(pt + 1), cur = tierName(pt);   // v4.12.14: 게임오버 목표 문구 KO 한글 행성 이름 복원
     let have = 0;
     for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === pt) have++;
     const need = 2 - have;
