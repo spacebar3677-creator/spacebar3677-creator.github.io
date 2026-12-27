@@ -4487,7 +4487,17 @@
               ③ 터치 잠금 캡처 블로커에서 pointerup 제외(해제 신호는 통과 · 보드 핸들러의 잠금 검사가 드롭 무시)
               ④ frame() try/catch 방어(루프 중단 0 · 3연속 예외 시 히트스톱/펀치 강제 해제) · step() 유령 잠금/세션 안전망 · info() 진단 확장
               · 버전 4.12.17 / 41217 */
-  const GAME_VERSION = '4.12.17';
+  /* v4.12.18: ① 일반(Classic) 모드 동반 폭파 제거 — "태양 등장 전에 ... 주변에서 합체될 때 폭파되는 현상" ·
+                 "행성이 합쳐서 그다음 크기 행성으로 진화해야 되는데, 폭파해서 사라져 버리니까 게임이 계속 맴돌잖아."
+                 → pickShockwaveBreak() 전면 비활성화(모든 모드 null) — 같은 등급 합체 시 붙어 있던 더 큰 행성이 충격파(BREAK!)로 폭파되던 규칙 제거
+                 → superSunUpgrade() 의 20% 토성(8)×2 → 태양(10) 스킵 대진화 제거(모든 모드) — 토성 2개는 항상 정상 진화 목성(9), 태양은 목성×2·토성×3 정상 진화로만
+                 → tidalRule() 조석 파괴 전면 비활성화 — 토성·목성에 닿은 소행성(1)이 0.14초 뒤 예고 없이 삭제되던 규칙 제거 (정상 합체 방해 방지)
+                 → 의도된 SUN+SUN 초신성 → 은하 흡입 → COSMO 보너스 · 중성자별 0.3% 전폭 → 태양 1개 · 블랙홀 드롭 아이템 · 첫 태양 SOLAR NOVA 는 그대로 유지
+              ② 지구(6) 이상 행성 크기 25% 축소 — "태양 등장 전에 지구부터 지구급, 그리고 그 이상의 행성들이 크기가 조금 너무 큰 것 같아"
+                 → TIERS: 금성 40→34(경계 조율) · 지구 48→36 · 해왕성 56→42 · 토성 65→49 · 목성 74→56 · 태양 85→64 (24~25% 축소 · 단조 증가 32<34<36<42<49<56<64)
+                 → 물리 b.r · 스프라이트(buildSprites R = TIERS.r*SU) · drawBody(b.r*K) · 이펙트 전부 b.r 기준 1:1 그대로
+              · 버전 4.12.18 / 41218 */
+  const GAME_VERSION = '4.12.18';
 
   /* =====================================================================
      Helpers
@@ -4521,20 +4531,21 @@
      → 4 화성(벽돌 레드-코랄, 6,779km) → 5 금성(레몬-허니, 12,104km) → 6 지구(오션블루+에메랄드, 12,742km)
      → 7 해왕성(딥 코발트-시안, 49,244km) → 8 토성(크림-카라멜, 116,460km)
      → 9 목성(테라코타-버건디, 139,820km) → 10 태양(백열 황금, 1,392,700km).
-     물리 반지름 r 슬롯(32 < 40 < 48)은 단계와 함께 커지도록 그대로 맞춘다. */
+     물리 반지름 r 슬롯은 단계와 함께 엄격히 증가한다 — v4.12.18: 15 < 20 < 26 < 32 < 34 < 36 < 42 < 49 < 56 < 64 (물리·스프라이트·drawBody 모두 b.r 1:1). */
   const TIERS = [null,
     { name: '소행성', r: 15, glow: '#9d8cff', c1: '#8f92ba', c2: '#444368', c3: '#1d1b30', dust: '#b3aaff' }, // 1
     { name: '달',     r: 20, glow: '#fff6dc', c1: '#fffef6', c2: '#ebe4d2', c3: '#a59b88', dust: '#fff6e0' }, // 2 3,474km
     { name: '수성',   r: 26, glow: '#8cc8ff', c1: '#c2d7f2', c2: '#7a95bf', c3: '#43577e', dust: '#b5d5ff' }, // 3 4,879km
     { name: '화성',   r: 32, glow: '#ff7e5c', c1: '#ffab8c', c2: '#e64832', c3: '#7e1c14', dust: '#ffa07f' }, // 4 6,779km
-    { name: '금성',   r: 40, glow: '#ffd84a', c1: '#fffbb0', c2: '#ffbe2a', c3: '#e6820e', dust: '#ffee8e' }, // 5 12,104km
-    { name: '지구',   r: 48, glow: '#5fd8ff', c1: '#9ee8ff', c2: '#2478e6', c3: '#0a2a74', dust: '#8fe3ff' }, // 6 12,742km
-    { name: '해왕성', r: 56, glow: '#3fe8ff', c1: '#7aa2ff', c2: '#1d47d6', c3: '#0b1472', dust: '#7be8ff' },
+    /* v4.12.18: 지구(6) 이상 25% 축소 — 크기 밸런스. 경계 등급 금성(5)만 40→34 로 소폭 조율해 엄격 단조 증가 유지 (32 < 34 < 36) */
+    { name: '금성',   r: 34, glow: '#ffd84a', c1: '#fffbb0', c2: '#ffbe2a', c3: '#e6820e', dust: '#ffee8e' }, // 5 12,104km (v4.12.18: 40→34 · 경계 조율)
+    { name: '지구',   r: 36, glow: '#5fd8ff', c1: '#9ee8ff', c2: '#2478e6', c3: '#0a2a74', dust: '#8fe3ff' }, // 6 12,742km (v4.12.18: 48→36 · -25.0%)
+    { name: '해왕성', r: 42, glow: '#3fe8ff', c1: '#7aa2ff', c2: '#1d47d6', c3: '#0b1472', dust: '#7be8ff' }, // 7 (v4.12.18: 56→42 · -25.0%)
     /* v4.9.2: 토성 r=65는 순수 구체(원) 반지름 — 고리(1.5R)는 시각 전용.
        충돌·벽·바닥·데드라인·근접 판정 전부 이 구체 r만 쓴다(고리 너비 미포함). */
-    { name: '토성',   r: 65, glow: '#ffd07a', c1: '#f4dca4', c2: '#ae7835', c3: '#5e3a12', dust: '#ffe3a8' },
-    { name: '목성',   r: 74, glow: '#ff9c78', c1: '#ffe0d2', c2: '#c46e66', c3: '#7a2c3a', dust: '#ffc09e' },
-    { name: '태양',   r: 85, glow: '#ffb02e', c1: '#fffde6', c2: '#ffc01c', c3: '#e05400', dust: '#ffd166' }
+    { name: '토성',   r: 49, glow: '#ffd07a', c1: '#f4dca4', c2: '#ae7835', c3: '#5e3a12', dust: '#ffe3a8' }, // 8 (v4.12.18: 65→49 · -24.6%)
+    { name: '목성',   r: 56, glow: '#ff9c78', c1: '#ffe0d2', c2: '#c46e66', c3: '#7a2c3a', dust: '#ffc09e' }, // 9 (v4.12.18: 74→56 · -24.3%)
+    { name: '태양',   r: 64, glow: '#ffb02e', c1: '#fffde6', c2: '#ffc01c', c3: '#e05400', dust: '#ffd166' }  // 10 (v4.12.18: 85→64 · -24.7% · 목성 56 < 태양 64)
   ];
   const SPR_K = 1.75;
   /* v4.8: 실제 크기 순서에 맞춘 합체 점수 상승 곡선 — 결과 행성 단계(2=달 … 10=태양):
@@ -10453,7 +10464,7 @@
      Body factory & drop tier picker
      ===================================================================== */
   /* v4.12.1: 태양 모드(태양 등장 후) 드랍·합체 행성은 반지름 50% — 물리 충돌·합체·렌더가 모두 같은 b.r 사용.
-     태양(10)은 언제나 원래 크기(r 85) 유지, 기본 모드 복귀 후에는 다시 100% 크기. */
+     태양(10)은 언제나 원래 크기(TIERS[10].r — v4.12.18: 85→64) 유지, 기본 모드 복귀 후에는 다시 100% 크기. */
   const SUN_DROP_SCALE = 0.5;
   function sunDropScaleFor(tier) { return (solarDropMode && tier >= 1 && tier <= 9) ? SUN_DROP_SCALE : 1; }
 
@@ -10562,19 +10573,9 @@
   const TIDAL_SUN_COLORS = ['#ffffff', '#fff6c2', '#ffe066', '#ffd166', '#ffb02e', '#ff9f1c', '#ff7a1a'];
 
   function tidalRule(s, b) {
-    /* s = 파괴 대상 후보(tier 1|2), b = 거대 행성(tier 8|9|10) → 파괴 방식 1(tier 8~9) | 2(태양) | 0 */
-    if (b.tier >= 10) {
-      if (s.tier > 2) return 0;
-      const rr = s.r + b.r + TIDE_SUN_PAD;
-      const dx = b.x - s.x, dy = b.y - s.y;
-      return (dx * dx + dy * dy <= rr * rr) ? 2 : 0;
-    }
-    if (b.tier >= TIDE_TIER_MIN) {
-      if (s.tier !== 1) return 0;
-      const rr = s.r + b.r + TIDE_SKIN;
-      const dx = b.x - s.x, dy = b.y - s.y;
-      return (dx * dx + dy * dy <= rr * rr) ? 1 : 0;
-    }
+    /* v4.12.18: [전면 비활성화] 조석 파괴(Tidal Disruption) 제거 — 모든 모드.
+       v4.9.4: 토성·목성(8·9)에 닿은 소행성(1), 태양(10) 근처의 소행성·달(1~2)이 0.14초 반짝임 뒤 예고 없이 빛가루로 삭제되던 규칙.
+       정상 합체 진화(같은 등급 합체)를 방해하고 주변 행성을 자동으로 지워 버리므로 어떤 대상도 반환하지 않는다. */
     return 0;
   }
 
@@ -10666,31 +10667,17 @@
      ===================================================================== */
   const BREAK_DUST_COLORS = ['#ffffff', '#fff3b0', '#ffe066', '#ffd166', '#ff9f1c', '#ff7be0', '#8ff4ff'];
 
-  /* 충격파 파괴 대상 선정 — 접촉(<= +12px)한 더 큰 행성 중 가장 가까운 1개 (없으면 null) */
+  /* v4.12.18: [전면 비활성화] 충격파 동반 파괴(SHOCKWAVE BREAK · BREAK!) 제거 —
+     v4.9.5 에서 지구급 이상(pairTier >= 6) 같은 등급 2개 합체 시 접촉한 더 큰 행성 1개를 충격파로 폭파하던 규칙.
+     v4.12.15 에서 태양 모드(solarDropMode)만 막았으나, 일반(Classic) 모드에서도
+       "태양 등장 전에 ... 합체가 아니라 주변에서 합체될 때 폭파되는 현상" /
+       "행성이 합쳐서 그다음 크기 행성으로 진화해야 되는데, 폭파해서 사라져 버리니까 게임이 계속 맴돌잖아"
+     로 신고돼 모든 모드에서 대상을 반환하지 않는다 (Classic · 3s Rush · 태양 모드).
+     → 같은 등급 2개 합체는 언제나 정상 다음 등급 1개 생성 (+ 근처의 다른 행성은 그대로 유지).
+     · 의도된 규칙 유지: SUN+SUN 초신성 → 은하 흡입 → COSMO 보너스 · 중성자별 0.3% 전폭 → 태양 1개 ·
+       블랙홀 드롭 아이템 · 첫 태양 등장 SOLAR NOVA 전폭 (trySolarNova 는 그대로) */
   function pickShockwaveBreak(a, b, pairTier, excludeBody) {
-    if (pairTier < BREAK_MIN_TIER || pairTier >= 10) return null;
-    /* 안전 가드: 태양 2개 초신성 빛모임/거대 블랙홀 시퀀스 중에는 중복 파괴 방지 */
-    if (supernovaSeq || supernovaLock || giantHole) return null;
-    /* 태양 2개가 완성되는 순간(초신성 대폭발 우선)에는 파괴하지 않는다 */
-    if (aliveSunCount() >= 2) return null;
-    /* v4.12.15: 태양 모드(태양 1개 등장 후)에서는 충격파 동반 파괴를 끈다 — 지구 2개 합체(→해왕성) 옆의 해왕성처럼
-       같은 등급으로 키우던 더 큰 행성이 BREAK! 로 폭파되어 정상 합체가 계속 막히던 문제.
-       태양 모드의 모든 같은 등급 행성 합체는 100% 정상 진화한다 (의도된 2번째 태양 = 슈퍼노바만 유지) */
-    if (solarDropMode) return null;
-    let best = null, bestGap = Infinity;
-    for (let i = 0; i < bodies.length; i++) {
-      const t = bodies[i];
-      if (t.dead || t.absorbed || t === a || t === b || t === excludeBody) continue;
-      if (t.tier <= pairTier) continue;          // 자기보다 더 큰 행성만
-      if (t.tier >= 10) continue;                // v4.12.0: 태양(10)은 충격파 동반 파괴 대상 아님 — 태양 모드에서 2번째 태양을 키우는 동선 보호
-      let gap = Infinity;
-      const ga = Math.hypot(t.x - a.x, t.y - a.y) - (a.r + t.r);
-      if (ga <= BREAK_TOUCH_PAD && ga < gap) gap = ga;
-      const gb = Math.hypot(t.x - b.x, t.y - b.y) - (b.r + t.r);
-      if (gb <= BREAK_TOUCH_PAD && gb < gap) gap = gb;
-      if (gap < bestGap) { bestGap = gap; best = t; }
-    }
-    return best;
+    return null;   // v4.12.18: 모든 모드에서 동반 폭파 0
   }
 
   /* 반짝이는 파편/빛가루 대량 폭발 (파괴된 행성의 dust + 화이트/골드/핑크/시안) */
@@ -11134,10 +11121,10 @@
      ===================================================================== */
   function superSunUpgrade(tier, nt) {
     if (tier !== 8 && tier !== 9) return { nt: nt, super: false };
-    /* v4.12.15: 태양 모드(태양 1개) 에서는 토성(8) 2개 합체의 20% 확률 대진화(→태양)를 끈다 — 토성 2개는 반드시 정상 진화(목성 9)로
-       합체되어야 다음 단계(목성 2개 → 2번째 태양 = 의도된 슈퍼노바/은하 흡입)가 가능. 목성(9) 2개 → 태양(10) 경로는 그대로 */
-    if (solarDropMode && tier === 8 && nt < 10) return { nt: nt, super: false };
-    if (Math.random() < SUPER_SUN_CHANCE) return { nt: 10, super: true };
+    /* v4.12.18: [전면] 20% 확률 토성(8) 2개 → 태양(10) 스킵 대진화(SUPER_SUN_CHANCE) 제거 — 모든 모드.
+       v4.12.15 에서 태양 모드만 막았지만 일반 모드에서도 토성 2개가 20% 확률로 목성(9)을 건너뛰어 태양이 되며
+       SOLAR NOVA 전폭까지 유발해 정상 진화를 방해했다. 이제 태양(10)은 오직 정상 진화(목성 9×2 → 10) ·
+       트리플 +2(토성 8×3 → 10) 에서만 태어난다 (super:true 는 nt >= 10 정상 태양 탄생 연출 전용). */
     if (nt >= 10) return { nt: 10, super: true };
     return { nt: nt, super: false };
   }
@@ -11421,7 +11408,7 @@
           /* 돌진 후반까지 충돌점에 버티는 방해 행성(tier 1~9)은 충돌 파열로 제거 — 태양은 100% 정면 충돌한다 */
           if (pushed && sq.dragT > 0.55 && o.tier < 10) {
             const ddx = o.x - midX, ddy = o.y - midY;
-            if (Math.hypot(ddx, ddy) < (A ? A.r : 85) + o.r * 0.9) {
+            if (Math.hypot(ddx, ddy) < (A ? A.r : TIERS[10].r) + o.r * 0.9) {   // v4.12.18: 태양 반지름 하드코딩 85 제거 → TIERS[10].r
               o.dead = true;
               dropGraceOf(o);
               clearedBlocker = true;
