@@ -3820,7 +3820,7 @@
       <span class="coin-chip notranslate" id="coinChip" title="스타 코인" translate="no"><span class="star" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.4c.6 0 1.1.3 1.3.9l2.3 4.7 5.2.7c1.3.2 1.8 1.8.9 2.7l-3.8 3.6.9 5.2c.2 1.3-1.1 2.3-2.3 1.6L12 19.2l-4.5 2.6c-1.2.7-2.5-.3-2.3-1.6l.9-5.2-3.8-3.6c-.9-.9-.4-2.5.9-2.7l5.2-.7 2.3-4.7c.2-.6.7-.9 1.3-.9Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.9 8.6c.7-1.4 1.7-2.4 3-3" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="coinVal">0</span></span>
       <button class="mode-chip" id="btnMode" type="button" aria-label="모드 전환: 클래식 ↔ 3초 챌린지" title="Classic ↔ 3s Rush" aria-pressed="false">
         <svg class="chip-ico" viewBox="0 0 24 24" fill="none" stroke="#fffbe0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.2 8.6h13.2"/><path d="M13.4 4.9 17.6 8.6l-4.2 3.7"/><path d="M19.8 15.4H6.6"/><path d="M10.6 11.7 6.4 15.4l4.2 3.7"/></svg>
-        <span class="mode-lbl" id="modeBadge">클래식</span>
+        <span class="mode-lbl" id="modeBadge">CLASSIC</span>
       </button>
     </div>
     <div id="feverGauge" aria-hidden="true" translate="no"><span class="fg-lbl" id="feverLbl">FEVER</span><span class="fg-track"><span class="fg-fill" id="feverFill"></span></span><span class="fg-pct" id="feverPct">0%</span></div>
@@ -3838,12 +3838,12 @@
 
   <section id="stage" aria-label="코스모 드롭 게임 화면">
     <canvas id="cv"></canvas>
-    <div id="hint">좌우로 움직여 손을 떼면 드롭!</div>
+    <div id="hint">DRAG & RELEASE TO DROP!</div>
     <!-- v4.9.4: 거대 블랙홀 10.0초 카운트다운 크레파스 배지 -->
     <div id="ghHud" class="gh-hud notranslate" aria-hidden="true" translate="no"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><ellipse cx="14" cy="14" rx="12.4" ry="5.2" fill="none" stroke="#ffd166" stroke-width="2.6" transform="rotate(-18 14 14)"/><circle cx="14" cy="14" r="6.2" fill="#0a0420" stroke="#17102b" stroke-width="2.6"/><path d="M8.8 12.2c1.4-2.2 4.2-3.1 6.8-2.4" stroke="#b388ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="ghSec">10.0s</span></div>
-    <div id="feverBadge" aria-hidden="true"><span id="feverBadgeTxt">피버! 2배</span><span class="fb-sec" id="feverSec">15.0s</span></div>
+    <div id="feverBadge" aria-hidden="true"><span id="feverBadgeTxt">FEVER! x2</span><span class="fb-sec" id="feverSec">15.0s</span></div>
     <!-- v4.12.1: ☀️ 태양 모드 배지 — 태양이 있는 동안 지구급(50%) 드랍 -->
-    <div id="sunModeBadge" class="notranslate" translate="no" aria-hidden="true"><svg class="smb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.2" fill="#ffd166" stroke="#17102b" stroke-width="2"/><g stroke="#ff8a1c" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M19.2 4.8l-1.8 1.8M6.6 17.4l-1.8 1.8"/></g></svg><span id="sunModeTxt" data-i18n="sunDropBadge">태양 모드 · 지구급 50%</span></div>
+    <div id="sunModeBadge" class="notranslate" translate="no" aria-hidden="true"><svg class="smb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.2" fill="#ffd166" stroke="#17102b" stroke-width="2"/><g stroke="#ff8a1c" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M19.2 4.8l-1.8 1.8M6.6 17.4l-1.8 1.8"/></g></svg><span id="sunModeTxt" data-i18n="sunDropBadge">SOLAR MODE · EARTH 50%</span></div>
     <div class="over-card" id="overCard" aria-hidden="true">
       <div class="over-inner">
         <div class="over-title notranslate" id="overTitle" data-text="GAME OVER" translate="no">GAME OVER</div>
@@ -3851,8 +3851,8 @@
           <div class="over-score notranslate" id="overScore" translate="no">0</div>
           <div class="rank-badge" id="rankBadge"><span class="rk-lbl">RANK</span><span id="rankVal">C</span></div>
         </div>
-        <div class="record-badge" id="recordBadge">신기록!</div>
-        <div class="over-short" id="overShort">한 끗 차이!</div>
+        <div class="record-badge" id="recordBadge">NEW RECORD!</div>
+        <div class="over-short" id="overShort">JUST 1 STEP SHORT!</div>
         <div class="over-gap" id="overGap"></div>
         <div class="over-goal" id="overGoal"></div>
         <div class="vs-result" id="vsResult" hidden>
@@ -3861,22 +3861,22 @@
         </div>
         <button class="global-badge" id="globalBadge" type="button" hidden></button>
         <div class="over-row">
-          <span class="k" id="overPlanetLbl">최고 행성</span>
+          <span class="k" id="overPlanetLbl">BEST PLANET</span>
           <canvas id="overPlanet" aria-label="최고 도달 행성"></canvas>
-          <span class="over-planet-name" id="overPlanetName">소행성</span>
+          <span class="over-planet-name" id="overPlanetName">Asteroid</span>
         </div>
         <div class="over-stats" id="overStats"></div>
         <div class="over-actions">
-          <button class="ad-btn" id="btnContinue" type="button">광고 보고 이어하기 (데모)</button>
-          <button class="retry-btn big" id="btnRetry" type="button">다시 도전</button>
+          <button class="ad-btn" id="btnContinue" type="button">Watch ad to continue (demo)</button>
+          <button class="retry-btn big" id="btnRetry" type="button">PLAY AGAIN</button>
           <div class="vs-actions" id="vsActions" hidden>
             <button class="vs-act-btn rematch" id="btnVsRematch" type="button" data-i18n="vsRematch">⚔ 재대결</button>
             <button class="vs-act-btn other" id="btnVsOther" type="button" data-i18n="vsOther">🌍 다른 나라 도전</button>
           </div>
-          <button class="share-btn" id="btnShare" type="button">도전장 복사</button>
+          <button class="share-btn" id="btnShare" type="button">COPY CHALLENGE</button>
         </div>
         <div class="share-fallback" id="shareFallback" hidden>
-          <div class="sf-hint" id="shareFallbackHint">👇 길게 눌러 전체 선택 → 복사</div>
+          <div class="sf-hint" id="shareFallbackHint">👇 Press and hold the text to select & copy</div>
           <div class="sf-text" id="shareFallbackText" tabindex="0"></div>
         </div>
       </div>
@@ -3885,20 +3885,20 @@
 
   <section id="evo" aria-label="행성 진화 트리">
     <div id="evoTrack"></div>
-    <div id="evoTag">달</div>
+    <div id="evoTag">Moon</div>
   </section>
 
   <footer id="tools">
     <button class="tool-btn" id="btnShake" type="button">
       <span class="ico" aria-hidden="true">
         <svg class="svg-ico ic-shake" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7.4 10.4c-2.3 3.3-2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><path d="M24.6 10.4c2.3 3.3 2.3 7.9 0 11.2" stroke="#fff6e0" stroke-width="3.2"/><circle cx="16" cy="16" r="7.3" fill="#fff6e0" stroke="#1b1035" stroke-width="2.7"/><circle cx="13.4" cy="15.2" r="1.2" fill="#1b1035"/><circle cx="18.6" cy="15.2" r="1.2" fill="#1b1035"/><path d="M14 18.3c1.2 1.2 2.8 1.2 4 0" stroke="#1b1035" stroke-width="1.9"/><path d="M11.2 12.8c.9-1.4 2.3-2.4 3.9-2.8" stroke="rgba(255,255,255,.9)" stroke-width="1.7"/></svg>
-      </span><span id="lblShake">중력 흔들기</span><span class="charge" id="chgShake">×1</span>
+      </span><span id="lblShake">SHAKE</span><span class="charge" id="chgShake">×1</span>
     </button>
     <button class="tool-btn" id="btnHole" type="button" aria-pressed="false" title="드롭형 블랙홀: 누른 뒤 원하는 위치에 떨어뜨리세요">
       <span class="ico" aria-hidden="true" id="icoHole">
         <svg class="svg-ico ic-hole" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="16" cy="16" rx="12.2" ry="5.4" transform="rotate(-24 16 16)" fill="#ffd84d" stroke="#1b1035" stroke-width="2.7"/><circle cx="16" cy="16" r="6.4" fill="#1b1035" stroke="#1b1035" stroke-width="1.6"/><circle cx="13.7" cy="13.7" r="1.5" fill="#fff6e0"/><circle cx="18.2" cy="18.4" r="0.9" fill="#fff6e0" opacity=".8"/><path d="M25.4 7.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" fill="#fff6e0" stroke="#1b1035" stroke-width="1.2"/></svg>
         <svg class="svg-ico ic-swirl" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#1b1035" stroke-width="3.4"/><path d="M16 16a3.2 3.2 0 0 1 3.2 3.2 5.8 5.8 0 0 1-5.8 5.8 8.4 8.4 0 0 1-8.4-8.4A11 11 0 0 1 16 5.6a11 11 0 0 1 11 11" stroke="#fff6e0" stroke-width="1.6"/></svg>
-      </span><span id="lblHole">블랙홀 드롭</span><span class="charge" id="chgHole">×1</span>
+      </span><span id="lblHole">BLACK HOLE</span><span class="charge" id="chgHole">×1</span>
     </button>
   </footer>
 
@@ -4031,11 +4031,11 @@
 
   <div class="modal center" id="adModal" aria-hidden="true">
     <div class="ad-card" role="dialog" aria-label="보상형 광고 데모">
-      <span class="ad-label" id="adLabel">데모 · 출시 시 AdMob 연동 슬롯</span>
-      <div class="ad-title" id="adTitle">🎬 광고 보고 이어하기 (데모)</div>
-      <div class="ad-desc" id="adDesc">3초 카운트다운 뒤 보상이 지급됩니다</div>
+      <span class="ad-label" id="adLabel">Demo · AdMob slot for launch</span>
+      <div class="ad-title" id="adTitle">🎬 Watch ad to continue (demo)</div>
+      <div class="ad-desc" id="adDesc">Reward is granted after the 3-second countdown</div>
       <div class="ad-ring"><span id="adCount">3</span></div>
-      <button class="ad-cancel" id="adCancel" type="button">건너뛰기 (보상 없음)</button>
+      <button class="ad-cancel" id="adCancel" type="button">Skip (no reward)</button>
     </div>
   </div>
 
@@ -4221,8 +4221,8 @@
 
     <div class="slot-cab-top">
       <div class="slot-title-wrap"><span class="slot-spark s1" aria-hidden="true"></span><span class="slot-spark s2" aria-hidden="true"></span><div class="slot-title" id="slotTitle" data-i18n="slotTitle" data-text="COSMO">COSMO</div><span class="slot-spark s3" aria-hidden="true"></span></div>
-      <div class="slot-sub" id="slotSub" data-i18n="slotSub">행성 3개를 맞춰라!</div>
-      <div class="slot-marquee" id="slotMarquee" data-i18n="slotMarquee">3개 통일 ×1~×10 · 최대 +100,000</div>
+      <div class="slot-sub" id="slotSub" data-i18n="slotSub">MATCH 3 PLANETS!</div>
+      <div class="slot-marquee" id="slotMarquee" data-i18n="slotMarquee">3-MATCH ×1~×10 · MAX +100,000</div>
     </div>
 
     <div class="slot-paytable" id="slotPaytable" aria-label="배율표"></div>
@@ -4281,7 +4281,7 @@
 
     <div class="slot-deck" id="slotDeck">
       <span class="slot-deck-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="slot-hint" id="slotHint" data-i18n="slotSkip">탭하여 스킵</span>
+      <span class="slot-hint" id="slotHint" data-i18n="slotSkip">TAP TO SKIP</span>
     </div>
   </div>
   <canvas id="slotFxCanvas" class="slot-fx-cv" aria-hidden="true"></canvas>
@@ -4366,7 +4366,12 @@
              · 글자별 부들부들: 고주파 지터(±2~3.2 CSS px) · ±3° 미세 틸트 · 개별 부풀기 · 중력 파동 · 전체 호흡/흔들림 · 등장 탄성 팝(오버슈트 바운스)
              · 흔들리는 최대 진폭에서도 좌우 잘림 0px (화면 폭 98.5% 안전 클램프) · 블랙홀 지평선·광자 링·강착원반 안 가림 · Play Console 건드리지 않음
              · 버전 4.12.11 / 41211 */
-  const GAME_VERSION = '4.12.11';
+  /* v4.12.12: ① 'HYPERNOVA!' 단독 초대형 타이틀 — 두 번째 줄 '슈퍼 블랙홀!' / 'SUPER BLACK HOLE!' 완전 제거 · 가로 ~94~96%W + 세로 스트레치 ×1.28
+               · 빈 상단 하늘 중앙(0.238H) 배치 · 3D 크레파스 테마 + 글자별 부들부들 중력 진동 100% 유지 (블랙홀 가림 0 · 좌우 잘림 0px)
+             ② KO 모드 게임 플레이 화면 안 한글 0건 — 시작 팝업 "행성 낙하!" + 5인 합창 음성만 예외
+               · 보드·캔버스 팝업·배너·모드 배지·HUD·게임오버·보너스 게임·토스트 전부 영어 아케이드 문구 (타이틀·설정·상점·랭킹 등 플레이 밖 UI 는 KO 유지)
+             · 버전 4.12.12 / 41212 */
+  const GAME_VERSION = '4.12.12';
 
   /* =====================================================================
      Helpers
@@ -4752,61 +4757,60 @@
     ko: {
       modeClassic: '클래식',
       modeRush: '3초 챌린지',
-      hint: '좌우로 움직여 손을 떼면 드롭!',
-      hintRush: '3초 안에 떨어뜨려! 0초면 자동 낙하',
+      hint: 'DRAG & RELEASE TO DROP!',
+      hintRush: 'DROP WITHIN 3s! AUTO-DROP AT 0',
       overTitle: 'GAME OVER',
       titlePlay: 'PLAY!',
-      record: '신기록!',
-      overPlanetLbl: '최고 행성',
-      retry: '다시 도전',
-      continueAd: '광고 보고 이어하기 (데모)',
-      continueFree: '패스: 광고 없이 이어하기',
-      statLine: function (m, tot) { return '이번 판 합체 ' + m + '회 · 누적 ' + tot + '회'; },
-      shake: '중력 흔들기',
-      hole: '블랙홀 드롭',
-      holeArmed: '장착됨 · 취소 가능',
-      bannerAppear: function (n) { return n + ' 등장!'; },
+      record: 'NEW RECORD!',
+      overPlanetLbl: 'BEST PLANET',
+      retry: 'PLAY AGAIN',
+      continueAd: 'Watch ad to continue (demo)',
+      continueFree: 'Pass: continue without ads',
+      statLine: function (m, tot) { return 'MERGES ' + m + ' · TOTAL ' + tot; },
+      shake: 'SHAKE',
+      hole: 'BLACK HOLE',
+      holeArmed: 'ARMED · TAP CANCEL',
+      bannerAppear: function (n) { return n + ' appears!'; },
       supernova: 'SUPERNOVA!',
-      toolCharge: '유틸 충전!',
-      shakePop: '중력 흔들기!',
-      armedPop: '블랙홀 장착! 원하는 곳에 드롭!',
-      cancelPop: '장착 취소',
-      absorbDone: '흡수 완료!',
-      absorbSum: function (n) { return '흡수 +' + n; },
-      holeDone: '블랙홀 정리 완성!',
-      danger: function (s) { return '위험! 데드라인 초과 ' + s + '초'; },
-      revivePop: '이어하기!',
-      chargePop: '충전 완료!',
-      holePlus: function (n) { return '블랙홀 +' + n + '!'; },
-      tripleJump: '트리플 점프!',
+      toolCharge: 'UTIL CHARGED!',
+      shakePop: 'GRAVITY SHAKE!',
+      armedPop: 'BLACK HOLE ARMED — DROP ANYWHERE!',
+      cancelPop: 'ARMED CANCELLED',
+      absorbDone: 'ABSORBED!',
+      absorbSum: function (n) { return 'ABSORBED +' + n; },
+      holeDone: 'BLACK HOLE CLEARED!',
+      danger: function (s) { return 'DANGER! OVER LINE ' + s + 's'; },
+      revivePop: 'CONTINUE!',
+      chargePop: 'CHARGED!',
+      holePlus: function (n) { return 'BLACK HOLE +' + n + '!'; },
+      tripleJump: 'TRIPLE JUMP!',
       triplePlus: '+2',
-      bigbang: '빅뱅! 올클리어!',
-      superSun: '태양 대진화!',
-      breakPop: function (s) { return '파괴! +' + s; },
-      shrinkPop: '중력 압축! -58%',
-      novaPop: '태양 폭발!',
-      burnPop: '태양 소멸!',
-      chainFusePop: function (n) { return '연쇄 융합!'; },   // v4.12.10: KO 합체 한글 행성 이름 제거 (EN 'CHAIN FUSION! '+n 유지)
-      supernovaBlast: '초신성 대폭발!',
-      superBhTitle: '슈퍼 블랙홀!',
+      bigbang: 'BIG BANG! ALL CLEAR!',
+      superSun: 'SUPER SUN!',
+      breakPop: function (s) { return 'BREAK! +' + s; },
+      shrinkPop: 'SOLAR SHRINK! -58%',
+      novaPop: 'SOLAR NOVA!',
+      burnPop: 'SOLAR BURN!',
+      chainFusePop: function (n) { return 'CHAIN FUSION!'; },
+      supernovaBlast: 'SUPERNOVA!',
       giantPop: 'BOOM!',
-      sunDropBadge: '태양 모드 · 지구급 50%',
+      sunDropBadge: 'SOLAR MODE · EARTH 50%',
       slotTitle: 'COSMO',
-      slotSub: '행성 3개를 맞춰라!',
-      slotSkip: '탭하여 스킵',
-      slotMarquee: '3개 통일 ×1~×10 · 최대 +100,000',
-      slotSubCosmoBonus: '코스모 보너스!',
-      slotSubPair: '2개 일치!',
-      slotSubCosmic: '별빛 보너스!',
-      slotSubTriple: function (name, mult) { return '코스모 보너스! ' + name + ' ×' + mult; },
-      slotCum: function (s) { return '누적 +' + s; },
-      slotTotal: function (s) { return '총 보너스 +' + s; },
-      baseModePop: '기본 모드!',
+      slotSub: 'MATCH 3 PLANETS!',
+      slotSkip: 'TAP TO SKIP',
+      slotMarquee: '3-MATCH ×1~×10 · MAX +100,000',
+      slotSubCosmoBonus: 'COSMO BONUS!',
+      slotSubPair: '2 IN A ROW!',
+      slotSubCosmic: 'STAR BONUS!',
+      slotSubTriple: function (name, mult) { return 'COSMO BONUS! ' + name + ' ×' + mult; },
+      slotCum: function (s) { return 'TOTAL +' + s; },
+      slotTotal: function (s) { return 'TOTAL BONUS +' + s; },
+      baseModePop: 'BASIC MODE!',
       startCheer: '행성 낙하!',
-      neutronTag: '0.3%! 중성자별',
-      neutronPop: '중성자별 전폭!',
-      neutronSunPop: '태양 탄생!',
-      timerUnit: '초',
+      neutronTag: '0.3%! NEUTRON STAR',
+      neutronPop: 'NEUTRON WIPE!',
+      neutronSunPop: 'SUN IS BORN!',
+      timerUnit: 's',
       secDaily: '📅 오늘의 미션',
       msn1: '머지 15회',
       msn1Sub: function (v) { return '진행 ' + v + ' / 15'; },
@@ -4815,7 +4819,7 @@
       msn3: '3초 챌린지 1판',
       msn3Sub: '3초 챌린지 모드에서 한 판 완료',
       msnDone: '완료!',
-      msnDoneToast: function (name, r) { return '일일 미션 완료 · ' + name + ' +⭐' + r; },
+      msnDoneToast: function (name, r) { return 'DAILY MISSION · ' + name + ' +⭐' + r; },
       shopTitle: '🛍️ 상점',
       secSkins: '🎨 테마 스킨',
       secPass: '🚫 광고 제거 패스',
@@ -4831,21 +4835,21 @@
       passOff: '체험 켜기',
       passOn: '체험 중 (끄기)',
       shopNote: '데모 모드: 실제 결제·광고 송출은 없습니다. 출시 시 AdMob·인앱결제 슬롯에 연결됩니다.',
-      adLabel: '데모 · 출시 시 AdMob 연동 슬롯',
-      adTitleRevive: '🎬 광고 보고 이어하기 (데모)',
-      adTitleShake: '🎬 광고 보고 충전 (데모) · 중력 흔들기',
-      adTitleHole: '🎬 광고 보고 충전 (데모) · 블랙홀',
-      adDesc: '3초 카운트다운이 끝나면 보상이 지급됩니다',
-      adCancel: '건너뛰기 (보상 없음)',
-      adGranted: '보상 지급 완료!',
-      adCancelled: '보상 없이 닫았어요',
-      toastWelcome: '웰컴 스타 코인 ⭐100 지급!',
+      adLabel: 'Demo · AdMob slot for launch',
+      adTitleRevive: '🎬 Watch ad to continue (demo)',
+      adTitleShake: '🎬 Watch ad to refill (demo) · Shake',
+      adTitleHole: '🎬 Watch ad to refill (demo) · Black hole',
+      adDesc: 'Reward is granted after the 3-second countdown',
+      adCancel: 'Skip (no reward)',
+      adGranted: 'Reward granted!',
+      adCancelled: 'Closed without reward',
+      toastWelcome: 'WELCOME! ⭐100 STAR COINS!',
       toastUnlocked: function (n) { return n + ' 해금!'; },
       toastApplied: function (n) { return n + ' 테마 적용!'; },
       toastNeedCoin: function (n) { return '코인이 부족해요 (⭐' + n + ' 더 필요)'; },
       toastPassOn: '광고 제거 패스 체험 ON · 실제 결제 없음',
       toastPassOff: '광고 제거 패스 체험 OFF',
-      toastPassSkip: '패스 혜택: 광고 없이 바로 지급!',
+      toastPassSkip: 'Pass perk: granted instantly without ads!',
       /* ---- native Android bridge (AdMob / Google Play Billing) ---- */
       passBuy: '광고 제거 구매',
       passOwned: '구매 완료 ✓',
@@ -4875,7 +4879,7 @@
       restoreNone: '복원할 구매 내역이 없어요.',
       restoreFailed: '구매 복원에 실패했어요. 잠시 후 다시 시도해 주세요.',
       restoreUnavailable: '지금은 구매 복원을 사용할 수 없어요.',
-      toastModeRush: '3초 챌린지: 3초 안에 떨어뜨리세요!',
+      toastModeRush: '3s RUSH: DROP WITHIN 3 SECONDS!',
       /* ---- v4: global ranking ---- */
       rankTitle: '월드 랭킹',
       rankBtn: '월드 랭킹',
@@ -4906,31 +4910,31 @@
       toastRankError: '등록에 실패했어요. 잠시 후 다시 시도해 주세요',
       toastRankBanned: '닉네임에 사용할 수 없는 단어가 있어요',
       toastRankOffline: '오프라인이에요. 나중에 다시 시도해 주세요',
-      globalRank: function (n) { return '글로벌 #' + n + '위!'; },
-      globalChecking: '글로벌 순위 확인 중…',
-      globalOffline: '오프라인 · 랭킹 미반영',
-      globalHint: '탭해서 랭킹에 등록',
+      globalRank: function (n) { return 'GLOBAL #' + n + '!'; },
+      globalChecking: 'Checking global rank…',
+      globalOffline: 'Offline · not ranked',
+      globalHint: 'Tap to enter the ranking',
       /* ---- v4.1: fever / share / bgm / country battle ---- */
-      feverBanner: '피버! 2배',
-      feverBadgeTxt: '피버! 2배',
+      feverBanner: 'FEVER! x2',
+      feverBadgeTxt: 'FEVER! x2',
       feverGaugeLbl: 'FEVER',
       /* ---- v4.11.0: GALAXY FEVER · 게임오버 목표 · PULSAR ---- */
-      overShort: '한 끗 차이!',
-      overGapBest: function (n) { return '최고 기록까지 ' + n + '점 부족!'; },
-      overGapNew: function (n) { return '신기록! +' + n + '점!'; },
-      overGapTie: '최고 기록과 동점!',
-      overGoal: function (target, cur, n) { return target + '까지 ' + cur + ' ' + n + '개 부족!'; },
-      overGoalReady: function (target, cur) { return target + '까지 ' + cur + ' 합체 직전!'; },
-      overGoalMax: function (n) { return '빅뱅까지 태양 ' + n + '개 부족!'; },
-      overGoalMaxReady: '태양 3개 빅뱅 직전!',
-      neutronArrival: '중성자별 출현!',
+      overShort: 'JUST 1 STEP SHORT!',
+      overGapBest: function (n) { return n + ' POINTS TO BEST!'; },
+      overGapNew: function (n) { return 'NEW RECORD! +' + n + ' PTS!'; },
+      overGapTie: 'TIED WITH BEST!',
+      overGoal: function (target, cur, n) { return n + ' MORE ' + cur + ' TO ' + target + '!'; },
+      overGoalReady: function (target, cur) { return 'MERGE READY FOR ' + target + '!'; },
+      overGoalMax: function (n) { return n + ' MORE SUNS TO BIG BANG!'; },
+      overGoalMaxReady: 'ONE MERGE FROM BIG BANG!',
+      neutronArrival: 'PULSAR!',
       toastBgmOn: '♪ 우주 전자비트 BGM ON',
       toastBgmOff: '♪ BGM OFF',
-      shareBtn: '도전장 복사',
-      toastShareCopied: '도전장 복사 완료! 친구에게 붙여넣어 보내보세요',
-      toastShareFail: '복사가 실패했어요. 길게 눌러 직접 복사해 주세요',
-      toastSharePick: '이 화면은 자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요',
-      shareFallbackHint: '👇 문구를 길게 눌러 전체 선택 → 복사',
+      shareBtn: 'COPY CHALLENGE',
+      toastShareCopied: 'Challenge copied! Paste it to a friend',
+      toastShareFail: "Couldn't copy — long-press to copy manually",
+      toastSharePick: "Copy isn't available here — press and hold the text below to copy",
+      shareFallbackHint: '👇 Press and hold the text to select & copy',
       bgmLabel: '우주 전자비트 BGM 켜기/끄기',
       rankTabCountry: '국가 대항전',
       countryPlayers: function (n) { return n + '명 참여'; },
@@ -4946,8 +4950,10 @@
       menuLang: '언어',
       menuMode: '게임 모드',
       menuRestart: '새 게임',
-      modeShortClassic: '클래식',
-      modeShortRush: '3초',
+      modeShortClassic: 'CLASSIC',
+      modeShortRush: '3s RUSH',
+      modePopClassic: 'CLASSIC MODE!',
+      modePopRush: '3s RUSH!',
       btnModeLabel: '모드 전환: 클래식 ↔ 3초 챌린지',
       nextLabel: '다음 행성',
       myRankLabel: '내 순위',
@@ -5031,7 +5037,6 @@
       burnPop: 'SOLAR BURN!',
       chainFusePop: function (n) { return 'CHAIN FUSION! ' + n; },
       supernovaBlast: 'SUPERNOVA!',
-      superBhTitle: 'SUPER BLACK HOLE!',
       giantPop: 'BOOM!',
       sunDropBadge: 'SUN MODE · EARTH+ 50%',
       slotTitle: 'COSMO',
@@ -5191,6 +5196,8 @@
       menuRestart: 'New Game',
       modeShortClassic: 'Classic',
       modeShortRush: '3s Rush',
+      modePopClassic: 'Classic',
+      modePopRush: '3s Rush',
       btnModeLabel: 'Switch mode: Classic ↔ 3s Rush',
       nextLabel: 'Next planet',
       myRankLabel: 'MY RANK',
@@ -5257,6 +5264,10 @@
   function tierName(tier) {
     const a = TIER_NAMES[lang] || TIER_NAMES.ko;
     return a[tier] || (TIERS[tier] ? TIERS[tier].name : '');
+  }
+  /* v4.12.12: 게임 플레이 화면 안에서는 KO 모드도 행성 이름을 영어로 — 타이틀·설정·상점·랭킹 등 플레이 밖 UI 는 tierName(KO) 그대로 */
+  function gameTierName(tier) {
+    return TIER_NAMES.en[tier] || (TIERS[tier] ? TIERS[tier].name : '');
   }
   /* v4.12.10: KO 모드에서는 행성 합체 시 행성 이름 텍스트 팝업("지구 등장!" · "연쇄 융합! 금성")을 띄우지 않는다 (EN은 기존 유지) */
   function koHidePlanetName() {
@@ -5365,9 +5376,9 @@
   }
 
   const MISSIONS = [
-    { key: 'm', goal: 15, reward: 40, nameKey: 'msn1', subKey: 'msn1Sub' },
-    { key: 'e', goal: 1, reward: 60, nameKey: 'msn2', subKey: 'msn2Sub' },
-    { key: 'c', goal: 1, reward: 30, nameKey: 'msn3', subKey: 'msn3Sub' }
+    { key: 'm', goal: 15, reward: 40, nameKey: 'msn1', subKey: 'msn1Sub', enName: 'MERGE 15' },
+    { key: 'e', goal: 1, reward: 60, nameKey: 'msn2', subKey: 'msn2Sub', enName: 'MAKE EARTH' },
+    { key: 'c', goal: 1, reward: 30, nameKey: 'msn3', subKey: 'msn3Sub', enName: '3s RUSH' }
   ];
 
   /* v3 runtime state */
@@ -5593,17 +5604,17 @@
   const GIANT_HOLE_R = 52;           // 거대 블랙홀 코어 반지름 (px, 아이템 블랙홀 26의 2배)
   const GIANT_HOLE_DISK = 205;       // 거대 나선 아크레시션 소용돌이 반경 (보드 폭 340의 대부분)
   const GIANT_HOLE_POP = 0.42;       // 종료 POP! 수축 시간
-  /* v4.12.11: 🌌 슈퍼 블랙홀 풀스크린 연출 (태양 2개 합체 → HYPERNOVA!) — 기존 GIANT_HOLE_DUR 1.8s 타이머 그대로
+  /* v4.12.12: 🌌 슈퍼 블랙홀 풀스크린 연출 (태양 2개 합체 → HYPERNOVA!) — 기존 GIANT_HOLE_DUR 1.8s 타이머 그대로
      · 전반부: 우리 은하 막대 나선 은하 — ~40° 황금 막대 코어 · 청백색 안개 나선팔(주팔 2 + 보조팔 2) · 분홍 H-II 매듭 · 별무리 380개 → 감겨 응축
      · 후반부: 살아있는 가르강튀아 — −18° 대각선 강착원반(도플러 비밍) · 상·하 앰버 렌즈 헤일로 · 얇은 아이보리 광자 링 · 흐르는 플라즈마 170개
-     · v4.12.11 살아있는 타이틀 — 'HYPERNOVA!' (화면 폭 ~93%) + '슈퍼 블랙홀!' (66%) / 'SUPER BLACK HOLE!' (80%) — Fredoka 700/Jua ·
-       잉크 외곽선(#17102b) + 3D 입체 잉크 드롭 섀도우 + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택·빛 쓸림·크레파스 질감
+     · v4.12.12 단독 초대형 타이틀 — 'HYPERNOVA!' 1줄만 (KO '슈퍼 블랙홀!' / EN 'SUPER BLACK HOLE!' 두 번째 줄 제거) · Fredoka 700 ·
+       가로 ~94~96%W + 세로 스트레치 ×1.28 · 빈 상단 하늘 중앙(0.238H) · 잉크 외곽선(#17102b) + 3D 입체 잉크 드롭 섀도우 + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택·빛 쓸림·크레파스 질감
        · 글자별 부들부들 고주파 지터 · ±3° 틸트 · 중력 파동 · 호흡 · 후광/이중 별폭발/4각 스파클 36개 */
   const SUPERBH_GALAXY_END = 0.95;     // 전반부 은하 → 후반부 블랙홀 전환 시작 (gh.t)
   const SUPERBH_SETTLE_T = 0.30;       // 은하 응축 → 사건의 지평선·강착원반 완성 시간
   const SUPERBH_TEXT_T = 1.10;         // 글자 등장 시작 (gh.t)
   const SUPERBH_TEXT_POP = 0.42;       // 글자 팝 오버슈트 시간
-  const SUPERBH_TEXT_W = 0.93;         // v4.12.11: 'HYPERNOVA!' 목표 폭 (잉크 외곽선 포함 · 92% → 93%)
+  const SUPERBH_TEXT_W = 0.96;         // v4.12.12: 'HYPERNOVA!' 단독 목표 폭 — 가로 ~94~96%W 꽉 차게 (98.5% 안전 클램프)
   const SUPERBH_ARM_COLORS = ['#9b5cff', '#5fe8ff', '#ffd166', '#ff5fd0'];
   const GIANT_ABSORB_PER_TIER = 250; // 흡수 보너스 = tier × 250
   const GIANT_AUTO_MIN = 0.35;       // 대기 행성 자동 드랍 간격 0.35~0.55초
@@ -8139,8 +8150,8 @@
       const el = document.createElement('div');
       el.className = 'evo-item';
       el.setAttribute('role', 'img');
-      el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + t + ' ' + tierName(t));
-      el.title = t + '. ' + tierName(t);
+      el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + t + ' ' + gameTierName(t));   // v4.12.12: 플레이 화면 행성 이름표 — KO 도 영어
+      el.title = t + '. ' + gameTierName(t);
       el.style.setProperty('--g', TIERS[t].glow);
       const c = document.createElement('canvas');
       el.appendChild(c);
@@ -8179,7 +8190,7 @@
     if (evoItems[cur - 1]) {
       const el = evoItems[cur - 1];
       const T = TIERS[cur];
-      evoTag.textContent = tierName(cur);
+      evoTag.textContent = gameTierName(cur);   // v4.12.12: 플레이 화면 행성 이름표 — KO 도 영어
       evoTag.style.display = 'block';
       /* v4.8: 카툰 스티커 말풍선 — 행성 글로우는 포인트 광택으로만, 글자는 잉크색 유지 */
       evoTag.style.setProperty('--evo-glow', T.glow);
@@ -8328,7 +8339,7 @@
     renderMissions();
     if (prev < def.goal && daily[key] >= def.goal) {
       addCoins(def.reward, true);
-      toast(tf('msnDoneToast', t(def.nameKey), def.reward));
+      toast(tf('msnDoneToast', lang === 'en' ? t(def.nameKey) : def.enName, def.reward));   // v4.12.12: 플레이 중 토스트 — KO 도 영어
       if (state === 'playing') addPopup(WORLD_W / 2, BANNER_Y, '⭐ +' + def.reward, '#ffe08a', 22, 1.3);
     }
   }
@@ -10136,10 +10147,8 @@
   function shareChallengeText() {
     const sc = fmt(score);
     const rk = cosmicRank(score).id;
-    if (lang === 'en') {
-      return 'The Fate of the Cosmos Is in Your Hands. ☀️➡️🕳️ I hit ' + sc + ' (' + rk + ') in COSMO DROP! Can you beat me?';
-    }
-    return '우주의 패권이 당신에게 걸려있다! ☀️➡️🕳️ 코스모 드롭 ' + sc + '점 (' + rk + ') 달성! 내 기록 깰 수 있어?';
+    /* v4.12.12: 게임오버 카드(플레이 화면 안)의 도전장 — KO 모드도 영어 아케이드 문구 */
+    return 'The Fate of the Cosmos Is in Your Hands. ☀️➡️🕳️ I hit ' + sc + ' (' + rk + ') in COSMO DROP! Can you beat me?';
   }
   function fallbackCopyText(text) {
     let ta = null;
@@ -10231,8 +10240,8 @@
     mode = m;
     updateModeUi();
     newGame();
-    addPopup(WORLD_W / 2, BANNER_Y, t(m === 'challenge' ? 'modeRush' : 'modeClassic'), '#9ff8ff', 22, 1.2);
-    toast(m === 'challenge' ? t('toastModeRush') : t('modeClassic'));
+    addPopup(WORLD_W / 2, BANNER_Y, t(m === 'challenge' ? 'modePopRush' : 'modePopClassic'), '#9ff8ff', 22, 1.2);   // v4.12.12: 플레이 중 모드 배너 — KO 도 영어 아케이드
+    toast(m === 'challenge' ? t('toastModeRush') : t('modePopClassic'));
   }
   function applyLang() {
     document.documentElement.lang = lang;
@@ -10266,13 +10275,13 @@
     if (nextWrap) { nextWrap.title = t('nextLabel'); nextWrap.setAttribute('aria-label', t('nextLabel')); }
     updateContinueBtn();
     evoItems.forEach(function (el, i) {
-      const nm = tierName(i + 1);
+      const nm = gameTierName(i + 1);
       el.setAttribute('aria-label', (lang === 'en' ? 'Tier ' : '단계 ') + (i + 1) + ' ' + nm);
       el.title = (i + 1) + '. ' + nm;
     });
     updateEvo();
     if (state === 'over') {
-      overPlanetName.textContent = tierName(Math.max(1, maxTierThisGame));
+      overPlanetName.textContent = gameTierName(Math.max(1, maxTierThisGame));
       overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
       updateOverGoalUi();   // v4.11.0: 게임오버 목표 문구도 언어 전환에 맞춰 갱신
     }
@@ -11741,7 +11750,7 @@
     if (slotResultEl) { slotResultEl.textContent = res.title; slotResultEl.className = 'slot-result show ' + res.type; }
     if (slotMultEl) { slotMultEl.textContent = res.type === 'jackpot' ? ('×' + res.mult) : ''; slotMultEl.className = 'slot-mult' + (res.type === 'jackpot' ? ' show' : ''); }
     /* v4.12.1: 3개 통일이면 헤더에 '지구 ×6!' / '태양 ×10!' 처럼 행성 이름 + 배율을 함께 보여 준다 */
-    if (slotSubEl) slotSubEl.textContent = res.type === 'jackpot' ? tf('slotSubTriple', tierName(res.tier), res.mult) : t(res.subKey);
+    if (slotSubEl) slotSubEl.textContent = res.type === 'jackpot' ? tf('slotSubTriple', gameTierName(res.tier), res.mult) : t(res.subKey);
     if (slotBonusTxtEl) slotBonusTxtEl.textContent = '+0';
     const mask = slotWinMask(sb.reels);
     for (let i = 0; i < 3; i++) {
@@ -13761,7 +13770,7 @@
       void rankBadge.offsetWidth;
       rankBadge.classList.add('show');
       const pt = Math.max(1, maxTierThisGame);
-      overPlanetName.textContent = tierName(pt);
+      overPlanetName.textContent = gameTierName(pt);
       drawOverPlanet(pt);
       overStats.textContent = tf('statLine', mergesThisGame, totalMerges);
       armed = false;
@@ -16291,23 +16300,28 @@
   }
 
   /* =====================================================================
-     v4.12.11: 🌌 슈퍼 블랙홀 풀스크린 연출 — 살아있는 우리 은하(막대 나선 은하) → 살아있는 가르강튀아 블랙홀 + 리뉴얼된 살아있는 타이틀
+  /* =====================================================================
+  /* =====================================================================
+  /* =====================================================================
+  /* =====================================================================
+     v4.12.12: 🌌 슈퍼 블랙홀 풀스크린 연출 — 살아있는 우리 은하(막대 나선 은하) → 살아있는 가르강튀아 블랙홀 + 'HYPERNOVA!' 단독 초대형 타이틀
        · 100% 절차적 Canvas (외부 이미지 0) — 저해상 가스 레이어(은하 0.6× · 원반 1/3×) → 풀해상 업스케일(가우시안풍 소프트 블러)
          + 풀해상 광자 링 · 플라즈마 흐름 입자 · 글자
        · 전반부 (0 ~ SUPERBH_GALAXY_END 0.95s): NASA 우리 은하 스타일 막대 나선 은하 —
          ~40° 기울어진 황금빛 막대 중심부(크림·골드 다중 래디얼 벌지) · 청백색 안개 나선팔(주팔 2 + 보조팔 2 · 부드러운 구름 퍼프 수백 개, 딱딱한 선 0)
-         · 분홍/코랄 H-II 별 형성 매듭 · 청백/화이트 별무리 420개 · 회전 가속하며 팔이 막대 중심으로 감겨 응축
+         · 분홍/코랄 H-II 별 형성 매듭 · 청백/화이트 별무리 380개 · 회전 가속하며 팔이 막대 중심으로 감겨 응축
        · 후반부 (0.95 ~ 1.25s 전환 → 1.8s): 살아있는 가르강튀아 블랙홀 —
          −18° 대각선 기울기 · 칠흑 사건의 지평선 + 면도날처럼 얇은 아이보리/화이트 광자 링 1줄
          · 부드러운 샴페인골드·앰버·번트오렌지 강착원반 가스 (도플러 비밍: 왼쪽 아래가 더 두껍고 눈부시게 밝음 · 양 끝 화면 밖까지 가늘어지며 소멸)
          · 상·하 중력 렌즈 앰버 헤일로(딱딱한 선 0) · 원반·아치를 따라 연속으로 휘도는 플라즈마 흐름 입자 170개 · 가스 밝기 숨 쉬는 명멸
-       · v4.12.11 타이틀 리뉴얼 — 밋밋한 갈색 뾰족 스탬프 제거, 'COSMO DROP' 로고와 한 몸인 크레파스 골드 입체 글씨 —
-         'HYPERNOVA!' (Fredoka 700 · 화면 폭 ~93%) + '슈퍼 블랙홀!' (Jua) / 'SUPER BLACK HOLE!' (Fredoka 700)
-         · 두꺼운 잉크 외곽선(#17102b) + 두꺼운 3D 입체 잉크 드롭 섀도우(금빛 옆면 4겹) + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택 하이라이트 + 미세 크레파스 질감 + 사선 빛 쓸림(shimmer)
-         · 글자별 부들부들 중력 진동 — 각 글자가 다른 위상으로 고주파 지터(±2~3.5px CSS) · ±3° 미세 틸트 · 개별 부풀기 + 글자 사이를 타고 흐르는 중력 파동
-         · 등장 탄성 팝(오버슈트 바운스) → 은은하게 숨 쉬는 호흡 + 전체 미세 흔들림 — 흔들리는 최대 진폭에서도 좌우 잘림 0px (화면 폭 98.5% 안전 클램프)
-         · 배경: 따뜻한 방사형 황금/앰버 후광 + 호흡하듯 맥동·미세 회전하는 이중 별폭발 + 튀어 오르는 4각 스파클/불티 36개 (딱딱한 단색 스탬프 0)
-         · 블랙홀 사건의 지평선(≈0.49H)·얇은 아이보리 광자 링·−18° 도플러 강착원반은 절대 가리지 않게 상단(0.13~0.33H)에 배치
+       · v4.12.12 타이틀 — 두 번째 줄('슈퍼 블랙홀!' / 'SUPER BLACK HOLE!') 완전 제거, 영문 'HYPERNOVA!' 1줄 단독 초대형 —
+         · 'COSMO DROP' 로고와 한 몸인 크레파스 골드 입체 글씨 — 두꺼운 잉크 외곽선(#17102b) + 두꺼운 3D 입체 잉크 드롭 섀도우(금빛 옆면 4겹)
+           + 크림→황금→앰버/용암 오렌지 그라데이션 + 광택 하이라이트 + 미세 크레파스 질감 + 사선 빛 쓸림(shimmer)
+         · 가로 폭 ~94~96%W (화면 폭 98.5% 안전 클램프 — 흔들림 피크·오버슈트에도 좌우 잘림 0px) + 글자 몸체 세로 스트레치 ×1.28 (SUPERBH_STRETCH_V) 로 시원하게 확대
+         · 글자별 부들부들 중력 진동 100% 유지 — 각 글자가 다른 위상으로 고주파 지터(±2~3.5px CSS) · ±3° 미세 틸트 · 개별 부풀기 + 글자 사이를 타고 흐르는 중력 파동
+         · 등장 탄성 팝(오버슈트 바운스) → 은은하게 숨 쉬는 호흡 + 전체 미세 흔들림 (지터·파동·틸트는 v4.12.11 그대로 — 몸체 스트레치는 글자 안쪽에서만 적용)
+         · 배경: 따뜻한 방사형 황금/앰버 후광 + 호흡하듯 맥동·미세 회전하는 이중 별폭발 + 가로 렌즈 플레어 + 튀어 오르는 4각 스파클/불티 36개
+         · 수직 위치: 빈 상단 하늘 중앙(중심 0.230H)으로 내려 사건의 지평선(≈0.485H)·얇은 아이보리 광자 링·−18° 도플러 강착원반과 황금비율 구도 — 블랙홀 가림 0
        · 기존 GIANT_HOLE_DUR 1.8s 타이머 그대로 → 끝나면 COSMO 슬롯 보너스로 자연 전환
      ===================================================================== */
   const SUPERBH_TILT = -18 * Math.PI / 180;       // v4.12.10: 가르강튀아 강착원반 대각선 기울기 (−18°)
@@ -16316,12 +16330,11 @@
   const SUPERBH_GAL_STARS = 380;                  // v4.12.10: 막대 나선 은하 별무리 수
   const SUPERBH_GAL_LAYER = 0.5;                  // v4.12.10: 은하 가스 레이어 해상도 비율 (→ 업스케일 소프트 블러)
   const SUPERBH_GAS_LAYER = 3;                    // v4.12.10: 강착원반 가스 레이어 해상도 1/3 (→ 업스케일 소프트 블러)
-  /* v4.12.11: 살아있는 타이틀 — COSMO DROP 로고 테마(잉크 #17102b · 골드 그라데이션 · 3D 잉크 드롭 섀도우) + 글자별 중력 진동 */
-  const SUPERBH_MAIN_Y = 0.162;                   // 'HYPERNOVA!' 중심 y (화면 높이 대비)
-  const SUPERBH_SUB_Y = 0.278;                    // '슈퍼 블랙홀!' / 'SUPER BLACK HOLE!' 중심 y
-  const SUPERBH_AURA_Y = 0.215;                   // 후광·이중 별폭발 중심 y
-  const SUPERBH_SUB_W_KO = 0.66;                  // KO '슈퍼 블랙홀!' 목표 폭 (잉크 외곽선 포함 · 60% → 66%)
-  const SUPERBH_SUB_W_EN = 0.80;                  // EN 'SUPER BLACK HOLE!' 목표 폭 (잉크 외곽선 포함)
+  /* v4.12.12: 살아있는 타이틀 — COSMO DROP 로고 테마(잉크 #17102b · 골드 그라데이션 · 3D 잉크 드롭 섀도우) + 글자별 중력 진동
+     · 'HYPERNOVA!' 1줄 단독 초대형 (KO '슈퍼 블랙홀!' / EN 'SUPER BLACK HOLE!' 두 번째 줄 제거) */
+  const SUPERBH_MAIN_Y = 0.230;                   // v4.12.12: 'HYPERNOVA!' 중심 y — 빈 상단 하늘 중앙(지평선 상단 0.485H 의 절반 · 시각 중심 ~0.247H)
+  const SUPERBH_AURA_Y = 0.236;                   // v4.12.12: 후광·이중 별폭발 중심 y (단독 줄의 시각 중심)
+  const SUPERBH_STRETCH_V = 1.28;                 // v4.12.12: 글자 몸체 세로 스트레치 배율 (가로 폭은 그대로 · 세로 두께 ×1.28 확대)
   const SUPERBH_SPARK_N = 36;                     // v4.12.11: 튀어 오르는 4각 스파클/불티 개수 (30~40)
   const SUPERBH_DEPTH = 4;                        // v4.12.11: 3D 입체 잉크 드롭 섀도우 겹 수
   const SUPERBH_INK = '#17102b';                  // v4.12.11: COSMO DROP 로고 잉크 (따뜻한 진남색)
@@ -16485,9 +16498,9 @@
     const ink100 = Math.max(m100.width, m100.actualBoundingBoxLeft + m100.actualBoundingBoxRight);
     const emK = ink100 / 100 + SUPERBH_OL_K;                     // 잉크 가시 폭 + 외곽선 (em 배수)
     let size = (w * ratio) / emK;
-    /* 안전 클램프 — 호흡(+2.5%)·지터·틸트·외곽선을 포함해도 화면 폭의 98.5%를 넘지 않는 최대 크기
-       (등장 직후 큰 진동은 프레임마다 maxSX로 다시 클램프 — 어떤 순간에도 좌우 잘림 0px) */
-    const sizeMax = (w * SUPERBH_SAFE_W - 6 - 2 * jMax) / (1.025 * emK + 0.06);
+    /* 안전 클램프 — v4.12.12: 'HYPERNOVA!' 단독 초대형 (가로 ~94~96%W 꽉 차게) — 지터·틸트·외곽선 여유만 남기고
+       호흡(+2.5%)은 프레임마다 maxSX 로 클램프하므로 여기서는 정착 크기(호흡 1.0 기준)만 정한다 (어떤 순간에도 좌우 잘림 0px) */
+    const sizeMax = (w * SUPERBH_SAFE_W - 6 - 2 * jMax) / (emK + 0.06);
     if (size > sizeMax) size = sizeMax;
     g.font = '700 ' + size.toFixed(2) + 'px ' + fam;
     const full = g.measureText(text);
@@ -16518,6 +16531,7 @@
     const fam = SUPERBH_TITLE_FONT;
     const L = superBhTitleLayout(g, text, w, opt.ratio, fam, opt.gap);
     const size = L.size, glyphs = L.glyphs;
+    const V = opt.vStretch || 1;                     // v4.12.12: 글자 몸체 세로 스트레치 (지터·파동·틸트·호흡은 바깥 좌표계 그대로)
     const U = w / 360;
     const jMax = SUPERBH_JIT_CSS * U;
     const t = opt.tt, gt = opt.gt;
@@ -16561,6 +16575,7 @@
     const OL = Math.max(4, size * SUPERBH_OL_K);
     const rotMax = SUPERBH_ROT_DEG * Math.PI / 180;
     const diag = { text: text, size: Math.round(size * 100) / 100, glyphCount: glyphs.length, sx: Math.round(sx * 1000) / 1000, sy: Math.round(sy * 1000) / 1000,
+      vStretch: Math.round(V * 1000) / 1000, syVis: Math.round(sy * V * 1000) / 1000, syVisPx: Math.round(size * V * 100) / 100,
       swayDeg: Math.round(sway * 180 / Math.PI * 100) / 100, bob: Math.round(bob * 10) / 10, tremAmp: Math.round(tremAmp * 1000) / 1000,
       visW: Math.round(L.visW), visWFrac: Math.round(L.visW * sx / w * 1000) / 1000, shimmer: shimmerOn, glyphs: [] };
     g.save();
@@ -16582,7 +16597,7 @@
       g.save();
       g.translate(gl.cx + jx, wave + jy);
       g.rotate(rot);
-      g.scale(gs, gs);
+      g.scale(gs, gs * V);   // v4.12.12: 글자 몸체만 세로 스트레치 (부들부들 지터·파동·틸트는 v4.12.11 그대로)
       const lx = -gl.w / 2;   // 글리프 중심(gl.cx)을 원점으로 옮겼으므로 = 글리프 자체 중심
       /* 1) 두꺼운 3D 입체 잉크 드롭 섀도우 — 잉크 실루엣(아래→위) + 금빛 옆면 4겹 */
       g.strokeStyle = SUPERBH_INK; g.lineWidth = OL;
@@ -16682,11 +16697,13 @@
         const tw = 0.55 + 0.45 * Math.sin(gt * (4.5 + s.sp * 4.0) + s.ph * 6.3);
         const rad = 0.50 + 0.72 * cyc;
         const ang = s.a + 0.22 * Math.sin(gt * 1.5 + s.ph * 5.0);
-        const px = cx + Math.cos(ang) * rx * s.erx * rad;
-        const py = cy + Math.sin(ang) * ry * s.ery * rad;
         const rr = minD * s.size * (0.30 + 0.70 * pop) * (0.72 + 0.42 * tw);
         const al = on * (0.30 + 0.70 * pop) * (0.60 + 0.40 * tw);
         if (al <= 0.01 || rr <= 0.2) continue;
+        /* v4.12.12: 스파클이 화면 밖으로 튀어 잘리지 않도록 별 크기만큼 안쪽으로 클램프 (좌우 잘림 0px) */
+        const spad = rr * 1.12 + Math.max(3, w * 0.015);   // 화면 가장자리에서 최소 1.5%W 안쪽
+        const px = clamp(cx + Math.cos(ang) * rx * s.erx * rad, spad, w - spad);
+        const py = clamp(cy + Math.sin(ang) * ry * s.ery * rad, spad, h - spad);
         const col = s.hue < 0.34 ? '#fffbe8' : (s.hue < 0.70 ? '#ffe39a' : '#ffb347');
         g.save();
         g.translate(px, py);
@@ -17053,23 +17070,22 @@
     }
     g.restore();
 
-    /* ---------- 5) v4.12.11: 살아있는 풀폭 타이틀 — 'HYPERNOVA!' + '슈퍼 블랙홀!' / 'SUPER BLACK HOLE!' ----------
+    /* ---------- 5) v4.12.12: 'HYPERNOVA!' 단독 초대형 타이틀 (두 번째 줄 '슈퍼 블랙홀!' / 'SUPER BLACK HOLE!' 완전 제거) ----------
        · COSMO DROP 로고와 한 몸인 크레파스 골드 입체 글씨(잉크 외곽선 · 3D 드롭 섀도우 · 크림→골드→앰버) + 글자별 부들부들 중력 진동
+       · 가로 폭 ~94~96%W (98.5% 안전 클램프 — 어느 순간에도 좌우 잘림 0px) + 세로 스트레치 ×1.28 로 시원한 두께
        · 뒤에 따뜻한 황금/앰버 후광 + 호흡하는 이중 별폭발 + 튀어 오르는 4각 스파클/불티 36개
-       · 블랙홀 사건의 지평선(≈0.49H)·광자 링·강착원반을 가리지 않게 상단(0.10~0.34H)에 배치 */
+       · 빈 상단 하늘 중앙(0.230H)에 단독 배치 — 사건의 지평선(≈0.485H)·광자 링·강착원반을 가리지 않는다 */
     const tt = gt - SUPERBH_TEXT_T;
     if (tt > 0) {
       drawSuperBhTitleAura(g, cx, h * SUPERBH_AURA_Y, w * 0.50, h * 0.148, gt, tt, holeA, w, h);
-      const dMain = drawSuperBhTitleLine(g, w, h, 'HYPERNOVA!', { cx: cx, cy: h * SUPERBH_MAIN_Y, ratio: SUPERBH_TEXT_W, gap: 0.016, seed: 0.37, tt: tt, gt: gt });
-      const subText = t('superBhTitle');
-      const subRatio = (lang === 'en') ? SUPERBH_SUB_W_EN : SUPERBH_SUB_W_KO;
-      const subGap = (lang === 'en') ? 0.012 : 0.050;
-      const subTt = tt - 0.07;
-      const dSub = subTt > 0 ? drawSuperBhTitleLine(g, w, h, subText, { cx: cx, cy: h * SUPERBH_SUB_Y, ratio: subRatio, gap: subGap, seed: 2.71, tt: subTt, gt: gt }) : null;
+      const dMain = drawSuperBhTitleLine(g, w, h, 'HYPERNOVA!', { cx: cx, cy: h * SUPERBH_MAIN_Y, ratio: SUPERBH_TEXT_W, gap: 0.016, vStretch: SUPERBH_STRETCH_V, seed: 0.37, tt: tt, gt: gt });
       superBhTitleDiag = {
         t: Math.round(gt * 1000) / 1000, tt: Math.round(tt * 1000) / 1000, w: w, h: h, U: Math.round(w / 360 * 1000) / 1000,
-        main: dMain, sub: dSub, subText: subText, sparkN: superBhSparks ? superBhSparks.length : 0,
-        auraY: Math.round(h * SUPERBH_AURA_Y), mainY: Math.round(h * SUPERBH_MAIN_Y), subY: Math.round(h * SUPERBH_SUB_Y),
+        main: dMain, sub: null, subText: '', sparkN: superBhSparks ? superBhSparks.length : 0,
+        vStretch: SUPERBH_STRETCH_V, colorMode: 'en-only-hypernova',
+        auraY: Math.round(h * SUPERBH_AURA_Y), mainY: Math.round(h * SUPERBH_MAIN_Y), subY: 0,
+        mainTop: Math.round(h * SUPERBH_MAIN_Y - dMain.size * 0.62 * SUPERBH_STRETCH_V),
+        mainBottom: Math.round(h * SUPERBH_MAIN_Y + dMain.size * 0.76 * SUPERBH_STRETCH_V),
         bhTop: Math.round(cy - R * 1.03)
       };
     } else {
@@ -17211,7 +17227,7 @@
       ctx.fillStyle = 'rgba(255,238,196,' + Math.min(0.82, flash * 0.82).toFixed(3) + ')';
       ctx.fillRect(0, 0, cv.width, cv.height);
     }
-    drawSuperBhFx(nowSec);   // v4.12.11: 슈퍼 블랙홀 풀스크린 연출 (막대 나선 은하 → 살아있는 가르강튀아 → 살아있는 타이틀 HYPERNOVA!/슈퍼 블랙홀!)
+    drawSuperBhFx(nowSec);   // v4.12.12: 슈퍼 블랙홀 풀스크린 연출 (막대 나선 은하 → 살아있는 가르강튀아 → 'HYPERNOVA!' 단독 초대형 타이틀)
   }
 
   /* v4.11.0: GAME OVER — Just 1 Step Short! (최고 기록까지 남은 점수 / 신기록 + 다음 목표 행성까지 부족한 단계) */
@@ -17224,7 +17240,7 @@
       if (need <= 0) return t('overGoalMaxReady');
       return tf('overGoalMax', Math.max(1, need));
     }
-    const target = tierName(pt + 1), cur = tierName(pt);
+    const target = gameTierName(pt + 1), cur = gameTierName(pt);   // v4.12.12: 게임오버 목표 문구 — KO 도 영어 행성 이름
     let have = 0;
     for (const b of bodies) if (!b.dead && !b.absorbed && b.tier === pt) have++;
     const need = 2 - have;
@@ -18506,7 +18522,7 @@
         snapMaxMul: (function () { let m = 1; for (const k in snapHold) { const s = snapHold[k]; if (s && s.t > SNAP_HOLD_T) m = Math.max(m, 1 + (SNAP_MUL_MAX - 1) * Math.min(1, (s.t - SNAP_HOLD_T) / SNAP_RAMP_T)); } return Math.round(m * 1000) / 1000; })(),
         giantHole: giantHole ? { t: Math.round(giantHole.t * 1000) / 1000, dur: giantHole.dur, x: giantHole.x, y: giantHole.y, R: giantHole.R, disk: giantHole.disk, list: giantHole.list.length, absorbed: giantHole.absorbed, gainTotal: giantHole.gainTotal, autoT: Math.round(giantHole.autoT * 1000) / 1000 } : null,
         superBhShown: superBhShown, superBhCanvas: superBhCv ? { w: superBhCv.width, h: superBhCv.height, cls: superBhCv.className, cssW: superBhCv.clientWidth, cssH: superBhCv.clientHeight } : null,
-        superBhTitle: superBhTitleDiag,   // v4.12.11: 살아있는 타이틀 마지막 프레임 계측 (글리프별 jx·jy·rotDeg·sc · sx·sy · tremAmp)
+        superBhTitle: superBhTitleDiag,   // v4.12.12: 'HYPERNOVA!' 단독 타이틀 마지막 프레임 계측 (글리프별 jx·jy·rotDeg·sc · sx·sy·vStretch·syVis · tremAmp)
         popupBoost: POPUP_SIZE_BOOST, popupPadK: POPUP_PAD_K_DEFAULT,
         supernovaSeq: supernovaSeq ? { phase: supernovaSeq.phase, t: Math.round(supernovaSeq.t * 1000) / 1000, x: supernovaSeq.x, y: supernovaSeq.y, act: supernovaSeq.act || 0, glare: Math.round((supernovaSeq.glare || 0) * 1000) / 1000, drag: Math.round((supernovaSeq.drag || 0) * 1000) / 1000, heat: Math.round((supernovaSeq.heat || 0) * 1000) / 1000, hit: !!supernovaSeq.hit, sunA: supernovaSeq.sunA || 0, sunB: supernovaSeq.sunB || 0 } : null,
         supernovaLock: supernovaLock, giantRumble: !!giantRumble,
