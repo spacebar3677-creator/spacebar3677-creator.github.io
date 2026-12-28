@@ -85,7 +85,7 @@
     height: 100vh; height: 100dvh;
     display: flex; flex-direction: column;
     gap: 7px;
-    padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    padding: calc(6px + var(--safe-area-inset-top, env(safe-area-inset-top))) calc(10px + var(--safe-area-inset-right, env(safe-area-inset-right))) calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) calc(10px + var(--safe-area-inset-left, env(safe-area-inset-left)));
   }
   @media (min-width: 620px) {
     #app {
@@ -193,7 +193,7 @@
   /* ---------- v4.4: space-style popup menu ---------- */
   .modal.menu-modal {
     align-items: flex-start; justify-content: flex-end;
-    padding: calc(74px + env(safe-area-inset-top)) 10px 0 10px;
+    padding: calc(74px + var(--safe-area-inset-top, env(safe-area-inset-top))) calc(10px + var(--safe-area-inset-right, env(safe-area-inset-right))) 0 calc(10px + var(--safe-area-inset-left, env(safe-area-inset-left)));
   }
   .menu-panel {
     width: min(290px, 86vw); padding: 12px; border-radius: 20px;
@@ -475,7 +475,7 @@
 
   /* ---------- v3: toast / modals (shop + ad demo) ---------- */
   #toast {
-    position: absolute; left: 50%; bottom: calc(158px + env(safe-area-inset-bottom)); z-index: 40;
+    position: absolute; left: 50%; bottom: calc(158px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); z-index: 40;
     transform: translate(-50%, 8px);
     max-width: 92%; padding: 8px 14px; border-radius: 16px;
     background: rgba(12,8,44,.95); border: 1px solid rgba(125,249,255,.5);
@@ -495,9 +495,9 @@
   .modal.show { opacity: 1; pointer-events: auto; }
   .modal.center { align-items: center; }
   .sheet {
-    width: 100%; max-width: 480px; max-height: 94%;
+    width: 100%; max-width: 480px; max-height: calc(94% - var(--safe-area-inset-top, env(safe-area-inset-top)));
     overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+    padding: 12px calc(12px + var(--safe-area-inset-right, env(safe-area-inset-right))) calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) calc(12px + var(--safe-area-inset-left, env(safe-area-inset-left)));
     border-radius: 22px 22px 0 0;
     background: linear-gradient(170deg, #261a66, #0d0830 60%);
     border: 1px solid rgba(160,170,255,.34); border-bottom: 0;
@@ -853,7 +853,7 @@
   #rankModal .sheet { padding-bottom: 0; }
   .rank-me-card {
     position: sticky; bottom: 0; z-index: 6;
-    margin: 10px -12px 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    margin: 10px -12px 0; padding: 10px calc(12px + var(--safe-area-inset-right, env(safe-area-inset-right))) calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) calc(12px + var(--safe-area-inset-left, env(safe-area-inset-left)));
     background: linear-gradient(180deg, rgba(13,8,48,0) 0%, rgba(13,8,48,.92) 34%);
   }
   .rank-me-card[hidden] { display: none; }
@@ -3114,7 +3114,7 @@
   #titleScreen {
     position: absolute; inset: 0; z-index: 70;
     display: flex; align-items: center; justify-content: center;
-    overflow: hidden; padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+    overflow: hidden; padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top))) calc(12px + var(--safe-area-inset-right, env(safe-area-inset-right))) calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) calc(12px + var(--safe-area-inset-left, env(safe-area-inset-left)));
     color: #fff;
     background-color: #070318;
     background-image:
@@ -3423,7 +3423,7 @@
     position: relative; box-sizing: border-box;
     width: 100%; max-width: 560px; height: 100%;
     display: flex; flex-direction: column; align-items: stretch;
-    padding: calc(10px + env(safe-area-inset-top)) 14px calc(6px + env(safe-area-inset-bottom));
+    padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top))) calc(14px + var(--safe-area-inset-right, env(safe-area-inset-right))) calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))) calc(14px + var(--safe-area-inset-left, env(safe-area-inset-left)));
     border-left: 4px solid #17102b; border-right: 4px solid #17102b;
     background: linear-gradient(180deg, #120d3c 0%, #0a0726 46%, #050314 100%);
     box-shadow: inset 0 0 0 2.5px #ffd166, inset 0 0 0 5px #17102b, inset 0 0 52px rgba(0, 0, 0, .62), 0 0 60px rgba(0, 0, 0, .8);
@@ -3751,7 +3751,7 @@
   .superbh-fx-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 65; display: none; }   /* v4.12.15: 슬롯(60) 위 레이어 — 플래시가 페이드아웃하며 슬롯을 드러낸다 */
   .superbh-fx-cv.show { display: block; }
   @media (max-height: 700px) {
-    .slot-machine { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    .slot-machine { padding-top: calc(8px + var(--safe-area-inset-top, env(safe-area-inset-top))); padding-bottom: calc(4px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom))); }
     .slot-marquee { display: none; }
     .slot-readout { min-height: 68px; padding-top: 2px; }
     .slot-result { min-height: 26px; }
@@ -4514,7 +4514,18 @@
                    타이틀 · 게임오버 · 백그라운드(document.hidden)에서는 release · visibilitychange 로 다시 보이면 재요청 · 미지원/거부는 try/catch 로 조용히 무시(에러 0).
                  → Android 네이티브(cosmo-drop-android scripts/patch_android.py → MainActivity.java): onCreate/onResume 에서 FLAG_KEEP_SCREEN_ON 으로 보강.
               · 버전 4.12.20 / 41220 */
-  const GAME_VERSION = '4.12.20';
+  /* v4.12.21: 1~4번 일괄 정리 — "1 to 4까지 정리해줘" (2026-12-28 13:30 사용자 지시)
+               ① Android 15(SDK 35)+ edge-to-edge 전체화면 — viewport-fit=cover 유지 · 모든 안전 패딩을 var(--safe-area-inset-*, env(safe-area-inset-*)) 로 보강
+                  (Capacitor 8 SystemBars 주입 CSS 변수 + 브라우저 env() 이중 지원 · 상·하·좌·우 4방향 → 상태바·내비게이션 바·펀치홀에 HUD/타이틀/게임오버 버튼 가림 0)
+                  → Android: MainActivity.java EdgeToEdge.enable(this) + WindowCompat.setDecorFitsSystemWindows(getWindow(), false) · styles.xml 투명 시스템 바 · FLAG_KEEP_SCREEN_ON 유지
+               ② 정식 출시 준비 — ja-JP · pt-BR · id-ID 스토어 등록정보 초안(work/cosmo-drop-v41221/store_listings_draft.md) · 인앱 구매 잔여 문구 점검
+               ③ COSMO BONUS! 연속 스핀 상한 MAX_COSMO_SPINS = 5 — N번째 합체 스핀 수 1→2→3→4→5→5→5… (게임오버·다시 도전 시 0 초기화)
+               ④ 꺼진 데드코드 청소 — v4.12.18 에서 비활성화한 pickShockwaveBreak() · tidalRule() 빈 껍데기와 호출부·잔여 분기
+                  (doShockwaveBreak · applyTidalDisruption · tidalDisrupt · spawnTidalDust · sfxTidal · tideT 렌더 · TIDE_* · BREAK_* 상수 · shockBreakCount 변수) 제거.
+                  → superSunUpgrade() 20% 토성→태양 · 반지름표(15·20·26·32·34·36·42·49·56·85) · Screen Wake Lock · Android FLAG_KEEP_SCREEN_ON ·
+                    cancelAimGesture() · 의도된 SUN+SUN 초신성 · 은하 흡입 · COSMO BONUS! · 중성자별 0.3% · 블랙홀 드롭 · 첫 태양 SOLAR NOVA · localStorage/BEST 100% 유지
+               · 버전 4.12.21 / 41221 */
+  const GAME_VERSION = '4.12.21';
 
   /* =====================================================================
      Helpers
@@ -5621,14 +5632,9 @@
   const TRIO_PAIR_GAP_K = 0.30;
   const TRIO_PAIR_FOLLOW = 0.15;
   /* =====================================================================
-     v4.9.4: 거대 행성 조석 파괴 + 토성급 클러스터 중력 + SUPER SUN 대진화
+     v4.9.4: 토성급 클러스터 중력 + SUPER SUN 대진화
+       · v4.12.21: 조석 파괴(tidalRule·TIDE_* 상수)는 v4.12.18 비활성화 후 껍데기까지 전부 제거 (데드코드 청소)
      ===================================================================== */
-  const TIDE_TIER_MIN = 8;          // tier 8~9 (토성·목성)·tier 10 (태양) 이 조석 파괴를 일으킨다
-  const TIDE_SHIM = 0.14;           // 접촉 후 파괴까지 짧은 반짝임 (초)
-  const TIDE_SKIN = 2.0;            // tier 8~9 접촉 판정 여유 (px)
-  const TIDE_SUN_PAD = 14;          // tier 10 태양 — 표면 기준 약간 넓은 근접 반경 여유 (px)
-  const TIDE_SCORE = 150;           // tier 8~9 가 소행성(tier 1)을 조석 파괴했을 때 점수
-  const TIDE_SUN_SCORE = 250;       // tier 10 태양이 소행성·달(tier 1~2)을 폭파했을 때 점수
   const CLUSTER_TIER_MIN = 8;       // 토성급 이상 3기 클러스터 중력
   const CLUSTER_GAP_MIN = 70;       // 클러스터 근접 범위 최소 여유 (px)
   const CLUSTER_GAP_K = 1.35;       // 클러스터 근접 범위 = (rA+rB) × 1.35
@@ -5638,17 +5644,10 @@
   const SUPER_SUN_CHANCE = 0.20;    // v4.12.20: 토성급(8·9) 클러스터 폭발 시 태양(10) 대진화 확률 (토성 8×2 → 태양 20% 복원)
   /* =====================================================================
      v4.9.5: 지구급 이상 합체 동반 파괴 (SHOCKWAVE BREAK)
-       · 같은 행성 2개(pairTier)가 합체 폭발할 때 pairTier >= 6(지구·해왕성·토성·목성)이면,
-         합체하는 두 행성 중 하나에 접촉(dist <= source.r + target.r + 12)한
-         더 큰 행성(target.tier > pairTier) 중 가장 가까운 1개만 충격파로 파괴한다.
-       · 중성자별(orb)은 행성이 아니라 제외 · 합체 당사자 2개 + 새로 태어난 행성 제외
-       · 태양(10) 2개 완성은 기존 초신성+10초 거대 블랙홀 우선 · 초신성/블랙홀 활성 중 작동 안 함
-       · 트리플(3개) 합체는 기존 규칙 그대로 (이 규칙은 2개 합체 전용)
+       · v4.12.18 전면 비활성화 → v4.12.21 데드코드 제거 (pickShockwaveBreak · doShockwaveBreak · BREAK_* 상수 · shockBreakCount)
+       · HAPTIC_SHOCKBREAK 는 첫 태양 SOLAR NOVA 폭발 연출(trySolarNova)에서 계속 사용
      ===================================================================== */
-  const BREAK_MIN_TIER = 6;            // 지구(6) 이상 같은 행성 2개 합체가 발동 조건
-  const BREAK_TOUCH_PAD = 12;          // 접촉 판정 여유 (px): dist <= source.r + target.r + 12
-  const BREAK_SCORE_PER_TIER = 350;    // 보너스 점수 = target.tier × 350
-  const HAPTIC_SHOCKBREAK = [18, 15, 28];   // v4.9.5: 충격파 동반 파괴 햅틱
+  const HAPTIC_SHOCKBREAK = [18, 15, 28];   // v4.9.5: 충격파 동반 파괴 햅틱 (SOLAR NOVA 연출에 사용)
   /* =====================================================================
      v4.9.9: 태양 등장 중력 압축 (SOLAR SHRINK)
      v4.10.1: 축소 배율 추가 -30% — 기존 -40% 축소분(면적 ×0.60)에서 30% 더 줄여 면적 ×0.42 = 총 -58%
@@ -5688,8 +5687,8 @@
          1 소행성=1 · 2 달=2 · 3 수성=4 · 4 화성=8 · 5 금성=16 · 6 지구=32 ·
          7 해왕성=64 · 8 토성=128 · 9 목성=256 · 10 태양=512
        · 누적 대상 (chainActive 중):
-           - 충격파 동반 파괴(shockBreak): 사라진 행성의 2^(tier-1) 전액 (100%)
-           - 조석 파괴(tidalDisrupt): 연쇄 윈도우 안(gameTime - lastMergeTime <= 1.05)이면 전액
+           - (v4.12.21 제거) 충격파 동반 파괴 · 조석 파괴 — v4.12.18 비활성화 후 데드코드 청소
+           - 태양 폭발(SOLAR BURN · SOLAR NOVA)로 사라진 행성의 2^(tier-1) 전액
            - 연쇄 합체 자체(combo >= 2): 소비된 쌍 1개분 2^(pairTier-1) — 1단계 단일 합체(combo=1)는 제외
            - 블랙홀 · 중성자별 · 거대 블랙홀 흡입으로 지워진 행성은 누적하지 않는다
        · 결과: totalVal = Math.floor(chainLostValue)
@@ -5714,7 +5713,7 @@
   /* =====================================================================
      v4.11.0: ⚡ 은하 피버 타임 (GALAXY FEVER) — 피버 게이지 100% → 15.0초 ×2
        · 연쇄 콤보/융합으로 상단 피버 게이지(0~100%)가 차오른다
-         합체 +5 + 콤보×2 · 트리플 +6 · 연쇄 융합 +10 · 충격파 파괴 +4 · 조석 파괴 +2
+         합체 +5 + 콤보×2 · 트리플 +6 · 연쇄 융합 +10 · 태양 폭발(SOLAR BURN·SOLAR NOVA) +4
        · 100% 도달 → 15.0초 피버: 점수 ×2(feverMul) · 동종 중력 인력 부스트 ×1.35
          · 배경 황금-오로라 네온(drawFeverAurora) · BGM 재생 속도 ×1.15 (setBgmFever — 같은 단일 루프 소스)
          · 대형 배너 KO '피버! 2배' / EN 'FEVER! x2'
@@ -5725,8 +5724,7 @@
   const FEVER_GAIN_COMBO = 2;          // 콤보 1단계당 추가
   const FEVER_GAIN_TRIPLE = 6;         // 트리플 점프 보너스
   const FEVER_GAIN_CHAINFUSE = 10;     // 연쇄 융합 보너스
-  const FEVER_GAIN_BREAK = 4;          // 충격파 동반 파괴 보너스
-  const FEVER_GAIN_TIDAL = 2;          // 조석 파괴 보너스
+  const FEVER_GAIN_BREAK = 4;          // v4.12.21: 태양 폭발(SOLAR BURN · SOLAR NOVA) 피버 게이지 (구 충격파 동반 파괴 보너스)
   const FEVER_GRAV_BOOST = 1.35;       // 피버 중 동종 중력 인력 부스트
   const FEVER_BANNER_DUR = 2.0;
   /* =====================================================================
@@ -5832,7 +5830,6 @@
   let particles = [];
   let rings = [];
   let sunRays = [];      // v4.9.4: SUPER SUN 황금 빛줄기 이펙트
-  let shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴(SHOCKWAVE BREAK) 누적 횟수
   let solarShrinkWaves = []; // v4.9.9: [{ x, y, t, max, seed }] 새 태양에서 퍼져 나가는 황금빛 압축 파동 링
   let solarShrinkCount = 0;  // v4.9.9: 태양 등장 중력 압축 발동 횟수
   let solarNovaCount = 0;    // v4.11.3: 태양 폭발(SOLAR NOVA) 발동 횟수
@@ -5841,7 +5838,7 @@
   let chainActive = false;        // combo >= 2 연쇄가 진행 중인가
   let chainLostValue = 0;         // 연쇄로 사라진 가치 합 (2^(tier-1))
   let chainLostCount = 0;         // 연쇄로 사라진 개체 수 (무게중심 가중치)
-  let chainDestroyCount = 0;      // shockBreak · tidal 파괴 건수
+  let chainDestroyCount = 0;      // 태양 폭발(SOLAR BURN · SOLAR NOVA) 연쇄 파괴 건수
   let chainSumX = 0, chainSumY = 0; // 무게중심용 좌표 합
   let chainFusionCount = 0;       // 연쇄 융합 발동 횟수
   let chainFuseWaves = [];        // [{ x, y, t, max, seed, tier }] 황금-보라 응축 링
@@ -5903,7 +5900,7 @@
   let actx = null, master = null, masterComp = null, bgmGain = null, sfxGain = null, noiseBuf = null, lastBounceAt = 0;
   /* v4.9.7: SFX 고동시성 가드 — 동시 발음 수 엄격 상한(12개) + 종류별 최소 간격 스로틀(35~50ms) */
   const SFX_MAX_VOICES = 12;   // 동시에 울릴 수 있는 최대 발음 수 (초과분은 건너뜀)
-  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, tidal: 35, sunPop: 40, solarShrink: 50, chainFusion: 60 };
+  const SFX_THROTTLE_MS = { merge: 40, shockBreak: 50, giantSuck: 45, neutronSuck: 45, holeSuck: 50, sunPop: 40, solarShrink: 50, chainFusion: 60 };
   let sfxVoiceEnds = [];       // 살아 있는 발음이 끝나는 시각(actx.currentTime 기준)
   let sfxVoicePeak = 0;        // 관측용: 최대 동시 발음 수
   let sfxGateAt = {};          // SFX 종류별 마지막 발음 시각(performance.now ms)
@@ -6197,15 +6194,7 @@
     tone(1568, 0.45, { type: 'sine', vol: 0.05, delay: 0.38 });
   }
 
-  /* v4.9.4: 조석 파괴 — 부드러운 크리스탈 팅 + 파사삭 */
-  function sfxTidal() {
-    if (!sfxGate('tidal')) return;   // v4.9.6: 고동시성 스로틀
-    tone(1568, 0.14, { type: 'sine', vol: 0.06, to: 2093, attack: 0.004 });
-    tone(2093, 0.16, { type: 'triangle', vol: 0.044, delay: 0.02 });
-    tone(2637, 0.2, { type: 'sine', vol: 0.035, delay: 0.05 });
-    noiseBurst(0.14, { vol: 0.045, type: 'highpass', f0: 3200, f1: 6200, delay: 0.01 });
-  }
-  /* v4.9.4: 태양 조석 폭파 — 경쾌한 미니 팝 폭발음 */
+  /* v4.9.4: 태양 폭파 — 경쾌한 미니 팝 폭발음 (v4.12.21: 조석 파괴 sfxTidal 제거 · solarBurn 이 계속 사용) */
   function sfxSunPop() {
     if (!sfxGate('sunPop')) return;   // v4.9.6: 고동시성 스로틀
     tone(520, 0.16, { type: 'triangle', vol: 0.13, to: 90, attack: 0.004 });
@@ -10498,7 +10487,6 @@
       /* v4.7: 행성별 독립 젤리 스프링(sx·sy 스케일, vsx·vsy 속도) + 표정 타이머 */
       sx: 1, sy: 1, vsx: 0, vsy: 0, lastSqAt: -10,
       hurtT: 0, happyT: 0, blinkT: 0, blinkNext: 0.9 + Math.random() * 3.4, fallT: 0,
-      tideT: 0, tideKind: 0, tidalDestroyed: false,   // v4.9.4: 조석 파괴 반짝임 타이머
       solarShrunk: false, shrinkT: 0, shrinkDur: 0, shrinkFrom: 0, shrinkTo: 0, shrinkGlowT: 0,   // v4.9.9: 태양 등장 중력 압축(1회)
       fromChainFusion: false, fuseGlowT: 0, fusePopT: 0,   // v4.10.0: 연쇄 폭발 행성 융합 결과 · 황금-보라 글로우 · 스케일 팝
       heatT: 0, glareT: 0,   // v4.11.0: 태양 이진성 적열(0→1) · 노려봄 유지 시간
@@ -10580,125 +10568,15 @@
   }
 
 
-  /* =====================================================================
-     v4.9.4: 거대 행성 조석 파괴 (Tidal Disruption)
-       · tier 8~9 (토성·목성): 접촉한 tier 1 소행성만 0.14초 반짝임 뒤 반짝이 가루로 소멸 (+150)
-       · tier 10 (태양): dist <= sun.r + target.r + 14 반경의 tier 1~2 (소행성 + 달급) 폭파
-         → 더 밝은 화염/황금 빛가루 (+250) + 미니 팝 폭발음
-       · 달급(tier 2)은 tier 8~9 에게는 파괴되지 않는다 · tier >= 3 은 대상 아님 · 중성자별(orb) 제외
-     ===================================================================== */
-  const TIDAL_DUST_COLORS = ['#ffffff', '#ffe066', '#ffd166', '#8ff4ff', '#c8fbff', '#fff3b0'];
-  const TIDAL_SUN_COLORS = ['#ffffff', '#fff6c2', '#ffe066', '#ffd166', '#ffb02e', '#ff9f1c', '#ff7a1a'];
-
-  function tidalRule(s, b) {
-    /* v4.12.18: [전면 비활성화] 조석 파괴(Tidal Disruption) 제거 — 모든 모드.
-       v4.9.4: 토성·목성(8·9)에 닿은 소행성(1), 태양(10) 근처의 소행성·달(1~2)이 0.14초 반짝임 뒤 예고 없이 빛가루로 삭제되던 규칙.
-       정상 합체 진화(같은 등급 합체)를 방해하고 주변 행성을 자동으로 지워 버리므로 어떤 대상도 반환하지 않는다. */
-    return 0;
-  }
-
-  function applyTidalDisruption(h) {
-    const n = bodies.length;
-    if (n < 2) return;
-    let destroyed = false;
-    for (let i = 0; i < n; i++) {
-      const s = bodies[i];
-      if (s.dead || s.absorbed || s.tier > 2) continue;
-      let kind = 0;
-      for (let j = 0; j < n; j++) {
-        const b = bodies[j];
-        if (b === s || b.dead || b.absorbed || b.tier < TIDE_TIER_MIN) continue;
-        kind = tidalRule(s, b);
-        if (kind) break;
-      }
-      if (kind) {
-        s.tideKind = kind;
-        s.tideT = (s.tideT || 0) + h;
-        if (s.tideT >= TIDE_SHIM && !s.tidalDestroyed) {
-          s.tidalDestroyed = true;   // 같은 프레임 중복 파괴 방지
-          s.dead = true;
-          destroyed = true;
-          tidalDisrupt(s, kind);
-        }
-      } else if (s.tideT || s.tideKind) {
-        s.tideT = 0; s.tideKind = 0;
-      }
-    }
-    if (destroyed) {
-      pendingMerges = pendingMerges.filter(function (pr) { return !pr[0].dead && !pr[1].dead; });
-      bodies = bodies.filter(function (b) { return !b.dead; });
-    }
-  }
-
-  function tidalDisrupt(s, kind) {
-    const x = s.x, y = s.y;
-    addFeverGauge(FEVER_GAIN_TIDAL);   // v4.11.0: 조석 파괴 피버 게이지
-    /* v4.10.0: 연쇄 윈도우 안(combo >= 2 · gameTime - lastMergeTime <= 1.05)에서 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
-    if (chainActive && combo >= 2 && gameTime - lastMergeTime <= CHAIN_FUSION_WINDOW && !chainFusionGuardBlocked()) {
-      chainDestroyCount++;
-      chainFusionAdd(chainValueOf(s.tier), 1, x, y);
-    }
-    dropGraceOf(s);
-    spawnTidalDust(x, y, kind);
-    spawnRing(x, y, s.r * 0.9, kind === 2 ? '#ffd166' : '#bfe9ff', kind === 2 ? 3 : 2, 0.34);
-    const fm = feverMul();
-    const gain = Math.round((kind === 2 ? TIDE_SUN_SCORE : TIDE_SCORE) * fm);
-    gainMeta = { kind: 'tidal', tier: s.tier };
-    addScore(gain);
-    addScorePopup(x, y - s.r - 6, gain, 13, 0.7, { fill: 0.3 });
-    if (kind === 2) {
-      sfxSunPop();
-      haptic([12]);
-    } else {
-      sfxTidal();
-      haptic([8]);
-    }
-  }
-
-  /* v4.9.4: 조석 파괴 반짝이 가루 — 화이트/골드/시안 shimmer 20~28개(태양은 26~32개 화염/골드),
-     점점 작아지며 반짝 페이드아웃 (twinkle) */
-  function spawnTidalDust(x, y, kind) {
-    const big = (kind === 2);
-    const n = big ? (26 + Math.floor(Math.random() * 7)) : (20 + Math.floor(Math.random() * 9));
-    const cols = big ? TIDAL_SUN_COLORS : TIDAL_DUST_COLORS;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + Math.random() * 0.6;
-      const sp = (big ? 30 : 22) + Math.random() * (big ? 122 : 96);
-      particles.push({
-        x: x + (Math.random() - 0.5) * (big ? 12 : 8),
-        y: y + (Math.random() - 0.5) * (big ? 12 : 8),
-        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (big ? 34 : 26),
-        r: (big ? 1.3 : 1.0) + Math.random() * (big ? 2.1 : 1.7),
-        life: 0, max: (big ? 0.62 : 0.5) + Math.random() * 0.5,
-        color: cols[i % cols.length],
-        grav: big ? 4 : 6, drag: 0.94, twinkle: true, twPh: Math.random() * TAU
-      });
-    }
-    if (particles.length > 560) particles.splice(0, particles.length - 560);
-  }
-
-  /* =====================================================================
-     v4.9.5: 지구급 이상 합체 동반 파괴 (SHOCKWAVE BREAK)
-       · pairTier >= 6 인 같은 행성 2개 합체 폭발 → 붙어 있는 더 큰 행성 1개를 충격파로 파괴
-       · 보너스 점수 target.tier × 350 · 크레파스 팝업 '파괴! +점수' / 'BREAK! +score'
-       · 충격파 링 + 반짝이는 파편/빛가루 + 히트스톱/셰이크 + 묵직한 팝 사운드 + 햅틱 [18,15,28]
-     ===================================================================== */
-  const BREAK_DUST_COLORS = ['#ffffff', '#fff3b0', '#ffe066', '#ffd166', '#ff9f1c', '#ff7be0', '#8ff4ff'];
-
-  /* v4.12.18: [전면 비활성화] 충격파 동반 파괴(SHOCKWAVE BREAK · BREAK!) 제거 —
-     v4.9.5 에서 지구급 이상(pairTier >= 6) 같은 등급 2개 합체 시 접촉한 더 큰 행성 1개를 충격파로 폭파하던 규칙.
-     v4.12.15 에서 태양 모드(solarDropMode)만 막았으나, 일반(Classic) 모드에서도
-       "태양 등장 전에 ... 합체가 아니라 주변에서 합체될 때 폭파되는 현상" /
-       "행성이 합쳐서 그다음 크기 행성으로 진화해야 되는데, 폭파해서 사라져 버리니까 게임이 계속 맴돌잖아"
-     로 신고돼 모든 모드에서 대상을 반환하지 않는다 (Classic · 3s Rush · 태양 모드).
-     → 같은 등급 2개 합체는 언제나 정상 다음 등급 1개 생성 (+ 근처의 다른 행성은 그대로 유지).
+  /* v4.12.21: v4.12.18 에서 비활성화한 조석 파괴(tidalRule · applyTidalDisruption · tidalDisrupt · spawnTidalDust)와
+     충격파 동반 파괴(pickShockwaveBreak · doShockwaveBreak) 빈 껍데기·호출부·잔여 분기 전면 제거 (데드코드 청소).
      · 의도된 규칙 유지: SUN+SUN 초신성 → 은하 흡입 → COSMO 보너스 · 중성자별 0.3% 전폭 → 태양 1개 ·
        블랙홀 드롭 아이템 · 첫 태양 등장 SOLAR NOVA 전폭 (trySolarNova 는 그대로) */
-  function pickShockwaveBreak(a, b, pairTier, excludeBody) {
-    return null;   // v4.12.18: 모든 모드에서 동반 폭파 0
-  }
 
-  /* 반짝이는 파편/빛가루 대량 폭발 (파괴된 행성의 dust + 화이트/골드/핑크/시안) */
+  /* 반짝이는 파편/빛가루 색 — SOLAR BURN · SOLAR NOVA · 초신성 방해 행성 정리(spawnBreakDust)에서 사용 */
+  const BREAK_DUST_COLORS = ['#ffffff', '#fff3b0', '#ffe066', '#ffd166', '#ff9f1c', '#ff7be0', '#8ff4ff'];
+
+  /* 반짝이는 파편/빛가루 대량 폭발 (SOLAR BURN · SOLAR NOVA · 초신성 방해 행성 정리에서 사용) */
   function spawnBreakDust(x, y, tier) {
     const T = TIERS[tier] || TIERS[9];
     const n = 36 + Math.min(24, Math.round(tier * 2.4));
@@ -10716,52 +10594,6 @@
       });
     }
     if (particles.length > 560) particles.splice(0, particles.length - 560);
-  }
-
-  /* 지구급 이상 합체 폭발 → 붙어 있는 더 큰 행성 1개 파괴 (연출 + 보너스 점수 tier×350) */
-  function doShockwaveBreak(t, pairTier, skipHaptic) {
-    if (!t || t.dead || t.absorbed) return false;
-    const x = t.x, y = t.y, tier = t.tier;
-    t.dead = true;
-    dropGraceOf(t);
-    pendingMerges = pendingMerges.filter(function (pr) { return pr[0] !== t && pr[1] !== t; });
-    bodies = bodies.filter(function (b) { return b !== t; });
-    shockBreakCount++;
-    addFeverGauge(FEVER_GAIN_BREAK);   // v4.11.0: 충격파 동반 파괴 피버 게이지
-    /* v4.10.0: 연쇄 폭발 — 충격파로 사라진 행성의 가치 2^(tier-1) 전액을 융합 에너지로 누적 */
-    if (chainActive) {
-      chainDestroyCount++;
-      chainFusionAdd(chainValueOf(tier), 1, x, y);
-    }
-    /* 충격파 링 — 흰 코어 → 골드 → 핑크 → 시안 */
-    spawnRing(x, y, t.r * 0.55, '#ffffff', 12, 0.42);
-    spawnRing(x, y, t.r * 0.95, '#fff7d0', 10, 0.62);
-    spawnRing(x, y, t.r * 1.25, '#ff7be0', 8, 0.9);
-    spawnRing(x, y, t.r * 1.5, '#8ff4ff', 6, 1.15);
-    /* 반짝이는 파편/빛가루 대량 폭발 */
-    spawnBreakDust(x, y, tier);
-    spawnBurst(x, y, Math.min(tier, 9), 18 + tier * 2);
-    spawnStardust(x, y, Math.min(tier, 10));
-    spawnScoreSparks(x, y, 14, '#ffd166', 5);
-    /* 가벼운 히트스톱/셰이크 + 짧은 플래시 */
-    flash = Math.max(flash, 0.32);
-    shakeMag = Math.max(shakeMag, 8 + tier * 1.2);
-    triggerHitstop(0.04, x, y);
-    /* 보너스 점수: target.tier * 350 (피버 배율만 적용) */
-    const fm = feverMul();
-    const gain = Math.round(tier * BREAK_SCORE_PER_TIER * fm);
-    gainMeta = { kind: 'break', tier: tier };
-    addScore(gain);
-    addCoins((1 + Math.floor(tier / 4)) * fm, true);
-    /* 크레파스 팝업: KO '파괴! +2,800' / EN 'BREAK! +2,800' */
-    addPopup(x, y - t.r * 0.35, tf('breakPop', fmt(gain)), '#fff3a8', 26, 1.25, {
-      burst: true, kind: 'break', tier: 4, glow: '#ff9f1c', deep: '#4a0a1c',
-      sparks: 14, ring: true, comboN: combo, comicPal: 3, fill: 0.72
-    });
-    /* 묵직한 파괴 팝 사운드 + 햅틱 [18,15,28] (SUPER SUN 등 다른 메인 진동이 있으면 생략) */
-    sfxShockBreak();
-    if (!skipHaptic) haptic(HAPTIC_SHOCKBREAK);
-    return true;
   }
 
   /* =====================================================================
@@ -10991,7 +10823,7 @@
        · chainFusionTierFor: totalVal → min(10, max(2, floor(log2(totalVal)) + 1))
        · chainFusionNoteMerge: combo >= 2 인 연쇄 합체 1건마다 소비된 쌍 1개분 2^(pairTier-1) 을 누적
          (1단계 단일 합체 combo === 1 은 연쇄가 아니므로 누적하지 않는다)
-       · chainFusionAdd: shockBreak(100%) · tidalDisrupt(윈도우 안 100%) 가 호출 — 활성 연쇄일 때만
+       · chainFusionAdd: 태양 폭발(SOLAR BURN · SOLAR NOVA) 피해 누적이 호출 — 활성 연쇄일 때만 (v4.12.21: shockBreak·tidalDisrupt 제거)
        · updateChainFusion: step() 이 physics 전에 호출 — 콤보 윈도우(1.05초)가 끝나면 정산
        · settleChainFusion: 가치 합산 → 무게중심에 큰 행성 정확히 1개 생성 → 버퍼 즉시 클리어
          · 태양(10)이면 aliveSunCount() >= 2 → beginSupernova(초신성 + 10.0초 거대 블랙홀) /
@@ -11143,7 +10975,7 @@
        "토성 2개. 토성 2개 합쳐졌을 때 태양으로 20% 점프 가능성은 열어 둬." (2026-12-28 사용자 지시)
        · 토성(8)×2 + 난수 < 0.20 → 목성(9)을 건너뛰고 태양(10) SUPER SUN! (v4.9.4 원래 규칙)
        · 목성(9)×2 → 태양(10) 은 기존처럼 100% · 트리플(토성 8×3 → 태양 10) 그대로
-       · v4.12.18 에서 끈 동반 폭파 2종(pickShockwaveBreak → return null · tidalRule → return 0)은 그대로 비활성. */
+       · v4.12.21: 동반 폭파 2종은 껍데기까지 전부 제거됨 (superSunUpgrade 20% · 목성×2 100% 규칙은 그대로). */
     if (Math.random() < SUPER_SUN_CHANCE) return { nt: 10, super: true };
     if (nt >= 10) return { nt: 10, super: true };
     return { nt: nt, super: false };
@@ -11652,13 +11484,14 @@
   const SLOT_ROLL_DUR = { jackpot: 1.55, pair: 1.05, cosmic: 0.95 };   // 점수 카운트업 롤러 (초) — +100,000 까지 빠르게 (v4.12.3 밸런스)
   const SLOT_RESULT_DUR = { jackpot: 2.85, pair: 2.05, cosmic: 1.85 }; // 축하 퍼포먼스 (탭하면 즉시 종료)
   const SLOT_BULB_N = 36;                   // 마퀴 전구 개수 (화면 둘레 전체)
+  const MAX_COSMO_SPINS = 5;                // v4.12.21: COSMO BONUS! 연속 스핀 상한 — N번째 합체라도 최대 5회 (1→2→3→4→5→5→5…)
 
   let solarDropMode = false;                // true = 태양 모드 (지구급 이상 드랍)
   let slotBonus = null;                     // { phase: 'intro'|'spin'|'tension'|'result', ... }
   let slotForcedReels = null;               // 자동 검증용 — 다음 startSlotBonus 의 릴 결과 강제
   let slotBonusCount = 0;
   let slotLastResult = null;
-  /* v4.12.3: 한 판 내 슈퍼 블랙홀 발생 횟수 = 연속 보너스 스핀 수 (1번째 1스핀 · 2번째 2스핀 · 3번째 3스핀 …) */
+  /* v4.12.3 / v4.12.21: 한 판 내 슈퍼 블랙홀 발생 횟수 (1번째 1스핀 · 2번째 2스핀 … · 스핀 수는 MAX_COSMO_SPINS=5 상한으로 캡) */
   let superBlackHoleCount = 0;
   let slotSession = null;                   // { spinsTotal, spinIndex, total, baseTotal, currentShown, results: [] }
   let slotBulbEls = [];
@@ -11836,9 +11669,9 @@
 
   function startSlotBonus(forcedReels, opts) {
     if (slotBonus) return false;
-    /* v4.12.3: 슈퍼 블랙홀 N번째 발생 → COSMO 보너스 N연속 스핀 세션 (1번째 1스핀 · 2번째 2스핀 · 3번째 3스핀 …) */
+    /* v4.12.3 / v4.12.21: 슈퍼 블랙홀 N번째 발생 → COSMO 보너스 N연속 스핀 세션 (1→2→3→4→5→5→5… · 최대 MAX_COSMO_SPINS=5회 상한) */
     if (!slotSession) {
-      const totalSpins = Math.max(1, superBlackHoleCount | 0);
+      const totalSpins = Math.min(MAX_COSMO_SPINS, Math.max(1, superBlackHoleCount | 0));
       slotSession = { spinsTotal: totalSpins, spinIndex: 0, total: 0, baseTotal: 0, currentShown: 0, results: [] };
     }
     slotSession.spinIndex = Math.min(slotSession.spinsTotal, slotSession.spinIndex + 1);
@@ -13638,10 +13471,9 @@
           if (b.y + b.r > WORLD_H) collideWall(b, 0, -1, b.y + b.r - WORLD_H);
         }
       }
-      /* v4.11.4: 태양 소멸 (SOLAR BURN) — 갓 드랍된 신생 행성(tier 1~9)이 기존 태양(tier 10)에 닿는 순간 즉시 폭파 (조석 파괴보다 먼저) */
+      /* v4.11.4: 태양 소멸 (SOLAR BURN) — 갓 드랍된 신생 행성(tier 1~9)이 기존 태양(tier 10)에 닿는 순간 즉시 폭파 */
       applyFreshDropBurn(h);
-      /* v4.9.4: 거대 행성 조석 파괴 — 접촉한 소행성(tier 1)·태양 근접의 달(tier 2)이 짧은 반짝임 뒤 빛가루로 소멸 */
-      applyTidalDisruption(h);
+      /* v4.12.21: 조석 파괴(applyTidalDisruption) 제거 — 데드코드 청소 */
       // merges + triple grace timers (v4.8.1: 유예 타이머는 매 서브스텝 진행)
       if (pendingMerges.length || hasGrace()) processMerges(h);
       // integrate positions
@@ -13734,23 +13566,17 @@
     addScorePopup(mx, my - TIERS[nt].r * 0.45, gain, 16 + nt * 1.1, 0.85, { boost: nt >= 8 ? 0.6 : 0, fill: Math.min(0.94, 0.38 + nt * 0.056), boomKind: superSun ? 'supersun' : 'merge', boomTier: nt, comboN: combo });
     if (combo >= 2) addComboPopup(mx, my - TIERS[nt].r * 0.45 - 24, combo, 17 + combo * 1.6);
     shakeMag = Math.min(14, Math.max(shakeMag, 1.5 + nt * 0.7 + combo * 0.5));
-    /* v4.9.5: 지구급 이상(pairTier >= 6) 같은 행성 2개 합체 → 붙어 있는 더 큰 행성 1개 충격파 파괴
-       v4.9.9: v4.9.7 원래 동작으로 복원 — pickShockwaveBreak의 기존 가드
-               (초신성/거대 블랙홀 시퀀스 중 · aliveSunCount() >= 2)가 두 번째 태양 생성을 막는다 */
-    const brokeT = pickShockwaveBreak(a, b, tier, nb);
     if (superSun) {
       /* v4.9.9: 새 태양 탄생 → 지구~목성 중력 압축(면적 -58% · v4.10.1). SUPER SUN 연출·진동은 그대로 유지 */
       if (nt === 10) { trySolarNova(nb); trySolarShrink(nb); }
       presentSuperSun(mx, my, nt, combo);   // v4.9.4: SUPER SUN! 팝업 + 황금 빛줄기 + 진동
-      if (brokeT) doShockwaveBreak(brokeT, tier, true);   // v4.9.5: SUPER SUN 진동이 메인 패턴
     } else {
       sfxMerge(nt, combo);
       /* v4.7: 햅틱 — 일반 합체 [10], 3연쇄+/고단계 [16] (태양·초신성은 [25,20,35]) · 음소거 시 OFF */
       /* v4.9.2: 연쇄 폭발(combo ≥ 2) — 콤보 단계별로 점점 강해지는 체인 진동 패턴.
          combo 1은 기존(고단계 [16] · 일반 [10]) 유지, 트리플·초신성·중성자별 기존 패턴 유지 */
-      /* v4.9.5: 충격파 동반 파괴가 일어나면 파괴 햅틱 [18,15,28] 이 이벤트의 메인 패턴 */
-      if (brokeT) doShockwaveBreak(brokeT, tier, false);
-      else haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
+      /* v4.12.21: 충격파 동반 폭파(pickShockwaveBreak·doShockwaveBreak) 제거 — 같은 등급 2개 합체는 항상 정상 진화 */
+      haptic(combo >= 2 ? hapticComboPattern(combo) : ((nt >= 7) ? [16] : [10]));
       /* v4.9.9: (방어) superSun 없이 태양이 태어나는 경로도 중력 압축 발동 */
       if (nt === 10) { trySolarNova(nb); trySolarShrink(nb); }
     }
@@ -15256,22 +15082,6 @@
       halo.addColorStop(1, 'rgba(255,236,160,0)');
       ctx.fillStyle = halo;
       ctx.beginPath(); ctx.arc(0, 0, b.r * 1.36, 0, TAU); ctx.fill();
-      ctx.restore();
-    }
-    /* v4.9.4: 조석 파괴 직전 반짝임 — 거대 행성에 닿은 소행성/달(tier 1~2)이 0.14초 밝게 빛난다 */
-    if (!b.absorbed && b.tideT > 0) {
-      const tp = clamp(b.tideT / TIDE_SHIM, 0, 1);
-      ctx.save();
-      ctx.translate(b.x + tx, b.y + ty);
-      ctx.globalCompositeOperation = 'lighter';
-      const tk = 0.55 + 0.45 * Math.sin(now * 60 + b.id);
-      const tr = b.r * (1.7 + 0.5 * tp);
-      const th = ctx.createRadialGradient(0, 0, b.r * 0.5, 0, 0, tr);
-      th.addColorStop(0, 'rgba(255,255,255,' + (0.5 + 0.35 * tp).toFixed(3) + ')');
-      th.addColorStop(0.55, 'rgba(190,240,255,' + (0.28 + 0.25 * tp * tk).toFixed(3) + ')');
-      th.addColorStop(1, 'rgba(160,230,255,0)');
-      ctx.fillStyle = th;
-      ctx.beginPath(); ctx.arc(0, 0, tr, 0, TAU); ctx.fill();
       ctx.restore();
     }
     ctx.save();
@@ -17834,7 +17644,6 @@
     for (let si = 0; si < 3; si++) if (slotCellEls[si]) slotCellEls[si].classList.remove('win');
     solarDropMode = false; updateSunModeBadge();
     evoPointerReset = false;   // v4.12.1: 새 게임/리셋 — 진화 바 포인터 기본 동작
-    shockBreakCount = 0;   // v4.9.5: 충격파 동반 파괴 카운터 초기화
     solarShrinkWaves = []; solarShrinkCount = 0;   // v4.9.9: 태양 등장 중력 압축 파동·카운터 초기화
     solarNovaCount = 0;                            // v4.11.3: 태양 폭발 카운터 초기화
     solarBurnCount = 0;                            // v4.11.4: 태양 소멸(SOLAR BURN) 카운터 초기화
@@ -18443,12 +18252,12 @@
         comicPeak: COMIC_PEAK,
         bodies: bodies.map(function (b) {
           return { perk: false, heat: Math.round((b.heatT || 0) * 1000) / 1000, glare: Math.round((b.glareT || 0) * 1000) / 1000, id: b.id, t: b.tier, x: b.x, y: b.y, r: b.r, vx: b.vx, vy: b.vy, w: b.omega, age: b.age, ab: b.absorbed, dead: b.dead, sc: b.drawScale, panic: panicMap[b.id] || 0,
-            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0, tideT: b.tideT || 0, tideKind: b.tideKind || 0,
+            face: b.face || 'idle', sig: SIG_FACE_NAMES[b.tier] || '', sx: Math.round(b.sx * 1000) / 1000, sy: Math.round(b.sy * 1000) / 1000, hurtT: b.hurtT, happyT: b.happyT, near: nearMergeMap[b.id] || 0, grace: graceBodyMap[b.id] ? 1 : 0,
             shrunk: !!b.solarShrunk, st: Math.round((b.shrinkT || 0) * 1000) / 1000, sglow: Math.round((b.shrinkGlowT || 0) * 1000) / 1000, m: Math.round(b.m * 100) / 100, fresh: !!b.freshDrop, freshT: Math.round((b.freshT || 0) * 1000) / 1000,
             cf: !!b.fromChainFusion, fglow: Math.round((b.fuseGlowT || 0) * 1000) / 1000, fpop: Math.round((b.fusePopT || 0) * 1000) / 1000 };
         }),
-        particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: bodies.filter(function (b) { return b.tideT > 0; }).length,
-        shockBreakCount: shockBreakCount, breakMinTier: BREAK_MIN_TIER, breakTouchPad: BREAK_TOUCH_PAD, breakScorePerTier: BREAK_SCORE_PER_TIER, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),
+        particles: particles.length, popupCount: popups.length, sunRays: sunRays.length, tideArmed: 0,   // v4.12.21: 조석 파괴 제거 — 진단 호환 항상 0
+        shockBreakCount: 0, hapticShockBreak: HAPTIC_SHOCKBREAK.slice(),   // v4.12.21: 충격파 동반 폭파 제거 — 진단 호환 항상 0
         solarShrinkCount: solarShrinkCount, solarShrinkMul: SOLAR_SHRINK_MUL, solarShrinkDur: SOLAR_SHRINK_DUR, solarShrinkWaveLife: SOLAR_SHRINK_WAVE_LIFE,
         solarNovaCount: solarNovaCount, solarNovaScorePerTier: SOLAR_NOVA_SCORE_PER_TIER,
         solarNovaMinTier: SOLAR_NOVA_MIN_TIER, solarNovaMaxTier: SOLAR_NOVA_MAX_TIER, solarBurnCount: solarBurnCount, solarBurnPad: SOLAR_BURN_PAD, solarBurnScorePerTier: SOLAR_BURN_SCORE_PER_TIER, solarBurnFreshT: SOLAR_BURN_FRESH_T,
@@ -18488,7 +18297,7 @@
           stopFx: slotBonus.stopFx.map(function (v) { return Math.round(v * 1000) / 1000; }), tapSkipped: !!slotBonus.tapSkipped } : null,
         slotBonusCount: slotBonusCount, slotLastResult: slotLastResult ? { type: slotLastResult.type, title: slotLastResult.title, bonus: slotLastResult.bonus, mult: slotLastResult.mult || 0, tier: slotLastResult.tier || 0, reels: slotLastResult.reels.slice(), nearMiss: slotLastResult.nearMiss } : null,
         /* v4.12.3: 한 판 내 슈퍼 블랙홀 발생 횟수(=연속 스핀 수) · 보너스 세션 진행 */
-        superBlackHoleCount: superBlackHoleCount,
+        superBlackHoleCount: superBlackHoleCount, maxCosmoSpins: MAX_COSMO_SPINS,
         slotSession: slotSession ? { spinsTotal: slotSession.spinsTotal, spinIndex: slotSession.spinIndex, total: slotSession.total, baseTotal: slotSession.baseTotal, currentShown: slotSession.currentShown || 0, results: slotSession.results.slice() } : null,
         slotDom: { overlay: !!(slotOverlayEl && slotOverlayEl.classList.contains('show')), machineClass: slotMachineEl ? slotMachineEl.className : '',
           resultText: slotResultEl ? slotResultEl.textContent : '', bonusText: slotBonusTxtEl ? slotBonusTxtEl.textContent : '', subText: slotSubEl ? slotSubEl.textContent : '',
