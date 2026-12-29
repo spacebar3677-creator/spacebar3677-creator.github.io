@@ -3835,6 +3835,91 @@
     #subbar #feverGauge .fg-pct { min-width: 24px; font-size: 10.5px; }
     #subbar .next-lbl { font-size: 12px; letter-spacing: .03em; }
   }
+  /* =====================================================================
+     v4.12.22: 🚪 게임 종료 버튼 — 시작 화면 우하단 · 설정(일시정지) 모달 하단 · 종료 확인 모달
+       · 요청: "코스모 드랍 게임 종료버튼 만들어줘" (2026-12-29)
+       · 확인 모달: "게임을 종료할까요?" / "최고 기록과 진행 상태는 저장돼요." / 계속하기 · 종료
+       · Android: window.Android.exitGame() → MainActivity finishAffinity() · 뒤로가기 → window.cosmoHandleHardwareBack()
+       · 웹(/play/) · 피클 미니앱: window.close() 시도 → 실패 시 안내 토스트 + 타이틀 복귀
+     ===================================================================== */
+  #titleScreen .ts-exit {
+    position: absolute; z-index: 6;
+    right: calc(12px + var(--safe-area-inset-right, env(safe-area-inset-right)));
+    bottom: calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 40px; padding: 3px 13px 4px; border-radius: 999px; cursor: pointer;
+    border: 2.5px solid rgba(255, 246, 224, .7);
+    color: rgba(255, 246, 224, .94);
+    background: rgba(10, 6, 40, .52);
+    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 12.5px; letter-spacing: .04em;
+    box-shadow: 0 2px 0 rgba(10, 4, 36, .65), inset 0 1px 0 rgba(255, 255, 255, .18);
+    transition: transform .08s ease, background .15s ease;
+  }
+  #titleScreen .ts-exit::after { content: ''; position: absolute; inset: -4px; }   /* 손가락 터치 영역 48px 확보 */
+  #titleScreen .ts-exit:active { transform: translateY(2px) scale(.98); background: rgba(40, 24, 100, .68); }
+  .ts-exit-ico { font-size: 14px; line-height: 1; }
+  #titleScreen.closing .ts-exit, #titleScreen.gone .ts-exit { pointer-events: none; }
+  #btnExit.exit-row {
+    margin-top: 2px; color: #a31836;
+    background-color: #ffe3e6;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff6f6 0%, #ffe1e4 58%, #ffc6d0 100%);
+    background-size: 130px 130px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 3px 0 var(--ink), 0 5px 10px rgba(200, 40, 80, .2), inset 0 2px 0 #fff;
+  }
+  #btnExit.exit-row .menu-ico {
+    display: grid; place-items: center; font-size: 20px; line-height: 1;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3b0 0%, #ffd24d 55%, #ffab1c 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+  }
+  #btnExit.exit-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 #fff; }
+  .menu-panel { max-height: calc(100% - var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-height: 700px) {
+    .menu-panel { padding: 10px 10px 8px; }
+    .menu-head { margin-bottom: 6px; }
+    .menu-list { gap: 4px; }
+    .menu-row { min-height: 44px; }
+  }
+  #exitModal { z-index: 97; }
+  #toast { z-index: 96; }
+  #exitModal .exit-card { width: min(90%, 330px); padding: 18px 16px 14px; }
+  .exit-ico {
+    width: 62px; height: 62px; margin: 0 auto 4px; display: grid; place-items: center;
+    font-size: 32px; line-height: 1;
+    border: 3.5px solid var(--ink);
+    border-radius: 22px 26px 21px 27px / 25px 21px 27px 22px;
+    background-color: #ffd84d;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #fff3b0 0%, #ffd24d 55%, #ffab1c 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .75);
+    filter: url(#crayon-edge);
+  }
+  #exitModal .ad-title { margin-top: 8px; font-size: 21px; }
+  #exitModal .ad-desc { margin-top: 6px; font-size: 13.5px; }
+  .exit-actions { display: flex; gap: 9px; margin-top: 14px; }
+  .exit-actions button {
+    flex: 1 1 0; min-height: 48px; padding: 6px 10px; cursor: pointer;
+    font-family: 'Fredoka', 'Black Han Sans', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 16.5px;
+    border: 3.5px solid var(--ink);
+    border-radius: 15px 19px 14px 20px / 18px 14px 20px 15px;
+    filter: url(#crayon-edge);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .exit-actions .exit-stay {
+    color: #1e4a86; background-color: #bfe8ff;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #f2fbff 0%, #c9ecff 55%, #8fc8ff 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .8);
+  }
+  .exit-actions .exit-go {
+    color: #fff; background-color: #ee5850;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ffa393 0%, #ff5f6e 52%, #e02a52 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5);
+    text-shadow: 0 2px 0 rgba(120, 10, 30, .6);
+  }
+  .exit-actions button:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5); }
+  .exit-actions button:focus-visible, #btnExit.exit-row:focus-visible, #titleScreen .ts-exit:focus-visible { outline: 3px solid #7df9ff; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -4030,6 +4115,11 @@
           </span>
           <span class="menu-txt" data-i18n="menuRestart">새 게임</span>
         </button>
+        <!-- v4.12.22: 🚪 게임 종료 — 설정(일시정지) 모달 하단 · 탭 → 종료 확인 모달 -->
+        <button class="menu-row exit-row" id="btnExit" type="button" aria-label="게임 종료" title="게임 종료">
+          <span class="menu-ico" aria-hidden="true">🚪</span>
+          <span class="menu-txt" data-i18n="menuExit">게임 종료</span>
+        </button>
       </div>
       <div class="menu-note" id="menuNote" data-i18n="menuNote">무료 버전 · 인앱결제 없음</div>
     </div>
@@ -4109,6 +4199,19 @@
       <div class="ad-desc" id="adDesc">3초 카운트다운 뒤 보상이 지급됩니다</div>
       <div class="ad-ring"><span id="adCount">3</span></div>
       <button class="ad-cancel" id="adCancel" type="button">건너뛰기 (보상 없음)</button>
+    </div>
+  </div>
+
+  <!-- v4.12.22: 🚪 게임 종료 확인 모달 — 설정 모달 · 시작 화면 종료 버튼 · Android 뒤로가기에서 열린다 -->
+  <div class="modal center" id="exitModal" aria-hidden="true">
+    <div class="ad-card exit-card" role="dialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitDesc">
+      <div class="exit-ico" aria-hidden="true">🚪</div>
+      <div class="ad-title" id="exitTitle" data-i18n="exitTitle">게임을 종료할까요?</div>
+      <div class="ad-desc" id="exitDesc" data-i18n="exitDesc">최고 기록과 진행 상태는 저장돼요.</div>
+      <div class="exit-actions">
+        <button class="exit-stay" id="btnExitCancel" type="button" data-i18n="exitStay">계속하기</button>
+        <button class="exit-go" id="btnExitConfirm" type="button" data-i18n="exitConfirm">종료</button>
+      </div>
     </div>
   </div>
 
@@ -4281,6 +4384,10 @@
         </div>
       </div>
     </div>
+    <!-- v4.12.22: 🚪 게임 종료 — 시작 화면 우하단 작은 종료 버튼 (탭 → 종료 확인 모달) -->
+    <button class="ts-exit notranslate" id="btnTitleExit" type="button" aria-label="게임 종료" title="게임 종료" translate="no">
+      <span class="ts-exit-ico" aria-hidden="true">🚪</span><span data-i18n="exitConfirm">종료</span>
+    </button>
     <div class="ts-splash" aria-hidden="true"></div>
   </div>
 
@@ -4524,8 +4631,16 @@
                   (doShockwaveBreak · applyTidalDisruption · tidalDisrupt · spawnTidalDust · sfxTidal · tideT 렌더 · TIDE_* · BREAK_* 상수 · shockBreakCount 변수) 제거.
                   → superSunUpgrade() 20% 토성→태양 · 반지름표(15·20·26·32·34·36·42·49·56·85) · Screen Wake Lock · Android FLAG_KEEP_SCREEN_ON ·
                     cancelAimGesture() · 의도된 SUN+SUN 초신성 · 은하 흡입 · COSMO BONUS! · 중성자별 0.3% · 블랙홀 드롭 · 첫 태양 SOLAR NOVA · localStorage/BEST 100% 유지
-               · 버전 4.12.21 / 41221 */
-  const GAME_VERSION = '4.12.21';
+  /* v4.12.22: 🚪 게임 종료 버튼 — "코스모 드랍 게임 종료버튼 만들어줘" (2026-12-29)
+               ① 설정(일시정지) 모달 하단에 눈에 띄는 🚪 게임 종료 버튼 · 시작 화면 우하단에 작은 🚪 종료 버튼
+               ② 탭 → 종료 확인 모달 "게임을 종료할까요?" / "최고 기록과 진행 상태는 저장돼요." / 계속하기 · 종료 (KO/EN i18n)
+               ③ Android: MainActivity JS 브리지 window.Android.exitGame() → finishAffinity() · 하드웨어/제스처 뒤로가기 → window.cosmoHandleHardwareBack()
+                  (모달 열려 있으면 닫기 · 플레이/타이틀/게임오버에서는 종료 확인 모달 · 기존 뒤로가기 규칙과 충돌 없음)
+               ④ 웹(/play/) · 피클 미니앱: 브리지 없으면 window.close() 시도 → 막히면 "앱 화면 상단 ← 버튼을 눌러 종료해 주세요" 토스트 + 타이틀 복귀
+               ⑤ 기존 규칙 100% 유지 — Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · FLAG_KEEP_SCREEN_ON · 토성×2 20% 태양 · r=85 ·
+                  COSMO BONUS! 중화 문구 · 행성 낙하!/Drop a planet! · BGM · 월드 랭킹 · 무료+광고(enableIAP:false) · localStorage/BEST
+               · 버전 4.12.22 / 41222 */
+  const GAME_VERSION = '4.12.22';
 
   /* =====================================================================
      Helpers
@@ -4775,8 +4890,17 @@
   /* v4.9.3 refs: 태양 모티브 크레파스 시작화면 */
   const titleScreen = document.getElementById('titleScreen');
   const btnTitlePlay = document.getElementById('btnTitlePlay');
+  /* v4.12.22: 🚪 게임 종료 버튼 — 종료 확인 모달 · 시작 화면 종료 버튼 */
+  const exitModal = document.getElementById('exitModal');
+  const btnExit = document.getElementById('btnExit');
+  const btnTitleExit = document.getElementById('btnTitleExit');
+  const btnExitCancel = document.getElementById('btnExitCancel');
+  const btnExitConfirm = document.getElementById('btnExitConfirm');
   const titleBestVal = document.getElementById('titleBestVal');
   let titleOpen = true;   // 앱 최초 진입에만 표시 — [▶ PLAY] 탭 전까지 행성 드롭 대기
+  let titleHideTimer = 0; // v4.12.22: 타이틀 복귀(showTitleScreen) 시 이전 startFromTitle 의 'gone' 타이머 취소용
+  let exitOpen = false;   // v4.12.22: 게임 종료 확인 모달 열림 (isPaused 에 포함 → 확인 중 게임 일시정지)
+  let exitVia = '';       // v4.12.22: 마지막 종료 경로 진단 ('Android.exitGame' | 'window.close' | 'fallback-title')
 
   /* ---------- Play Store build config (optional; absent in the Pickle mini-app) ---------- */
   const PFG = (window.COSMO_CONFIG && typeof window.COSMO_CONFIG === 'object') ? window.COSMO_CONFIG : null;
@@ -5106,6 +5230,13 @@
       menuLang: '언어',
       menuMode: '게임 모드',
       menuRestart: '새 게임',
+      /* ---- v4.12.22: 🚪 게임 종료 버튼 · 종료 확인 모달 ---- */
+      menuExit: '게임 종료',
+      exitTitle: '게임을 종료할까요?',
+      exitDesc: '최고 기록과 진행 상태는 저장돼요.',
+      exitStay: '계속하기',
+      exitConfirm: '종료',
+      exitHint: '앱 화면 상단 ← 버튼을 눌러 종료해 주세요',
       modeShortClassic: 'CLASSIC',
       modeShortRush: '3s RUSH',
       modePopClassic: 'CLASSIC MODE!',
@@ -5350,6 +5481,13 @@
       menuLang: 'Language',
       menuMode: 'Game Mode',
       menuRestart: 'New Game',
+      /* ---- v4.12.22: exit game button · confirmation modal ---- */
+      menuExit: 'Exit Game',
+      exitTitle: 'Quit the game?',
+      exitDesc: 'Your best score and progress will be saved.',
+      exitStay: 'Keep Playing',
+      exitConfirm: 'Quit',
+      exitHint: 'Tap the ← button at the top of the app screen to exit',
       modeShortClassic: 'Classic',
       modeShortRush: '3s Rush',
       modePopClassic: 'Classic',
@@ -8642,6 +8780,80 @@
     menuModal.classList.remove('show');
     menuModal.setAttribute('aria-hidden', 'true');
   }
+
+  /* ---- v4.12.22: 🚪 게임 종료 버튼 — 종료 확인 모달 · Android/웹 종료 경로 · 하드웨어 뒤로가기 ---- */
+  function openExitConfirm() {
+    if (exitOpen) return;
+    if (superNovaTouchLocked()) return;
+    exitOpen = true;
+    if (exitModal) { exitModal.classList.add('show'); exitModal.setAttribute('aria-hidden', 'false'); }
+    audioReady();
+    sfxArm();
+  }
+  function closeExitConfirm() {
+    if (!exitOpen) return;
+    exitOpen = false;
+    if (exitModal) { exitModal.classList.remove('show'); exitModal.setAttribute('aria-hidden', 'true'); }
+  }
+  /* 종료 확정 → Android 는 MainActivity 가 주입한 window.Android.exitGame() → finishAffinity()
+     웹(/play/) · 피클 미니앱은 window.close() 시도, 막히면 안내 토스트 + 타이틀 복귀 */
+  function doExitNow() {
+    try {
+      if (window.Android && typeof window.Android.exitGame === 'function') {
+        exitVia = 'Android.exitGame';
+        window.Android.exitGame();
+        return exitVia;
+      }
+    } catch (e) {}
+    exitVia = 'window.close';
+    try { window.close(); } catch (e) {}
+    /* 창이 닫히지 않으면(브라우저 WebView 가 window.close() 를 막으면) 이 타이머가 살아남는다 */
+    setTimeout(function () {
+      exitVia = 'fallback-title';
+      toast(t('exitHint'));
+      showTitleScreen();
+    }, 180);
+    return exitVia;
+  }
+  function confirmExit() {
+    closeExitConfirm();
+    flushBest();     // 진행 중이던 판의 최고 기록까지 즉시 저장
+    audioReady();
+    return doExitNow();
+  }
+  /* 종료 후 웹/미니앱에서 타이틀로 깔끔하게 복귀 — 모든 모달 닫고 보드 리셋 · 타이틀 아트 재시작 */
+  function showTitleScreen() {
+    closeExitConfirm();
+    if (menuOpen) closeMenu();
+    if (shopOpen) closeShop();
+    if (rankOpen) closeRank();
+    if (adDemo) cancelAdDemo();
+    if (shareFallback && !shareFallback.hidden) hideShareFallback();
+    if (avatarPick && !avatarPick.hidden) toggleAvatarPick();
+    if (titleHideTimer) { clearTimeout(titleHideTimer); titleHideTimer = 0; }
+    titleOpen = true;
+    titleScreen.classList.remove('gone', 'closing');
+    titleScreen.setAttribute('aria-hidden', 'false');
+    newGame();
+    paintCrayonSun();
+    layoutTitleLogo();
+    updateTitleBest();
+  }
+  /* Android 하드웨어/제스처 뒤로가기 — MainActivity 가 evaluateJavascript 로 호출.
+     true = 웹이 처리(모달 닫기 또는 종료 확인 모달) · false = 처리 안 함(네이티브 기본 뒤로가기) */
+  window.cosmoHandleHardwareBack = function () {
+    try {
+      if (exitOpen) { closeExitConfirm(); return true; }
+      if (adDemo) { cancelAdDemo(); return true; }
+      if (shopOpen) { closeShop(); return true; }
+      if (rankOpen) { closeRank(); return true; }
+      if (menuOpen) { closeMenu(); return true; }
+      if (shareFallback && !shareFallback.hidden) { hideShareFallback(); return true; }
+      if (avatarPick && !avatarPick.hidden) { toggleAvatarPick(); return true; }
+      openExitConfirm();
+      return true;
+    } catch (e) { return false; }
+  };
   function pickSkin(id) {
     const sk = SKINS.find(function (s) { return s.id === id; });
     if (!sk) return;
@@ -8665,7 +8877,7 @@
   }
 
   /* ---- rewarded-ad demo modal ---- */
-  function isPaused() { return titleOpen || shopOpen || !!adDemo || rankOpen || menuOpen || nativeAdPaused; }
+  function isPaused() { return titleOpen || shopOpen || !!adDemo || rankOpen || menuOpen || exitOpen || nativeAdPaused; }
   function adTitleFor(purpose) {
     return purpose === 'revive' ? t('adTitleRevive') : purpose === 'shake' ? t('adTitleShake') : t('adTitleHole');
   }
@@ -10414,6 +10626,10 @@
     overTitle.textContent = t('overTitle');
     overTitle.setAttribute('data-text', t('overTitle'));   // v4.9.3: 2-레이어 GAME OVER 외곽선 텍스트
     if (btnTitlePlay) btnTitlePlay.setAttribute('aria-label', t('titlePlay'));
+    /* v4.12.22: 🚪 게임 종료 버튼 라벨/접근성 이름 */
+    if (btnExit) { btnExit.setAttribute('aria-label', t('menuExit')); btnExit.title = t('menuExit'); }
+    if (btnTitleExit) { btnTitleExit.setAttribute('aria-label', t('menuExit')); btnTitleExit.title = t('menuExit'); }
+    if (exitModal) { var exitCardEl = exitModal.querySelector('.exit-card'); if (exitCardEl) exitCardEl.setAttribute('aria-label', t('exitTitle')); }
     updateTitleBest();
     /* v4.9.2: OS 이모지 🏆 → 크레파스 트로피 인라인 SVG */
     recordBadge.innerHTML = icoText('trophy', t('record'));
@@ -17616,7 +17832,8 @@
     titleScreen.setAttribute('aria-hidden', 'true');
     newGame({ cheer: true });
     updateHudLive(true);
-    setTimeout(function () {
+    titleHideTimer = setTimeout(function () {
+      titleHideTimer = 0;
       titleScreen.classList.add('gone');
       titleScreen.classList.remove('closing');
     }, 480);
@@ -17826,6 +18043,12 @@
   btnMenu.addEventListener('click', function () { audioReady(); openMenu(); });
   btnMenuClose.addEventListener('click', function () { closeMenu(); });
   menuModal.addEventListener('click', function (e) { if (e.target === menuModal) closeMenu(); });
+  /* v4.12.22: 🚪 게임 종료 버튼 — 설정 모달 하단 · 시작 화면 우하단 · 확인 모달(계속하기/종료) */
+  if (btnExit) btnExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });
+  if (btnTitleExit) btnTitleExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });
+  if (btnExitCancel) btnExitCancel.addEventListener('click', function () { audioReady(); closeExitConfirm(); });
+  if (btnExitConfirm) btnExitConfirm.addEventListener('click', function () { confirmExit(); });
+  if (exitModal) exitModal.addEventListener('click', function (e) { if (e.target === exitModal) closeExitConfirm(); });
   if (btnAvatar) btnAvatar.addEventListener('click', function () { audioReady(); toggleAvatarPick(); });
   if (avatarGrid) avatarGrid.addEventListener('click', function (e) {
     const b = e.target.closest ? e.target.closest('.avatar-opt') : null;
@@ -18179,7 +18402,7 @@
         daily: { date: dailyDate, m: daily.m, e: daily.e, c: daily.c },
         continueUsed: continueUsed, noAdsDemo: noAdsDemo, noAdsOwned: noAdsOwned, iapEnabled: IAP_ENABLED, nativeBridge: !!NATIVE, nativeAdPaused: nativeAdPaused, ownedSkins: ownedSkins.slice(),
         shopOpen: shopOpen, adDemo: adDemo ? { purpose: adDemo.purpose, t: adDemo.t } : null,
-        menuOpen: menuOpen, avatar: currentAvatar(), avatarOpen: !!(avatarPick && !avatarPick.hidden),
+        menuOpen: menuOpen, exitOpen: exitOpen, exitVia: exitVia, avatar: currentAvatar(), avatarOpen: !!(avatarPick && !avatarPick.hidden),
         paused: isPaused(), rank: cosmicRank(score).id,
         rankOpen: rankOpen, rankTab: rankTab, rankLoading: rankLoading, rankOffline: rankOffline,
         rankCount: (rankData[rankTab] || []).length, rankMe: rankMe[rankTab], nickname: nickname, country: country,
