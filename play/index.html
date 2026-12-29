@@ -3842,23 +3842,7 @@
        · Android: window.Android.exitGame() → MainActivity finishAffinity() · 뒤로가기 → window.cosmoHandleHardwareBack()
        · 웹(/play/) · 피클 미니앱: window.close() 시도 → 실패 시 안내 토스트 + 타이틀 복귀
      ===================================================================== */
-  #titleScreen .ts-exit {
-    position: absolute; z-index: 6;
-    right: calc(12px + var(--safe-area-inset-right, env(safe-area-inset-right)));
-    bottom: calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 40px; padding: 3px 13px 4px; border-radius: 999px; cursor: pointer;
-    border: 2.5px solid rgba(255, 246, 224, .7);
-    color: rgba(255, 246, 224, .94);
-    background: rgba(10, 6, 40, .52);
-    font-family: 'Fredoka', 'Jua', 'Pretendard', sans-serif; font-weight: 700; font-size: 12.5px; letter-spacing: .04em;
-    box-shadow: 0 2px 0 rgba(10, 4, 36, .65), inset 0 1px 0 rgba(255, 255, 255, .18);
-    transition: transform .08s ease, background .15s ease;
-  }
-  #titleScreen .ts-exit::after { content: ''; position: absolute; inset: -4px; }   /* 손가락 터치 영역 48px 확보 */
-  #titleScreen .ts-exit:active { transform: translateY(2px) scale(.98); background: rgba(40, 24, 100, .68); }
-  .ts-exit-ico { font-size: 14px; line-height: 1; }
-  #titleScreen.closing .ts-exit, #titleScreen.gone .ts-exit { pointer-events: none; }
+  /* v4.12.25: 시작(타이틀) 화면 우하단 #btnTitleExit(⏻ 종료) 버튼 제거 — "시작화면의 종료버튼은 빼줘" */
   #btnExit.exit-row {
     margin-top: 2px; color: #a31836;
     background-color: #ffe3e6;
@@ -3919,7 +3903,7 @@
     text-shadow: 0 2px 0 rgba(120, 10, 30, .6);
   }
   .exit-actions button:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5); }
-  .exit-actions button:focus-visible, #btnExit.exit-row:focus-visible, #titleScreen .ts-exit:focus-visible { outline: 3px solid #7df9ff; outline-offset: 2px; }
+  .exit-actions button:focus-visible, #btnExit.exit-row:focus-visible { outline: 3px solid #7df9ff; outline-offset: 2px; }
   /* =====================================================================
      v4.12.23: 🚪 상단바 게임 종료 버튼 (#btnTopExit) — 가장 왼쪽 (랭킹 옆)
        · "게임 종료버튼을 상단바에 만들어줘" → "랭킹 옆에" / "가장 왼쪽" (2026-12-29)
@@ -3973,16 +3957,7 @@
     color: #fff;
   }
   #btnExit.exit-row .menu-ico .power-ico { display: block; width: 25px; height: 25px; filter: drop-shadow(0 1.5px 0 rgba(110, 8, 20, .6)); }
-  #titleScreen .ts-exit { border-color: rgba(255, 128, 112, .9); }
-  #titleScreen .ts-exit .ts-exit-ico {
-    display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
-    border: 2px solid var(--ink);
-    background-color: #e52836;
-    background-image: var(--crayon-grain), linear-gradient(180deg, #ff6a5a 0%, #e52836 55%, #b81424 100%);
-    background-size: 60px 60px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
-    box-shadow: 0 1.5px 0 var(--ink);
-  }
-  #titleScreen .ts-exit .ts-exit-ico .power-ico { display: block; width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(110, 8, 20, .6)); }
+  /* v4.12.25: #titleScreen .ts-exit · .ts-exit-ico 크레파스 레드 전원 아이콘 규칙 제거(타이틀 종료 버튼 삭제) */
   #exitModal .exit-ico {
     background-color: #e52836;
     background-image: var(--crayon-grain), linear-gradient(180deg, #ff6a5a 0%, #e52836 55%, #b81424 100%);
@@ -4473,10 +4448,7 @@
         </div>
       </div>
     </div>
-    <!-- v4.12.24: ⏻ 게임 종료 — 시작 화면 우하단 (붉은 크레파스 전원 아이콘) · 탭 → 종료 확인 모달 -->
-    <button class="ts-exit notranslate" id="btnTitleExit" type="button" aria-label="게임 종료" title="게임 종료" translate="no">
-      <span class="ts-exit-ico" aria-hidden="true"><svg class="power-ico" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M42.9 19.4A19 19 0 1 1 21.1 19.4"/><path d="M32 8v21"/></svg></span><span data-i18n="exitConfirm">종료</span>
-    </button>
+    <!-- v4.12.25: 시작 화면 우하단 #btnTitleExit(⏻ 종료) 버튼 제거 — "시작화면의 종료버튼은 빼줘" (상단바 ⏻ #btnTopExit · 설정 ⏻ #btnExit 는 유지) -->
     <div class="ts-splash" aria-hidden="true"></div>
   </div>
 
@@ -4744,7 +4716,14 @@
                ④ 320×568 · 360×640 · 390×844 겹침 0 · 7자리 점수/BEST 잘림 0 · 탭 → 기존 openExitConfirm() 모달·Android finishAffinity() 100% 유지
                ⑤ v4.12.23 기능 전부 보존 — [⏻][🏆] — SCORE — [🛍️][⚙] · v4.12.22 종료 경로 3곳 · Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · 토성×2 20% 태양 · r=85
                · 버전 4.12.24 / 41224 */
-  const GAME_VERSION = '4.12.24';
+  /* v4.12.25: Android 상단바 잘림 긴급 수정 + 시작 화면 종료 버튼 제거 — "업데이트 하니까 상단바가 안보여. 그리고 시작화면의 종료버튼은 빼줘." (2026-12-29)
+               ① 시작(타이틀) 화면 우하단 #btnTitleExit(⏻ 종료) 버튼·전용 CSS·JS 참조 제거 — 상단바 붉은 ⏻ #btnTopExit · 설정 모달 하단 ⏻ #btnExit · 확인 모달 #exitModal · 하드웨어 뒤로가기 그대로 유지
+               ② Android 상단바 잘림 원인(네이티브 MainActivity, v4.12.21~24): super.onCreate() 전에 getWindow()/decor 를 건드려 스플래시 테마(Theme.SplashScreen = ActionBar 있음)로 decor 가 만들어져 "COSMO DROP" ActionBar 가 상단을 덮음
+                  → v4.12.25: super.onCreate() 먼저 → EdgeToEdge.enable(SystemBarStyle.dark) · AppTheme.NoActionBarLaunch 에 windowActionBar=false·windowNoTitle=true·postSplashScreenTheme 추가 · WindowInsets(statusBars+displayCutout) JS 브리지(getSafeAreaInsets)
+               ③ 안전 여백: #app padding-top = 6px + var(--safe-area-inset-top, env(safe-area-inset-top)) (Capacitor SystemBars css 주입 + native-bridge WindowInsets 보강, 중복 패딩 0) — 상단바 4버튼·SCORE·BEST 100% 표시
+               ④ v4.12.24 기능 전부 보존 — 붉은 크레파스 전원 버튼 [⏻][🏆] — SCORE — [🛍️][⚙] · 상단 4개 아이콘 확대 · 종료 확인 모달 · Android finishAffinity() · MAX_COSMO_SPINS=5 · 토성×2 20% 태양 · r=85
+               · 버전 4.12.25 / 41225 */
+  const GAME_VERSION = '4.12.25';
 
   /* =====================================================================
      Helpers
@@ -4994,10 +4973,9 @@
   /* v4.9.3 refs: 태양 모티브 크레파스 시작화면 */
   const titleScreen = document.getElementById('titleScreen');
   const btnTitlePlay = document.getElementById('btnTitlePlay');
-  /* v4.12.22: 🚪 게임 종료 버튼 — 종료 확인 모달 · 시작 화면 종료 버튼 */
+  /* v4.12.22: 🚪 게임 종료 버튼 — 종료 확인 모달 (v4.12.25: 시작 화면 종료 버튼 제거) */
   const exitModal = document.getElementById('exitModal');
   const btnExit = document.getElementById('btnExit');
-  const btnTitleExit = document.getElementById('btnTitleExit');
   const btnExitCancel = document.getElementById('btnExitCancel');
   const btnExitConfirm = document.getElementById('btnExitConfirm');
   const btnTopExit = document.getElementById('btnTopExit');   // v4.12.23: 상단바 🚪 게임 종료 버튼 (랭킹 옆 · 가장 왼쪽)
@@ -10733,7 +10711,6 @@
     if (btnTitlePlay) btnTitlePlay.setAttribute('aria-label', t('titlePlay'));
     /* v4.12.22: 🚪 게임 종료 버튼 라벨/접근성 이름 */
     if (btnExit) { btnExit.setAttribute('aria-label', t('menuExit')); btnExit.title = t('menuExit'); }
-    if (btnTitleExit) { btnTitleExit.setAttribute('aria-label', t('menuExit')); btnTitleExit.title = t('menuExit'); }
     if (btnTopExit) { btnTopExit.setAttribute('aria-label', t('menuExit')); btnTopExit.title = t('menuExit'); }   // v4.12.23
     if (exitModal) { var exitCardEl = exitModal.querySelector('.exit-card'); if (exitCardEl) exitCardEl.setAttribute('aria-label', t('exitTitle')); }
     updateTitleBest();
@@ -18149,9 +18126,8 @@
   btnMenu.addEventListener('click', function () { audioReady(); openMenu(); });
   btnMenuClose.addEventListener('click', function () { closeMenu(); });
   menuModal.addEventListener('click', function (e) { if (e.target === menuModal) closeMenu(); });
-  /* v4.12.22: 🚪 게임 종료 버튼 — 설정 모달 하단 · 시작 화면 우하단 · 확인 모달(계속하기/종료) */
+  /* v4.12.22: 🚪 게임 종료 버튼 — 설정 모달 하단 · 확인 모달(계속하기/종료) (v4.12.25: 시작 화면 종료 버튼 제거) */
   if (btnExit) btnExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });
-  if (btnTitleExit) btnTitleExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });
   if (btnExitCancel) btnExitCancel.addEventListener('click', function () { audioReady(); closeExitConfirm(); });
   if (btnExitConfirm) btnExitConfirm.addEventListener('click', function () { confirmExit(); });
   if (btnTopExit) btnTopExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });   // v4.12.23: 상단바 🚪 → 기존 종료 확인 모달

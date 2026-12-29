@@ -147,8 +147,8 @@
       var st = document.createElement('style');
       st.id = 'cosmo-native-css';
       st.textContent =
-        'html.cosmo-native-banner #app{padding-bottom:calc(6px + env(safe-area-inset-bottom) + var(--cosmo-banner-inset,0px))}' +
-        'html.cosmo-native-banner #toast{bottom:calc(158px + env(safe-area-inset-bottom) + var(--cosmo-banner-inset,0px))}';
+        'html.cosmo-native-banner #app{padding-bottom:calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--cosmo-banner-inset,0px))}' +
+        'html.cosmo-native-banner #toast{bottom:calc(158px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--cosmo-banner-inset,0px))}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) {}
   }
@@ -167,6 +167,32 @@
         root.classList.remove('cosmo-native-banner');
       }
     } catch (e) {}
+  }
+
+  /* -------------------------------------------------------------------------
+     v4.12.25: 네이티브 WindowInsets 안전 여백 보강.
+     MainActivity.installSafeAreaBridge() 가 android.R.id.content 에서 받은 WindowInsets
+     (statusBars | displayCutout)을 CSS px JSON 으로 캐시해 window.Android.getSafeAreaInsets() 로 준다.
+     Capacitor SystemBars(css) 의 --safe-area-inset-* 주입이 비어 있어도 실제 안전 여백으로 채워
+     게임 상단바가 상태바·노치 아래에 100% 보이게 한다. 0 이면 건드리지 않고(구형 WebView 는 SystemBars
+     가 decor 를 직접 패딩하며 content 인셋이 0 으로 온다) 이미 같은 값이면 그대로 둔다 — 중복 패딩 0.
+     ---------------------------------------------------------------------- */
+  function syncNativeSafeArea() {
+    try {
+      if (!isNative) return;
+      if (!window.Android || typeof window.Android.getSafeAreaInsets !== 'function') return;
+      var raw = window.Android.getSafeAreaInsets();
+      if (!raw || typeof raw !== 'string') return;
+      var ins = JSON.parse(raw);
+      if (!ins) return;
+      var root = document.documentElement;
+      if (!root) return;
+      var keys = { top: '--safe-area-inset-top', right: '--safe-area-inset-right', bottom: '--safe-area-inset-bottom', left: '--safe-area-inset-left' };
+      for (var k in keys) {
+        var v = Number(ins[k]) || 0;
+        if (v > 0) root.style.setProperty(keys[k], Math.round(v) + 'px');
+      }
+    } catch (e) { pushLog('syncNativeSafeArea error: ' + e); }
   }
 
   /* -------------------------------------------------------------------------
@@ -722,6 +748,13 @@
   if (isNative) {
     state.owned = IAP_ENABLED ? readOwnedFlag() : false;
     injectCss();
+    syncNativeSafeArea();
+    setTimeout(syncNativeSafeArea, 250);
+    setTimeout(syncNativeSafeArea, 1200);
+    try {
+      window.addEventListener('resize', syncNativeSafeArea);
+      window.addEventListener('orientationchange', syncNativeSafeArea);
+    } catch (e2) {}
     setTimeout(function () {
       initAdMob().catch(function (e) { pushLog('initAdMob uncaught: ' + e); state.admobDone = true; })
         .then(function () { state.admobDone = true; maybeEmitReady(); });
