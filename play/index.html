@@ -3920,6 +3920,29 @@
   }
   .exit-actions button:active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, .5); }
   .exit-actions button:focus-visible, #btnExit.exit-row:focus-visible, #titleScreen .ts-exit:focus-visible { outline: 3px solid #7df9ff; outline-offset: 2px; }
+  /* =====================================================================
+     v4.12.23: 🚪 상단바 게임 종료 버튼 (#btnTopExit) — 가장 왼쪽 (랭킹 옆)
+       · "게임 종료버튼을 상단바에 만들어줘" → "랭킹 옆에" / "가장 왼쪽" (2026-12-29)
+       · 순서: [🚪 종료] [🏆 랭킹] — SCORE — [🛍️ 상점] [⚙ 설정]  좌우 2:2 대칭
+       · 탭 → openExitConfirm() 기존 종료 확인 모달 그대로 · 터치 영역 ≥ 40px
+     ===================================================================== */
+  .top-btn.exit-btn {
+    background-color: #e8436b;
+    background-image: var(--crayon-grain), linear-gradient(165deg, #ff9fb0 0%, #ee5474 55%, #a81c47 100%);
+  }
+  .top-btn.exit-btn .top-exit-ico {
+    position: relative; display: block; line-height: 1;
+    font-size: clamp(19px, 6.6vw, 27px);
+    filter: drop-shadow(0 2px 0 rgba(23, 16, 43, .5));
+  }
+  /* v4.12.23: 상단 버튼 4개(좌 2 · 우 2) — 좁은 화면에서 컴팩트(40~46px · 간격 3px)로 점수·BEST 잘림 0 */
+  @media (max-width: 460px) {
+    #topbar { gap: 3px; }
+    .top-btn { width: clamp(40px, 10.5vw, 46px); height: clamp(40px, 10.5vw, 46px); }
+    .top-btn .svg-ico { width: clamp(21px, 5.6vw, 24px); height: clamp(21px, 5.6vw, 24px); }
+    .top-btn.rank-btn .svg-ico { width: clamp(24px, 6.4vw, 28px); height: clamp(24px, 6.4vw, 28px); }
+    .top-btn.exit-btn .top-exit-ico { font-size: clamp(20px, 5.4vw, 24px); }
+  }
 </style>
 </head>
 <body>
@@ -3944,6 +3967,10 @@
 
   <div id="topbar">
     <!-- v4.9.2: 국가 1:1 VS 버튼 제거 — 월드 랭킹(트로피) 중심 상단바 -->
+    <!-- v4.12.23: 🚪 게임 종료 — 상단바 가장 왼쪽 (랭킹 옆) · 탭 → 종료 확인 모달 -->
+    <button class="top-btn exit-btn" id="btnTopExit" type="button" aria-label="게임 종료" title="게임 종료">
+      <span class="top-exit-ico" aria-hidden="true">🚪</span>
+    </button>
     <button class="top-btn rank-btn" id="btnRank" type="button" aria-label="월드 랭킹" title="월드 랭킹">
       <svg class="svg-ico" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M16.5 13.5c0-2 1.6-3.5 3.5-3.5h24c1.9 0 3.5 1.5 3.5 3.5v10c0 8.8-6 15.3-13.2 16.1v4.4h5.4c1.9 0 3.4 1.5 3.4 3.4s-1.5 3.4-3.4 3.4H24.3c-1.9 0-3.4-1.5-3.4-3.4s1.5-3.4 3.4-3.4h5.4v-4.4C22.5 38.8 16.5 32.3 16.5 23.5v-10Z" fill="url(#trGradGold)" stroke="#1b1035" stroke-width="3.6"/>
@@ -4640,7 +4667,15 @@
                ⑤ 기존 규칙 100% 유지 — Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · FLAG_KEEP_SCREEN_ON · 토성×2 20% 태양 · r=85 ·
                   COSMO BONUS! 중화 문구 · 행성 낙하!/Drop a planet! · BGM · 월드 랭킹 · 무료+광고(enableIAP:false) · localStorage/BEST
                · 버전 4.12.22 / 41222 */
-  const GAME_VERSION = '4.12.22';
+  /* v4.12.23: 🚪 상단바 게임 종료 버튼 — "게임 종료버튼을 상단바에 만들어줘" → "랭킹 옆에" / "가장 왼쪽" (2026-12-29)
+               ① 상단바 가장 왼쪽(랭킹 옆) #btnTopExit 🚪 컴팩트 크레파스 버튼 — [🚪][🏆] — SCORE — [🛍️][⚙] 좌우 2:2 대칭
+               ② 탭 → 기존 openExitConfirm() 종료 확인 모달 그대로 ("게임을 종료할까요?" / "최고 기록과 진행 상태는 저장돼요." / 계속하기 · 종료)
+               ③ 좁은 화면(≤460px) 상단 버튼 40~46px·간격 3px 컴팩트 — 320×568 · 360×640 · 390×844 점수/BEST 잘림·겹침 0 (터치 ≥ 40px)
+               ④ 기존 v4.12.22 종료 경로 3곳(설정 모달 🚪 게임 종료 · 타이틀 우하단 🚪 종료 · Android 뒤로가기) 100% 유지
+               ⑤ v4.12.22 기능 전부 보존 — Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · FLAG_KEEP_SCREEN_ON · 토성×2 20% 태양 · r=85 ·
+                  COSMO BONUS! · 행성 낙하!/Drop a planet! · BGM · 월드 랭킹 · 무료+광고(enableIAP:false) · localStorage/BEST
+               · 버전 4.12.23 / 41223 */
+  const GAME_VERSION = '4.12.23';
 
   /* =====================================================================
      Helpers
@@ -4896,6 +4931,7 @@
   const btnTitleExit = document.getElementById('btnTitleExit');
   const btnExitCancel = document.getElementById('btnExitCancel');
   const btnExitConfirm = document.getElementById('btnExitConfirm');
+  const btnTopExit = document.getElementById('btnTopExit');   // v4.12.23: 상단바 🚪 게임 종료 버튼 (랭킹 옆 · 가장 왼쪽)
   const titleBestVal = document.getElementById('titleBestVal');
   let titleOpen = true;   // 앱 최초 진입에만 표시 — [▶ PLAY] 탭 전까지 행성 드롭 대기
   let titleHideTimer = 0; // v4.12.22: 타이틀 복귀(showTitleScreen) 시 이전 startFromTitle 의 'gone' 타이머 취소용
@@ -10629,6 +10665,7 @@
     /* v4.12.22: 🚪 게임 종료 버튼 라벨/접근성 이름 */
     if (btnExit) { btnExit.setAttribute('aria-label', t('menuExit')); btnExit.title = t('menuExit'); }
     if (btnTitleExit) { btnTitleExit.setAttribute('aria-label', t('menuExit')); btnTitleExit.title = t('menuExit'); }
+    if (btnTopExit) { btnTopExit.setAttribute('aria-label', t('menuExit')); btnTopExit.title = t('menuExit'); }   // v4.12.23
     if (exitModal) { var exitCardEl = exitModal.querySelector('.exit-card'); if (exitCardEl) exitCardEl.setAttribute('aria-label', t('exitTitle')); }
     updateTitleBest();
     /* v4.9.2: OS 이모지 🏆 → 크레파스 트로피 인라인 SVG */
@@ -18048,6 +18085,7 @@
   if (btnTitleExit) btnTitleExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });
   if (btnExitCancel) btnExitCancel.addEventListener('click', function () { audioReady(); closeExitConfirm(); });
   if (btnExitConfirm) btnExitConfirm.addEventListener('click', function () { confirmExit(); });
+  if (btnTopExit) btnTopExit.addEventListener('click', function () { audioReady(); openExitConfirm(); });   // v4.12.23: 상단바 🚪 → 기존 종료 확인 모달
   if (exitModal) exitModal.addEventListener('click', function (e) { if (e.target === exitModal) closeExitConfirm(); });
   if (btnAvatar) btnAvatar.addEventListener('click', function () { audioReady(); toggleAvatarPick(); });
   if (avatarGrid) avatarGrid.addEventListener('click', function (e) {
