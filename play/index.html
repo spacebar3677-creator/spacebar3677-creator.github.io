@@ -3943,6 +3943,68 @@
     .top-btn.rank-btn .svg-ico { width: clamp(24px, 6.4vw, 28px); height: clamp(24px, 6.4vw, 28px); }
     .top-btn.exit-btn .top-exit-ico { font-size: clamp(20px, 5.4vw, 24px); }
   }
+  /* =====================================================================
+     v4.12.24: ⏻ 붉은 크레파스 전원 버튼 + 상단 4개 아이콘 전체 확대
+       · "게임종료 버튼을 붉은색 전원 버튼형태로 바꿔. 그함체 게임 테마에 맞게하고.
+          상단 아이콘들의 크기를 전체적으로 더 크게 해줘. 잘 안보여" (2026-12-29)
+       · 상단바 가장 왼쪽 #btnTopExit 🚪 → 국제 표준 전원 기호(⏻) 인라인 SVG (끊긴 원 + 세로 막대 · stroke-linecap round)
+       · 선명한 비비드 레드(#e52836 ~ #b81424) + var(--crayon-grain) 크레파스 질감 + #crayon-edge · 굵은 흰색 전원 기호
+       · 설정 모달 하단 #btnExit · 타이틀 우하단 #btnTitleExit · 확인 모달 .exit-ico 도 같은 전원 아이콘(크레파스 레드 톤)
+       · 상단바 4개 아이콘 확대 — 390px 버튼 48px · 360px 44.3px · 320px 43px / 내부 아이콘 27~32px (버튼의 62~67%) / gap 2px
+     ===================================================================== */
+  .top-btn .svg-ico { width: 30px; height: 30px; }
+  .top-btn.rank-btn .svg-ico { width: 34px; height: 34px; }
+  .top-btn.exit-btn {
+    background-color: #e52836;
+    background-image: var(--crayon-grain), linear-gradient(165deg, #ff6a5a 0%, #e52836 50%, #b81424 100%);
+    background-size: 110px 110px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    border-color: var(--ink);
+    box-shadow: 0 5px 0 var(--ink), 0 8px 12px rgba(120, 8, 20, .5), 0 0 14px rgba(255, 70, 70, .5), inset 0 -4px 0 rgba(80, 6, 16, .28), inset 0 2px 0 rgba(255, 255, 255, .4);
+    filter: url(#crayon-edge);
+  }
+  .top-btn.exit-btn .power-ico { display: block; width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(110, 8, 20, .6)); }
+  .top-btn.exit-btn:active { transform: translateY(3px) scale(.97); box-shadow: 0 2px 0 var(--ink), 0 4px 6px rgba(6, 3, 40, .4), inset 0 2px 0 rgba(255, 255, 255, .35); }
+
+  /* v4.12.24: 전원 아이콘 공통 — 설정 모달 하단 · 타이틀 우하단 · 확인 모달 (크레파스 레드 톤) */
+  #btnExit.exit-row .menu-ico {
+    background-color: #e52836;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ff6a5a 0%, #e52836 55%, #b81424 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    color: #fff;
+  }
+  #btnExit.exit-row .menu-ico .power-ico { display: block; width: 25px; height: 25px; filter: drop-shadow(0 1.5px 0 rgba(110, 8, 20, .6)); }
+  #titleScreen .ts-exit { border-color: rgba(255, 128, 112, .9); }
+  #titleScreen .ts-exit .ts-exit-ico {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+    border: 2px solid var(--ink);
+    background-color: #e52836;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ff6a5a 0%, #e52836 55%, #b81424 100%);
+    background-size: 60px 60px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+    box-shadow: 0 1.5px 0 var(--ink);
+  }
+  #titleScreen .ts-exit .ts-exit-ico .power-ico { display: block; width: 15px; height: 15px; filter: drop-shadow(0 1px 0 rgba(110, 8, 20, .6)); }
+  #exitModal .exit-ico {
+    background-color: #e52836;
+    background-image: var(--crayon-grain), linear-gradient(180deg, #ff6a5a 0%, #e52836 55%, #b81424 100%);
+    background-size: 80px 80px, 100% 100%; background-repeat: repeat, no-repeat; background-blend-mode: overlay, normal;
+  }
+  #exitModal .exit-ico .power-ico { display: block; width: 42px; height: 42px; filter: drop-shadow(0 2px 0 rgba(110, 8, 20, .6)); }
+
+  /* v4.12.24: 상단바 4개 아이콘 전체 확대 — 버튼 43~48px · 내부 아이콘 62~67% · gap 2px */
+  @media (max-width: 460px) {
+    #topbar { gap: 2px; }
+    .top-btn { width: clamp(43px, 12.3vw, 48px); height: clamp(43px, 12.3vw, 48px); }
+    .top-btn .svg-ico { width: clamp(27px, 7.7vw, 30px); height: clamp(27px, 7.7vw, 30px); }
+    .top-btn.rank-btn .svg-ico { width: clamp(29px, 8.2vw, 32px); height: clamp(29px, 8.2vw, 32px); }
+    .top-btn.exit-btn .power-ico { width: clamp(27px, 7.7vw, 30px); height: clamp(27px, 7.7vw, 30px); }
+  }
+  /* v4.12.24: 320px대 — 7자리 점수(1,150,775)·BEST 잘림 0 유지용 미세 조정 */
+  @media (max-width: 340px) {
+    #scoreVal { font-size: clamp(24px, 8.2vw, 28px); -webkit-text-stroke-width: 4px; }
+    .best-pill { font-size: 11px; padding: 2px 5px 2px 3px; gap: 2px; }
+    .best-pill .crown { width: 14px; height: 12px; }
+    .best-pill #bestVal { font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -3967,9 +4029,9 @@
 
   <div id="topbar">
     <!-- v4.9.2: 국가 1:1 VS 버튼 제거 — 월드 랭킹(트로피) 중심 상단바 -->
-    <!-- v4.12.23: 🚪 게임 종료 — 상단바 가장 왼쪽 (랭킹 옆) · 탭 → 종료 확인 모달 -->
+    <!-- v4.12.24: ⏻ 붉은 크레파스 전원 버튼 — 상단바 가장 왼쪽 (랭킹 옆) · 탭 → 종료 확인 모달 -->
     <button class="top-btn exit-btn" id="btnTopExit" type="button" aria-label="게임 종료" title="게임 종료">
-      <span class="top-exit-ico" aria-hidden="true">🚪</span>
+      <svg class="power-ico" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M42.9 19.4A19 19 0 1 1 21.1 19.4"/><path d="M32 8v21"/></svg>
     </button>
     <button class="top-btn rank-btn" id="btnRank" type="button" aria-label="월드 랭킹" title="월드 랭킹">
       <svg class="svg-ico" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -4142,9 +4204,9 @@
           </span>
           <span class="menu-txt" data-i18n="menuRestart">새 게임</span>
         </button>
-        <!-- v4.12.22: 🚪 게임 종료 — 설정(일시정지) 모달 하단 · 탭 → 종료 확인 모달 -->
+        <!-- v4.12.24: ⏻ 게임 종료 — 붉은 크레파스 전원 아이콘 · 설정(일시정지) 모달 하단 · 탭 → 종료 확인 모달 -->
         <button class="menu-row exit-row" id="btnExit" type="button" aria-label="게임 종료" title="게임 종료">
-          <span class="menu-ico" aria-hidden="true">🚪</span>
+          <span class="menu-ico" aria-hidden="true"><svg class="power-ico" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M42.9 19.4A19 19 0 1 1 21.1 19.4"/><path d="M32 8v21"/></svg></span>
           <span class="menu-txt" data-i18n="menuExit">게임 종료</span>
         </button>
       </div>
@@ -4232,7 +4294,7 @@
   <!-- v4.12.22: 🚪 게임 종료 확인 모달 — 설정 모달 · 시작 화면 종료 버튼 · Android 뒤로가기에서 열린다 -->
   <div class="modal center" id="exitModal" aria-hidden="true">
     <div class="ad-card exit-card" role="dialog" aria-modal="true" aria-labelledby="exitTitle" aria-describedby="exitDesc">
-      <div class="exit-ico" aria-hidden="true">🚪</div>
+      <div class="exit-ico" aria-hidden="true"><svg class="power-ico" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M42.9 19.4A19 19 0 1 1 21.1 19.4"/><path d="M32 8v21"/></svg></div>
       <div class="ad-title" id="exitTitle" data-i18n="exitTitle">게임을 종료할까요?</div>
       <div class="ad-desc" id="exitDesc" data-i18n="exitDesc">최고 기록과 진행 상태는 저장돼요.</div>
       <div class="exit-actions">
@@ -4411,9 +4473,9 @@
         </div>
       </div>
     </div>
-    <!-- v4.12.22: 🚪 게임 종료 — 시작 화면 우하단 작은 종료 버튼 (탭 → 종료 확인 모달) -->
+    <!-- v4.12.24: ⏻ 게임 종료 — 시작 화면 우하단 (붉은 크레파스 전원 아이콘) · 탭 → 종료 확인 모달 -->
     <button class="ts-exit notranslate" id="btnTitleExit" type="button" aria-label="게임 종료" title="게임 종료" translate="no">
-      <span class="ts-exit-ico" aria-hidden="true">🚪</span><span data-i18n="exitConfirm">종료</span>
+      <span class="ts-exit-ico" aria-hidden="true"><svg class="power-ico" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M42.9 19.4A19 19 0 1 1 21.1 19.4"/><path d="M32 8v21"/></svg></span><span data-i18n="exitConfirm">종료</span>
     </button>
     <div class="ts-splash" aria-hidden="true"></div>
   </div>
@@ -4675,7 +4737,14 @@
                ⑤ v4.12.22 기능 전부 보존 — Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · FLAG_KEEP_SCREEN_ON · 토성×2 20% 태양 · r=85 ·
                   COSMO BONUS! · 행성 낙하!/Drop a planet! · BGM · 월드 랭킹 · 무료+광고(enableIAP:false) · localStorage/BEST
                · 버전 4.12.23 / 41223 */
-  const GAME_VERSION = '4.12.23';
+  /* v4.12.24: ⏻ 붉은 크레파스 전원 버튼 + 상단 4개 아이콘 전체 확대 — "게임종료 버튼을 붉은색 전원 버튼형태로 바꿔. 그함체 게임 테마에 맞게하고. 상단 아이콘들의 크기를 전체적으로 더 크게 해줘. 잘 안보여" (2026-12-29)
+               ① 상단바 맨 왼쪽 #btnTopExit 🚪 → 국제 표준 전원 기호(⏻) 인라인 SVG(끊긴 원 + 세로 막대 · stroke-linecap round) · 선명한 비비드 레드(#e52836~#b81424) + var(--crayon-grain) + #crayon-edge · 굵은 흰색 전원 기호
+               ② 설정 모달 하단 #btnExit · 타이틀 우하단 #btnTitleExit · 확인 모달 .exit-ico 도 같은 전원 아이콘(크레파스 레드 톤)으로 통일
+               ③ 상단바 4개 아이콘(전원·랭킹·상점·설정) 전체 확대 — 버튼 43~48px(390: 48 · 360: 44.3 · 320: 43) · 내부 아이콘 27~32px(버튼의 62~67%) · gap 2px
+               ④ 320×568 · 360×640 · 390×844 겹침 0 · 7자리 점수/BEST 잘림 0 · 탭 → 기존 openExitConfirm() 모달·Android finishAffinity() 100% 유지
+               ⑤ v4.12.23 기능 전부 보존 — [⏻][🏆] — SCORE — [🛍️][⚙] · v4.12.22 종료 경로 3곳 · Android 15 edge-to-edge · MAX_COSMO_SPINS=5 · 토성×2 20% 태양 · r=85
+               · 버전 4.12.24 / 41224 */
+  const GAME_VERSION = '4.12.24';
 
   /* =====================================================================
      Helpers
